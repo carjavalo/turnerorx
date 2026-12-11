@@ -1,13 +1,13 @@
 # Arquitectura de TURNERORX
 
-**Estado:** Propuesta arquitectónica (pendiente de aprobación)  
-**Basado en:** Auditoría técnica de UBA (`Turnerouba`) y Fisiatría (`Turnerofisiatria`)
+**Estado:** Aprobada (F0-02); el estado de cada tarea se lleva en `ROADMAP.md`  
+**Basado en:** Auditoría técnica de UBA (`Turnerouba`, `7382e6e`) y Fisiatría (`Turnerofisiatria`, `0d81d1a`)
 
 ---
 
 ## 1. Estilo arquitectónico y stack tecnológico
 
-TURNERORX adopta un **Monolito Modular** sobre **Laravel 12 (PHP 8.2+)** con **Inertia.js + Vue 3 (TypeScript) + Tailwind CSS v4** compilado con **Vite 6** y base de datos **MySQL / MariaDB** (SQLite en pruebas).
+TURNERORX adopta un **Monolito Modular** sobre **Laravel 13 (PHP 8.3+, preferible 8.4+)** con **Inertia.js 3 + Vue 3 (TypeScript) + Tailwind CSS v4** compilado con **Vite** y base de datos **MySQL / MariaDB** (SQLite solo para pruebas rápidas).
 
 - **Por qué Monolito Modular:** Las sedes hospitalarias despliegan en servidores PHP/MySQL estándar (XAMPP local o Apache/Nginx/cPanel). Un único artefacto desplegable evita la complejidad operativa de microservicios, CORS o múltiples procesos de servidor, mientras impone límites estrictos entre dominios mediante módulos desacoplados.
 - **Por qué Inertia.js + Vue 3 + TypeScript:** Elimina las vistas Blade monolíticas de hasta 3,083 líneas con JavaScript inline detectadas en la auditoría, permite componentes reutilizables y tipado de contratos sin requerir un servidor Node.js en producción ni autenticación por tokens separada.
@@ -21,9 +21,8 @@ turnerorx/
 ├── documentation/                  # ARCHITECTURE.md, DECISIONS.md, ROADMAP.md
 ├── audit-results/                  # Evidencia histórica de UBA y Fisiatría (solo lectura)
 ├── sources/                        # Referencias a sistemas heredados (solo lectura)
-├── packages/                       # Reservado para contratos/librerías compartidas futuras
 └── apps/
-    └── turnero/                    # Aplicación principal Laravel 12 + Inertia
+    └── turnero/                    # Aplicación principal Laravel 13 + Inertia 3
         ├── app/
         │   ├── Modules/            # Módulos de dominio y aplicación (núcleo del negocio)
         │   │   ├── Auth/           # Autenticación, sesión única, roles (Admin/Asesor)
@@ -63,8 +62,8 @@ turnerorx/
 |---|---|---|
 | **Auth** | Login por `nombre_usuario`, control de sesión única activa y roles (`Administrador`, `Asesor`). | CSRF nativo de Laravel sin bypass; cookies de sesión seguras sin `SameSite=None` inseguro en local. |
 | **Catalog** | CRUD de `Servicio` (padre/subservicio, `ocultar_turno`, `requiere_priorizacion`) y `Caja` (ocupación con timeout de 15 min). | Desacopla la asignación `user_servicio` y la liberación automática de cajas expiradas. |
-| **Queue** | Generación de turnos, numeración diaria atómica, llamado por servicio/general, transferencia, aplazamiento, re-llamado y `TurnoHistorial`. | Transacciones con `lockForUpdate()` para evitar colisiones; `PriorityScheduler` puro y testeable; capacidades `transferir` y `llamarGeneral` activables por configuración. |
-| **Display** | Configuración de ticker TV, gestión de multimedia y entrega de estado de turnos para TV y Móvil (QR). | Endpoints ligeros sin sesión (`no.session.api`) con respuesta optimizada para polling determinista. |
+| **Queue** | Generación de turnos, numeración diaria atómica, llamado por servicio/general, transferencia, aplazamiento, re-llamado, eventos de llamado y `TurnoHistorial`. | Transacciones con `lockForUpdate()` para evitar colisiones; número y código inmutables con `orden_cola` propio; `PriorityScheduler` puro y testeable; capacidades `transferir`, `rellamar` y `llamarGeneral` activables por configuración. |
+| **Display** | Configuración de ticker TV, gestión de multimedia y entrega de estado de turnos para TV y Móvil (QR). | Endpoints ligeros sin sesión (`no.session.api`) con respuesta optimizada para polling; la TV deduplica anuncios por `event_id`. |
 | **Voice** | Resolución de secuencia de audios `.mp3` para llamado de turnos y validación de activos faltantes. | Extrae la cola de reproducción y recuperación de `AudioContext` al composable `useAudioQueue.ts` en frontend. |
 | **NonPresencial** | Registro de tiempo/actividad fuera de ventanilla e integración opcional con buzón Gmail OAuth2. | Conserva el patrón limpio `GmailService` + `GmailConnection` (tokens cifrados) desacoplado de `AsesorController`. |
 | **Reporting** | Consultas agregadas para gráficos y generación de reportes PDF/Excel. | Consultas encapsuladas en servicios de lectura, sin lógica SQL en controladores ni vistas. |
@@ -77,10 +76,77 @@ turnerorx/
 2. **Comunicación Frontend-Backend:**
    - Navegación y vistas protegidas vía **Inertia** con props tipadas.
    - Acciones asíncronas y polling de pantallas públicas (TV/Móvil) vía JSON con contratos explícitos (`{ success, data, message }`) y tipos TypeScript en `resources/js/types/`.
-   - **Tiempo real:** Polling HTTP explícito con intervalos configurables (sin stubs falsos de `window.Echo`). Si en el futuro se requiere WebSocket real, se implementará mediante un puerto `BroadcastPort` (ej. Laravel Reverb).
-3. **Estándares de código y calidad:**
-   - Controladores < 200 líneas; acciones/servicios de caso de uso con responsabilidad única.
-   - Componentes Vue < 300 líneas; lógica de temporizadores, polling y audio aislada en `composables/`.
+   - **Tiempo real:** Polling HTTP explícito con intervalos configurables (sin stubs falsos de `window.Echo` ni puerto de broadcasting anticipado; los llamados emiten eventos con `id` incremental para deduplicación).
+3. **Matriz de dependencias entre módulos (P-04):**
+   - `Shared`: sin dependencias de otros módulos (contiene contratos, p. ej. `AsesorAvailabilityContract`, y excepciones de dominio).
+   - `Auth`: depende solo de `Shared`.
+   - `Catalog`: depende de `Shared` y `Auth` (usuario asesor).
+   - `NonPresencial`: depende de `Shared` y `Auth`; implementa `AsesorAvailabilityContract`.
+   - `Queue`: depende de `Shared`, `Catalog` y `AsesorAvailabilityContract` (no importa `NonPresencial` directamente).
+   - `Voice`: depende de `Shared` (y lee códigos/cajas vía DTOs o argumentos primitivos).
+   - `Display`: depende de `Shared`, `Queue` (eventos/estado de llamado), `Catalog` y `Voice`.
+   - `Reporting`: solo lectura sobre `Shared`, `Auth`, `Catalog`, `Queue` y `NonPresencial`.
+   - **Verificación automática (F0-07):** `tests/Unit/ArchitectureTest.php` contiene esta matriz y falla si un archivo de `app/Modules/<Módulo>` o `app/Shared` referencia otro espacio `App\` no permitido (incluidos `App\Http`, `App\Models` y `App\Providers`), si hay ciclos, o si existe una carpeta de módulo no declarada. Cambiar la matriz exige actualizar esta sección. Los imports agrupados sobre `App\Modules` no están permitidos (un `use` por clase).
+4. **Estándares de código y calidad:**
+   - Controladores < 200 líneas (orientativo); acciones/servicios de caso de uso con responsabilidad única.
+   - Componentes Vue < 300 líneas (orientativo); lógica de temporizadores, polling y audio aislada en `composables/`.
    - Toda mutación crítica de cola o numeración debe ejecutarse dentro de `DB::transaction()`.
    - Todo nuevo módulo o regla de negocio requiere pruebas `Unit` o `Feature` en PHPUnit.
-   - Formato obligatorio con **Laravel Pint** (PHP) y **ESLint / TypeScript** (Frontend).
+   - Formato obligatorio con **Laravel Pint** (PHP, preset `laravel`) y **ESLint / TypeScript** (Frontend, desde F2-01).
+   - Análisis estático con **Larastan** (nivel 6) sobre `app`, `config`, `database`, `routes` y `tests`, sin `baseline` ni supresiones `@phpstan-ignore`.
+   - `composer check` agrupa validación de `composer.json`, Pint en modo verificación, Larastan y PHPUnit; es el criterio de "limpio" de la definición de terminado.
+
+---
+
+## 5. Entorno y reglas operativas verificadas (F0-01, F0-03 y F0-04)
+
+> **Fuente:** Verificación local y lectura directa de `Turnerouba` (`7382e6e`) y `Turnerofisiatria` (`0d81d1a`).
+
+### 5.0 Inventario de entorno y servidores destino (F0-01)
+
+| Entorno | PHP | Composer / Node / npm | Base de datos | Servidor web / HTTPS |
+|---|---|---|---|---|
+| **Desarrollo local** | `8.5.13` (`C:\xampp\php\php.exe`; el `php` del `PATH` es `herd-lite` 8.5.13, usado para crear `apps/turnero`; `pdo_mysql`, `pdo_sqlite`, `gd`, `zip`, `openssl`, `mbstring`, `curl`; sin `intl` ni `imagick`) | Composer `2.11.3`, Node `v26.14.0`, npm `11.21.3` (`npm.cmd`) | `MariaDB 10.11.19` | `Apache/2.4.71 (Win64)`; HTTPS local **DESCONOCIDO** |
+| **UBA (destino)** | **DESCONOCIDO** (código exige `^8.2`) | N/A en producción | **DESCONOCIDO** | **DESCONOCIDO** |
+| **Fisiatría (destino)** | **DESCONOCIDO** (código exige `^8.2`) | N/A en producción | **DESCONOCIDO** | **DESCONOCIDO** |
+
+### 5.1 Reglas de cola, numeración y estados (F0-03)
+
+- **Estados del turno:** `pendiente`, `llamado`, `atendido`, `aplazado`, `cancelado` (`2025_06_24_create_turnos_table.php:21`).
+- **Transiciones válidas:**
+  - Emisión (kiosko): `-> pendiente` (`Turno.php:339`).
+  - Llamar siguiente / específico: `pendiente -> llamado` (`AsesorController.php:417`, `784`). *Nota:* en heredado `llamarTurnoEspecifico` no bloquea `estado === 'llamado'`, lo cual es bug de concurrencia a corregir.
+  - Atender: `llamado -> atendido` (`AsesorController.php:877`, `Turno.php:248`).
+  - Aplazar: `llamado -> aplazado` (`AsesorController.php:975`, `Turno.php:293`).
+  - Volver a llamar (aplazados): `aplazado -> llamado` (`AsesorController.php:1629`, `1637`).
+  - Rellamar (solo UBA): `llamado -> llamado` (actualiza `fecha_llamado` para reanunciar en TV sin cambiar estado; `AsesorController.php:1748-1757`).
+  - Transferir (solo UBA): turno origen (`llamado` o `atendido`) -> `atendido` + nuevo turno en servicio destino con `estado = 'pendiente'`, conservando `codigo`, `numero` y `prioridad` originales (`AsesorController.php:1034`, `1098-1127`). *Decisión TURNERORX (P-02):* `codigo` y `numero` son inmutables con unicidad por `(servicio_origen_id, fecha_operacion, numero)` y un campo propio de orden (`orden_cola`) para posicionar `primero`/`ultimo`.
+- **Prioridades:** Solo 2 niveles efectivos: Normal (`3`, incluye compatibilidad `A/B/C`) y Prioritario/Alta (`5`, incluye `D/E`). Se considera prioritario si `prioridad >= 4` (`Turno.php:146-148`, `345-358`).
+- **Numeración y formato:** Secuencia única por `(servicio_id, fecha_creacion::date)` sin importar prioridad; formato `{codigo}-{numero:03d}` (ej. `CP-001`) (`Turno.php:140`, `304-315`). *Diferencia:* UBA parsea con `explode('-', ...)` (falla si el código tiene guion); Fisiatría usa `strrpos(..., '-')` (`Turno.php:361-380`).
+- **Regla 5:1 (`buscarTurnoConPesoProporcional`):**
+  1. Solo evalúa turnos `pendiente` del día dentro de `$serviciosIds` (excluye `aplazado` y servicios con `ocultar_turno = true`).
+  2. Si no hay prioritarios, toma el normal con menor `numero`; si no hay normales, el prioritario con menor `numero`.
+  3. Si `primerPrioritario.numero <= primerNormal.numero`, llama al prioritario (orden natural).
+  4. Si `primerPrioritario.numero > primerNormal.numero`, cuenta turnos normales (`prioridad < 4`, `estado in ['atendido', 'llamado']`, del día, en `$serviciosIds`) posteriores al `fecha_llamado` del último prioritario llamado/atendido (o todos si no hay). Si el conteo es `>= 5`, adelanta al prioritario; de lo contrario, llama al normal (`AsesorController.php:446-519`).
+  5. *Regla confirmada para multi-servicio (F0-03):* se mantiene la comparación por `numero` entre servicios en `PriorityScheduler` y la vista previa `getColaTurnos()` con `prioridad DESC, numero ASC` (prioritarios arriba).
+
+**Casos de prueba base (F0-03):**
+1. *Numeración diaria:* emitir Normal y Prioritario en servicio `CP` el mismo día -> `CP-001` y `CP-002`; al día siguiente reinicia en `CP-001`.
+2. *Orden natural 5:1:* pendientes `N-001`, `P-002`, `N-003` -> llama `N-001`; luego `P-002` tiene `numero <= N-003` -> llama `P-002` sin esperar 5.
+3. *Adelanto 5:1:* pendientes `N-001..N-006` y `P-007`, con 0 normales previos -> llama `N-001..N-005` (5 seguidos); al 6.º llamado, conteo `>= 5` -> adelanta `P-007` antes que `N-006`.
+4. *Aplazado y rellamado:* turno `llamado` -> `aplazar` -> `aplazado` (no sale en `llamarSiguiente`) -> `volverLlamar` -> `llamado`. Rellamar solo acepta `llamado`.
+
+### 5.2 Reglas de sesión, cajas, no presencial, administración, TV y voz (F0-04)
+
+- **Sesión única:** Al hacer login, si `tieneSessionActiva()` es verdadero y `session_id !== currentSessionId`, rechaza el nuevo login (`AuthController.php:79-83`). Si otra petición detecta `user->session_id !== currentSessionId` con sesión almacenada existente, cierra la sesión actual (`UpdateUserActivity.php:47-60`). Timeout de sesión de usuario: **15 min** (`User.php:182-193`).
+- **Cajas:** Un asesor requiere `caja_seleccionada` para llamar turnos. Ocupación exclusiva (`asesor_activo_id`, `session_id`, `fecha_asignacion`). `Caja::estaOcupada()` y `scopeDisponibles()` usan timeout de **15 min** (`Caja.php:73-79`, `141`), pero `CleanExpiredBoxes` liberaba a los **30 min** (`CleanExpiredBoxes.php:43`). *Regla confirmada (F0-04):* timeout unificado en **15 min** tanto para sesión como para caja, renovado solo por acciones humanas (el polling no renueva). Al hacer `logout()`, se liberan las cajas del usuario (`AuthController.php:126-131`).
+- **Canal no presencial:** Activar `iniciarCanalNoPresencial` marca `estado_asesor = 'no_disponible'` (`User.php:309-316`) y bloquea `llamarSiguienteTurno`, `llamarTurnoEspecifico` y `llamarSiguienteGeneral` (`AsesorController.php:346`, `722`, `1280`). Al finalizar, registra `CanalNoPresencialHistorial` (`AsesorController.php:625-631`). En Fisiatría, si Gmail está conectado, exige `gmail_message_id` y bloquea por transacción (`lockForUpdate`) que dos asesores atiendan el mismo correo o reabran uno ya atendido (`AsesorController.php:754-805`).
+- **Reinicio de emergencia (`emergencyTurnos`):** Solo `Administrador`. Opciones: `pending` (borra `pendiente` y `aplazado` de hoy), `today` (borra todos los turnos de hoy) o `service` (borra turnos de hoy de un `servicio_id`). Conserva `turno_historial` intacto (`AdminController.php:530-609`).
+- **TV y Voz:** `TvConfigController::getTurnosLlamados()` retorna últimos **5** turnos `llamado`/`atendido` de hoy con `ocultar_turno = false`, ordenados por `fecha_llamado DESC` (`TvConfigController.php:439-447`). `VoiceService::generateTurnCallAudio()` concatena MP3 en `public/audio/turnero/voice/` (`frases/turno.mp3`, `letras/{letra}.mp3`, `numeros/{numero}.mp3`, `frases/dirigirse-caja-numero.mp3`, `numeros/{caja}.mp3`), limitado hoy a 1 letra (`[A-Z]`) y números `1..100` (`VoiceController.php:24-26`, `VoiceService.php:21-41`, `78-96`). *Alcance TURNERORX:* se incluye validación de activos MP3 para códigos multi-letra/números > 100 y panel de administración de voz/soporte.
+- **Soporte (`SoporteController`):** Formulario admin que en el heredado solo escribía en `laravel.log` (`SoporteController.php:36-53`). *Regla confirmada (F0-04):* se incluye en TURNERORX con persistencia en base de datos.
+
+**Casos de prueba base (F0-04):**
+1. *Sesión única:* usuario autenticado en sesión A -> intento de login en sesión B recibe error `session_active`; tras expirar 15 min sin actividad, sesión B sí puede ingresar.
+2. *Caja y logout:* asesor ocupa Caja 1 -> otro asesor la ve ocupada; al hacer `logout()` o expirar timeout, Caja 1 queda disponible.
+3. *Bloqueo no presencial:* asesor en canal no presencial intenta `llamarSiguienteTurno` -> HTTP 403; al finalizar canal, vuelve a poder llamar.
+4. *Reinicio de emergencia:* `emergencyTurnos('pending')` elimina `pendiente`/`aplazado` de hoy pero mantiene `turno_historial`.

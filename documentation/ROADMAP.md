@@ -1,47 +1,92 @@
 # Roadmap de Implementación — TURNERORX
 
-Plan incremental por etapas. Cada etapa produce un incremento verificable con pruebas automatizadas antes de avanzar a la siguiente.
+Estados: `pendiente`, `en progreso`, `bloqueada`, `en revisión`, `completada`. Prioridad: P0 núcleo del piloto, P1 paridad funcional, P2 complementario. La prioridad indica importancia; el orden lo marcan las dependencias.
+Una tarea `pendiente` solo puede iniciarse cuando todas sus dependencias están `completada`.
 
----
+## Definición de terminado (aplica a todas las tareas)
 
-## Etapa 0: Fundación del proyecto y línea base de seguridad
-- **Objetivo:** Inicializar `apps/turnero/` con Laravel 12, Inertia + Vue 3 + TypeScript + Tailwind v4, Laravel Pint y PHPUnit.
-- **Alcance:**
-  - Configuración limpia de `.env.example`, `config/turnero.php` (feature flags) y manejo de errores de conexión BD.
-  - Módulo `Auth` completo: login por `nombre_usuario`, sesión única activa, middleware de roles (`Admin`, `Asesor`) y **CSRF estándar activo**.
-- **Criterio de salida:** Login/logout, control de sesión única y pruebas `Feature` de autenticación/CSRF pasando.
+Criterios de aceptación cumplidos; pruebas nuevas y anteriores en verde; `composer check` limpio (desde F0-06); archivos modificados y resultado anotados en la tarea; aprobación del responsable.
 
-## Etapa 1: Catálogo operativo (`Catalog`)
-- **Objetivo:** Gestionar la configuración estructural del turnero.
-- **Alcance:**
-  - Modelos, migraciones y CRUD para `Servicio` (2 niveles, `ocultar_turno`, `requiere_priorizacion`), `Caja` (timeout 15 min, liberación automática) y asignación `user_servicio`.
-  - Panel administrativo base para usuarios, cajas, servicios y asignaciones.
-- **Criterio de salida:** Pruebas de asignación de servicios, bloqueo/liberación de cajas y permisos de administrador.
+## Decisiones de arquitectura (F0-02)
 
-## Etapa 2: Motor de colas y Kiosko (`Queue` + `Kiosk`)
-- **Objetivo:** Implementar el núcleo transaccional de emisión y gestión de turnos.
-- **Alcance:**
-  - Emisión de turnos desde Kiosko (`/turnos/menu`, selector de prioridad, ticket térmico EPSON TM-T20III + QR).
-  - `PriorityScheduler` (regla 5:1 verificada), numeración diaria atómica (`lockForUpdate` + índice único), llamado por servicio, llamado general (flag), aplazamiento, re-llamado (flag), transferencia (flag) y `TurnoHistorial` automático.
-- **Criterio de salida:** Pruebas unitarias de `PriorityScheduler` y pruebas `Feature` de ciclo completo de turno y concurrencia.
+| ID | Propuesta | Estado |
+|---|---|---|
+| P-01 | Laravel 13, PHP 8.3 o superior (preferible 8.4), Inertia 3 | Aprobada (pendiente confirmar versiones de servidores destino) |
+| P-02 | Secuencia por servicio y día; número y código inmutables; unicidad por servicio de origen + `orden_cola` | Aprobada |
+| P-03 | Concurrencia probada en MySQL/MariaDB; SQLite solo para pruebas rápidas | Aprobada |
+| P-04 | Matriz de dependencias entre módulos y contrato de disponibilidad del asesor | Aprobada |
+| P-05 | Inertia para navegación y CRUD; JSON para kiosko, estación y pantallas públicas | Aprobada |
+| P-06 | Eventos de llamado con id incremental | Aprobada |
+| P-07 | Simplificaciones: sin `packages/`, sin puerto de broadcasting anticipado, límites de líneas orientativos | Aprobada |
+| P-08 | HTTPS por sede, o excepción explícita para red local (`SameSite=Lax`, `Secure` por `.env`) | Aprobada |
 
-## Etapa 3: Pantallas públicas y Voz (`Display` + `Voice`)
-- **Objetivo:** Entregar la experiencia de sala de espera (TV y Móvil) con audio confiable.
-- **Alcance:**
-  - `TvConfig`, gestión de `Multimedia`, endpoints `no.session.api` para TV y seguimiento móvil (`/movil?turno={id}`).
-  - `VoiceService` y composables `useAudioQueue.ts` + `usePolling.ts` en Vue 3 para reproducción secuencial de MP3 y recuperación 24/7 sin recargas innecesarias.
-- **Criterio de salida:** Pantallas TV y Móvil operativas sobre polling limpio y pruebas de contratos JSON.
+## Backlog ordenado
 
-## Etapa 4: Canal No Presencial e Integración Gmail (`NonPresencial`)
-- **Objetivo:** Soportar atención no presencial trazable con integración opcional de correo.
-- **Alcance:**
-  - Sesiones de canal no presencial (`CanalNoPresencialHistorial`) con bloqueo mutuo frente a llamado presencial.
-  - Adaptador opcional `GmailService` + `GmailConnection` (tokens cifrados, OAuth2 admin, bandeja dividida para asesor) activable por feature flag.
-- **Criterio de salida:** Pruebas con mock de `GmailService` y verificación de flujo manual cuando Gmail está desconectado.
+| # | ID | Tarea | Prioridad | Depende de | Estado |
+|---|---|---|---|---|---|
+| 1 | F0-01 | Verificar entorno y servidores destino | P0 | — | completada |
+| 2 | F0-02 | Aprobar arquitectura y registrar decisiones | P0 | F0-01 | completada |
+| 3 | F0-03 | Especificar reglas de cola y estados | P0 | — | completada |
+| 4 | F0-04 | Especificar reglas de sesión, cajas, no presencial y administración | P0 | — | completada |
+| 5 | F0-05 | Inicializar repositorio y proyecto Laravel | P0 | F0-02 | completada |
+| 6 | F0-06 | Configurar calidad de código | P0 | F0-05 | completada |
+| 7 | F0-07 | Crear estructura modular y prueba de dependencias | P0 | F0-06 | en revisión |
+| 8 | F1-01 | Configuración por sede y feature flags | P0 | F0-07 | pendiente |
+| 9 | F1-02 | Preparar base de datos y entorno de pruebas | P0 | F0-07 | pendiente |
+| 10 | F1-03 | Manejo de errores y contrato JSON | P0 | F0-07 | pendiente |
+| 11 | F1-04 | Línea base de CSRF y cookies | P0 | F0-07 | pendiente |
+| 12 | F1-05 | Modelo de usuarios y roles | P0 | F1-01, F1-02 | pendiente |
+| 13 | F1-06 | Login y logout | P0 | F1-03, F1-04, F1-05 | pendiente |
+| 14 | F1-07 | Sesión única por usuario | P0 | F1-06, F0-04 | pendiente |
+| 15 | F1-08 | Autorización por rol | P0 | F1-06 | pendiente |
+| 16 | F2-01 | Inicializar Inertia, Vue, TypeScript y Tailwind | P0 | F0-07 | pendiente |
+| 17 | F2-02 | Layouts y navegación por rol | P0 | F2-01, F1-08 | pendiente |
+| 18 | F2-03 | Pantalla de login | P0 | F2-01, F1-06 | pendiente |
+| 19 | F2-04 | Cliente HTTP y tipos de contrato | P0 | F2-01, F1-03 | pendiente |
+| 20 | F2-05 | Composable `usePolling` | P0 | F2-04 | pendiente |
+| 21 | F3-01 | Componentes base | P0 | F2-02 | pendiente |
+| 22 | F3-02 | Exponer feature flags al frontend | P1 | F1-01, F2-01 | pendiente |
+| 23 | F4-C01 | CRUD de servicios y subservicios | P0 | F1-08, F3-01 | pendiente |
+| 24 | F4-C02 | CRUD de usuarios | P0 | F1-07, F3-01 | pendiente |
+| 25 | F4-C03 | CRUD de cajas | P0 | F1-08, F3-01 | pendiente |
+| 26 | F4-C04 | Selección, ocupación y liberación de caja | P0 | F4-C03, F1-07, F0-04 | pendiente |
+| 27 | F4-C05 | Asignación de servicios a asesores | P0 | F4-C01, F4-C02 | pendiente |
+| 28 | F4-Q01 | Esquema de turnos e historial | P0 | F4-C01, F4-C03, F4-C05, F0-03 | pendiente |
+| 29 | F4-Q02 | Numeración diaria atómica | P0 | F4-Q01, F1-02 | pendiente |
+| 30 | F4-Q03 | Emisión de turnos en kiosko | P0 | F4-Q02, F2-04, F3-01 | pendiente |
+| 31 | F4-Q04 | Ticket térmico y QR | P0 | F4-Q03 | pendiente |
+| 32 | F4-Q05 | `PriorityScheduler` puro | P0 | F0-03 | pendiente |
+| 33 | F4-Q06 | Llamar siguiente por servicio | P0 | F4-Q03, F4-Q05, F4-C04, F4-C05 | pendiente |
+| 34 | F4-Q07 | Atender, aplazar y volver a llamar | P0 | F4-Q06 | pendiente |
+| 35 | F4-Q08 | Llamar turno específico | P1 | F4-Q07 | pendiente |
+| 36 | F4-Q09 | Cola general y vista previa (flag) | P1 | F4-Q07, F3-02 | pendiente |
+| 37 | F4-Q10 | Rellamar turno (flag) | P2 | F4-Q07, F3-02 | pendiente |
+| 38 | F4-Q11 | Transferir turno (flag) | P1 | F4-Q07, F3-02 | pendiente |
+| 39 | F4-Q12 | Historial y estadísticas del asesor | P2 | F4-Q07 | pendiente |
+| 40 | F4-V01 | Secuencia de audios y validación de activos | P0 | F4-Q06 | pendiente |
+| 41 | F4-D01 | Endpoint público de estado para TV | P0 | F4-Q06, F4-V01, F1-03 | pendiente |
+| 42 | F4-D02 | Pantalla TV | P0 | F4-D01, F2-05 | pendiente |
+| 43 | F4-V02 | Composable `useAudioQueue` | P0 | F4-D02, F4-V01 | pendiente |
+| 44 | F4-D03 | Configuración del ticker TV | P1 | F4-D02, F1-08 | pendiente |
+| 45 | F4-D04 | Gestión de multimedia | P1 | F4-D03 | pendiente |
+| 46 | F4-D05 | Seguimiento móvil por QR | P1 | F4-D01, F4-Q04, F2-05 | pendiente |
+| 47 | F4-N01 | Sesiones no presenciales manuales | P1 | F4-Q07, F0-04 | pendiente |
+| 48 | F4-N02 | Conexión OAuth de Gmail (flag) | P2 | F4-N01, F1-08 | pendiente |
+| 49 | F4-N03 | Bandeja de correo del asesor (flag) | P2 | F4-N02 | pendiente |
+| 50 | F4-R01 | Consultas de métricas | P1 | F4-Q07, F4-N01 | pendiente |
+| 51 | F4-R02 | Dashboard en vivo e histórico | P1 | F4-R01, F2-05, F3-01 | pendiente |
+| 52 | F4-R03 | Exportación PDF | P2 | F4-R01 | pendiente |
+| 53 | F4-R04 | Exportación Excel | P2 | F4-R01 | pendiente |
+| 54 | F4-A01 | Gestión de sesiones activas | P1 | F1-07, F4-C04, F4-C02 | pendiente |
+| 55 | F4-A02 | Turnos del día y reinicio de emergencia | P1 | F4-Q07, F0-04 | pendiente |
+| 56 | F5-01 | Flujo extremo a extremo presencial | P0 | F4-Q07, F4-Q04, F4-V02 | pendiente |
+| 57 | F5-02 | Flujo extremo a extremo no presencial | P1 | F4-N01, F4-R01 | pendiente |
+| 58 | F5-03 | Matriz de configuración por sede | P0 | F5-01, F4-Q09, F4-Q10, F4-Q11, F4-N03 | pendiente |
+| 59 | F5-04 | Migración de datos heredados | P1 | F4-Q01, F4-C05, F4-N01 | pendiente |
+| 60 | F6-01 | Rendimiento y concurrencia | P0 | F5-01 | pendiente |
+| 61 | F6-02 | Revisión de seguridad | P0 | F5-03 | pendiente |
+| 62 | F6-03 | Regresión y estabilidad 24/7 | P0 | F5-02, F5-03, F6-01 | pendiente |
+| 63 | F6-04 | Despliegue y reversión por sede | P0 | F6-02, F6-03 | pendiente |
+| 64 | F6-05 | Piloto en una sede | P0 | F6-04 | pendiente |
 
-## Etapa 5: Analítica, Reportes y Endurecimiento (`Reporting`)
-- **Objetivo:** Completar observabilidad operativa y preparar despliegue piloto.
-- **Alcance:**
-  - Dashboards en vivo e históricos, exportación PDF (`dompdf`) y Excel (`phpspreadsheet`).
-  - Revisión de rendimiento de consultas, limpieza de activos, documentación de despliegue por sede y pruebas de regresión completas.
-- **Criterio de salida:** Suite de pruebas en verde, verificación estática (Pint + TypeScript) limpia y aprobación para piloto en sede.
+Estado, prioridad y dependencias de cada tarea se mantienen solo en la tabla del backlog.
