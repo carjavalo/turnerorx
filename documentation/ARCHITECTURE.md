@@ -76,6 +76,7 @@ turnerorx/
 2. **Comunicación Frontend-Backend:**
    - Navegación y vistas protegidas vía **Inertia** con props tipadas.
    - Acciones asíncronas y polling de pantallas públicas (TV/Móvil) vía JSON con contratos explícitos (`{ success, data, message }`) y tipos TypeScript en `resources/js/types/`.
+   - **Contrato JSON (F1-03):** éxito `{ success: true, data, message }`; error `{ success: false, data: null, message, code, errors? }`, con `code` estable para el frontend (`validation_failed`, `unauthenticated`, `forbidden`, `not_found`, `session_expired`, `service_unavailable`, `server_error` o el de la regla de negocio, p. ej. `session_active`). Se construye con `App\Shared\Http\ApiResponse`; las reglas de negocio lanzan `App\Shared\Exceptions\BusinessRuleException` (409 por defecto, no se registran en el log). Sin base de datos la app responde 503 (JSON o página) sin detalle SQL.
    - **Tiempo real:** Polling HTTP explícito con intervalos configurables (sin stubs falsos de `window.Echo` ni puerto de broadcasting anticipado; los llamados emiten eventos con `id` incremental para deduplicación).
 3. **Matriz de dependencias entre módulos (P-04):**
    - `Shared`: sin dependencias de otros módulos (contiene contratos, p. ej. `AsesorAvailabilityContract`, y excepciones de dominio).
