@@ -3,6 +3,7 @@
 namespace App\Modules\Queue\Services;
 
 use App\Modules\Catalog\Models\Servicio;
+use App\Modules\Queue\Actions\LlamarSiguiente;
 use App\Modules\Queue\Actions\ReglasDeLlamado;
 use App\Modules\Queue\Enums\EstadoTurno;
 use App\Modules\Queue\Enums\Prioridad;
@@ -17,11 +18,17 @@ use Illuminate\Support\Facades\DB;
  */
 final class EstadoEstacion
 {
+    /** Turnos que se listan en la cola general (como en Fisiatría). */
+    public const MAX_COLA = 25;
+
+    public function __construct(private readonly LlamarSiguiente $llamar) {}
+
     /**
      * @param  list<int>  $servicioIds  servicios que el asesor puede llamar
+     * @param  bool  $colaGeneral  sede con cola general (F4-Q09): agrega la lista de turnos y el sugerido
      * @return array<string, mixed>
      */
-    public function para(int $asesorId, array $servicioIds): array
+    public function para(int $asesorId, array $servicioIds, bool $colaGeneral = false): array
     {
         $dia = Carbon::now()->toDateString();
         $servicios = Servicio::query()->with('padre')->whereKey($servicioIds)->orderBy('orden')->orderBy('nombre')->get();
@@ -74,6 +81,41 @@ final class EstadoEstacion
                 ])
                 ->all(),
             'atendidos_hoy' => Turno::query()->delDia($dia)->where('asesor_id', $asesorId)->where('estado', EstadoTurno::Atendido->value)->count(),
+            'cola_general' => $colaGeneral ? $this->colaGeneral($dia, $servicioIds, $nombre) : null,
+        ];
+    }
+
+    /**
+     * Pendientes de todos los servicios del asesor, prioritarios arriba (como en Fisiatría),
+     * y el que «Llamar siguiente» tomaría ahora con la regla 5:1.
+     *
+     * @param  list<int>  $servicioIds
+     * @param  callable(?int): string  $nombre
+     * @return array{sugerido: array{id: int, codigo: string}|null, turnos: list<array<string, mixed>>, total: int}
+     */
+    private function colaGeneral(string $dia, array $servicioIds, callable $nombre): array
+    {
+        $pendientes = Turno::query()->delDia($dia)->whereIn('servicio_id', $servicioIds)->where('estado', EstadoTurno::Pendiente->value);
+        $sugerido = $this->llamar->sugerir($servicioIds);
+
+        return [
+            'sugerido' => $sugerido === null ? null : ['id' => $sugerido->id, 'codigo' => $sugerido->codigo_completo],
+            'total' => (clone $pendientes)->count(),
+            'turnos' => (clone $pendientes)
+                ->orderByDesc('prioridad')
+                ->orderBy('orden_cola')
+                ->orderBy('id')
+                ->limit(self::MAX_COLA)
+                ->get()
+                ->map(fn (Turno $t) => [
+                    'id' => $t->id,
+                    'codigo' => $t->codigo_completo,
+                    'servicio' => $nombre($t->servicio_id),
+                    'prioritario' => $t->esPrioritario(),
+                    'transferido' => $t->servicio_id !== $t->servicio_origen_id,
+                    'desde' => $t->fecha_creacion->toIso8601String(),
+                ])
+                ->all(),
         ];
     }
 

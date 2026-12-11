@@ -95,6 +95,14 @@ class Turno extends Model
     }
 
     /**
+     * Datos extra para la próxima fila del historial (p. ej. una transferencia). El
+     * observador los guarda en `datos_adicionales` y los limpia. No es una columna.
+     *
+     * @var array<string, mixed>|null
+     */
+    public ?array $contextoHistorial = null;
+
+    /**
      * @return BelongsTo<Servicio, $this>
      */
     public function servicio(): BelongsTo

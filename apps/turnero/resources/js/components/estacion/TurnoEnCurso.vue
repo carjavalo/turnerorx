@@ -6,8 +6,8 @@ import { useFeature } from '@/composables/useFeature';
 import type { TurnoEnCurso } from '@/types/estacion';
 
 // Turno que el asesor está atendiendo (DESIGN.md §1: se ve antes que todo lo demás).
-const props = defineProps<{ turno: TurnoEnCurso | null; enviando: string | null; numeroCaja: number }>();
-defineEmits<{ atender: []; aplazar: []; rellamar: [] }>();
+const props = withDefaults(defineProps<{ turno: TurnoEnCurso | null; enviando: string | null; numeroCaja: number; puedeTransferir?: boolean }>(), { puedeTransferir: false });
+defineEmits<{ atender: []; aplazar: []; rellamar: []; transferir: [] }>();
 
 // Volver a anunciar en la TV (F4-Q10): solo en sedes con la bandera `recall`.
 const rellamar = useFeature('recall');
@@ -54,6 +54,9 @@ const transcurrido = computed(() => {
                     @click="$emit('rellamar')"
                 >
                     Anunciar otra vez en la TV
+                </Boton>
+                <Boton v-if="puedeTransferir" variante="secundario" ancho class="sm:col-span-2" :deshabilitado="enviando !== null" @click="$emit('transferir')">
+                    Transferir a otro servicio
                 </Boton>
             </div>
         </template>

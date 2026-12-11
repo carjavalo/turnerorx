@@ -28,6 +28,7 @@ final class NavegacionPorRol
         ],
         'Asesor' => [
             'asesor.inicio' => ['Estación', 'estacion'],
+            'asesor.historial' => ['Historial', 'reportes'],
             'asesor.no-presencial.index' => ['No presencial', 'bandeja'],
         ],
     ];

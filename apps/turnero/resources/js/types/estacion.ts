@@ -24,11 +24,43 @@ export type TurnoAplazado = {
     aplazado_en: string | null;
 };
 
+/** Cola general (F4-Q09): pendientes de todos los servicios del asesor. */
+export type TurnoEnCola = {
+    id: number;
+    codigo: string;
+    servicio: string;
+    prioritario: boolean;
+    transferido: boolean;
+    desde: string;
+};
+
+export type ColaGeneral = {
+    sugerido: { id: number; codigo: string } | null;
+    total: number;
+    turnos: TurnoEnCola[];
+};
+
 export type Estacion = {
     turno_actual: TurnoEnCurso | null;
     grupos: GrupoCola[];
     aplazados: TurnoAplazado[];
     atendidos_hoy: number;
+    cola_general: ColaGeneral | null;
+};
+
+/** Servicio al que se puede transferir (F4-Q11). */
+export type DestinoTransferencia = { id: number; nombre: string };
+
+/** Historial del asesor (F4-Q12). */
+export type FilaHistorial = {
+    clave: string;
+    codigo: string;
+    servicio: string;
+    estado: 'llamado' | 'atendido' | 'aplazado' | 'transferido';
+    prioritario: boolean;
+    hora: string | null;
+    duracion: number | null;
+    detalle: string | null;
 };
 
 /** Página de seguimiento a la que lleva el QR del ticket (F4-Q04). */

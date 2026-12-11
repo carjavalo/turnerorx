@@ -29,7 +29,9 @@ final class RegistrarHistorialTurno
         TurnoHistorial::registrar($turno, TipoRegistro::Actualizacion, [
             'cambios' => $cambios,
             'valores_anteriores' => array_intersect_key($turno->getRawOriginal(), $cambios),
+            ...($turno->contextoHistorial ?? []),
         ]);
+        $turno->contextoHistorial = null;
     }
 
     public function deleted(Turno $turno): void

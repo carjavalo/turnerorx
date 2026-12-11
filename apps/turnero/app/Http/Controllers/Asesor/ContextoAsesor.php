@@ -7,7 +7,10 @@ use App\Modules\Catalog\Enums\EstadoServicio;
 use App\Modules\Catalog\Models\Caja;
 use App\Modules\Catalog\Models\Servicio;
 use App\Modules\Catalog\Services\OcupacionCajas;
+use App\Modules\Queue\Services\EstadoEstacion;
 use App\Shared\Exceptions\BusinessRuleException;
+use App\Shared\Features\Feature;
+use App\Shared\Features\FeatureFlags;
 use Illuminate\Http\Request;
 
 /**
@@ -16,7 +19,41 @@ use Illuminate\Http\Request;
  */
 final class ContextoAsesor
 {
-    public function __construct(private readonly OcupacionCajas $ocupacion) {}
+    public function __construct(
+        private readonly OcupacionCajas $ocupacion,
+        private readonly EstadoEstacion $estado,
+        private readonly FeatureFlags $features,
+    ) {}
+
+    /**
+     * Estado de la estación (turno actual, cola, aplazados), con la cola general si la sede la usa.
+     *
+     * @return array<string, mixed>
+     */
+    public function estacion(User $asesor): array
+    {
+        return $this->estado->para($asesor->id, $this->serviciosLlamables($asesor), $this->features->enabled(Feature::GeneralQueue));
+    }
+
+    /**
+     * Servicios a los que se puede transferir (F4-Q11): activos y que atienden turnos
+     * (sin subservicios activos), con el nombre completo.
+     *
+     * @return list<array{id: int, nombre: string}>
+     */
+    public function destinosTransferencia(): array
+    {
+        return Servicio::query()
+            ->with('padre')
+            ->where('estado', EstadoServicio::Activo->value)
+            ->whereDoesntHave('subservicios', fn ($q) => $q->where('estado', EstadoServicio::Activo->value))
+            ->orderBy('orden')
+            ->orderBy('nombre')
+            ->get()
+            ->map(fn (Servicio $s) => ['id' => $s->id, 'nombre' => $s->padre === null ? $s->nombre : "{$s->padre->nombre} · {$s->nombre}"])
+            ->values()
+            ->all();
+    }
 
     public function asesor(Request $request): User
     {

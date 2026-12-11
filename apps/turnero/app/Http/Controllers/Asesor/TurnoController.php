@@ -3,14 +3,15 @@
 namespace App\Http\Controllers\Asesor;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Catalog\Models\Servicio;
 use App\Modules\Queue\Actions\AplazarTurno;
 use App\Modules\Queue\Actions\AtenderTurno;
 use App\Modules\Queue\Actions\LlamarEspecifico;
 use App\Modules\Queue\Actions\LlamarSiguiente;
 use App\Modules\Queue\Actions\Rellamar;
+use App\Modules\Queue\Actions\TransferirTurno;
 use App\Modules\Queue\Actions\VolverALlamar;
 use App\Modules\Queue\Models\Turno;
-use App\Modules\Queue\Services\EstadoEstacion;
 use App\Shared\Exceptions\BusinessRuleException;
 use App\Shared\Http\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -22,10 +23,7 @@ use Illuminate\Http\Request;
  */
 final class TurnoController extends Controller
 {
-    public function __construct(
-        private readonly ContextoAsesor $contexto,
-        private readonly EstadoEstacion $estado,
-    ) {}
+    public function __construct(private readonly ContextoAsesor $contexto) {}
 
     /**
      * Polling (sesion.unica:polling): no renueva la actividad.
@@ -52,6 +50,33 @@ final class TurnoController extends Controller
         $turno = $llamar($asesor->id, $this->contexto->exigirCaja($request), $pedidos);
 
         return $this->responder($request, "Llamando el turno {$turno->codigo_completo}.");
+    }
+
+    /**
+     * Cola general (F4-Q09, bandera `general_queue`): el siguiente entre todos sus servicios.
+     */
+    public function siguienteGeneral(Request $request, LlamarSiguiente $llamar): JsonResponse
+    {
+        $asesor = $this->contexto->asesor($request);
+        $turno = $llamar($asesor->id, $this->contexto->exigirCaja($request), $this->contexto->serviciosLlamables($asesor));
+
+        return $this->responder($request, "Llamando el turno {$turno->codigo_completo}.");
+    }
+
+    /**
+     * Transferir el turno en curso a otro servicio (F4-Q11, bandera `transfer`).
+     */
+    public function transferir(Request $request, Turno $turno, TransferirTurno $transferir): JsonResponse
+    {
+        $datos = $request->validate([
+            'servicio_id' => ['required', 'integer', 'exists:servicios,id'],
+            'posicion' => ['required', 'in:'.TransferirTurno::PRIMERO.','.TransferirTurno::ULTIMO],
+        ]);
+        $destino = Servicio::query()->findOrFail($datos['servicio_id']);
+        $transferir($this->contexto->asesor($request)->id, $turno, $destino, $datos['posicion']);
+        $donde = $datos['posicion'] === TransferirTurno::PRIMERO ? 'de primero' : 'al final';
+
+        return $this->responder($request, "Turno {$turno->codigo_completo} transferido a {$destino->nombre}, {$donde} en la cola.");
     }
 
     public function especifico(Request $request, LlamarEspecifico $llamar): JsonResponse
@@ -102,8 +127,6 @@ final class TurnoController extends Controller
      */
     private function estadoDe(Request $request): array
     {
-        $asesor = $this->contexto->asesor($request);
-
-        return $this->estado->para($asesor->id, $this->contexto->serviciosLlamables($asesor));
+        return $this->contexto->estacion($this->contexto->asesor($request));
     }
 }

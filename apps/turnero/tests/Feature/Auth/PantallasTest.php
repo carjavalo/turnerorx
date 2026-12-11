@@ -117,8 +117,9 @@ class PantallasTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Asesor/Inicio')
                 ->where('auth.usuario.rol', 'Asesor')
-                ->has('navegacion', 1)
-                ->where('navegacion.0.titulo', 'Estación'));
+                ->has('navegacion', 2)
+                ->where('navegacion.0.titulo', 'Estación')
+                ->where('navegacion.1.titulo', 'Historial'));
     }
 
     #[Test]

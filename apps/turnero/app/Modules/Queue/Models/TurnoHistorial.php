@@ -34,7 +34,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $observaciones
  * @property Carbon $fecha_backup
  * @property TipoRegistro $tipo_backup
- * @property array{cambios?: array<string, mixed>, valores_anteriores?: array<string, mixed>}|null $datos_adicionales
+ * @property array{cambios?: array<string, mixed>, valores_anteriores?: array<string, mixed>, transferencia?: array{desde: int, hacia: int, asesor_id: int, caja_id: int|null, posicion: string, duracion: int}}|null $datos_adicionales
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Servicio $servicio

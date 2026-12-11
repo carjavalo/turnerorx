@@ -199,6 +199,11 @@ Restricciones de despliegue en cPanel y su mitigación: ADR-09.
 - **Seguimiento en vivo (`EstadoSeguimiento`, F4-D05):** la página del QR consulta `GET /seguimiento/{turno}/estado` con firma relativa y la misma vigencia del QR (sin sesión ni cookies, `throttle:60,1`). Deja de consultar cuando el turno termina o la firma vence (403). Al pasar a «llamado» vibra el celular. «Turnos antes» es aproximado: no simula la regla 5:1.
 - **Pruebas:** `phpunit.xml` y `phpunit.mysql.xml` fuerzan las banderas apagadas, para que el `.env` local no cambie los resultados.
 
+*Implementación TURNERORX (F4-Q09, F4-Q11, F4-Q12):*
+- **Cola general (bandera `general_queue`, Fisiatría):** `POST /asesor/turnos/siguiente-general` llama con la regla 5:1 entre todos los servicios llamables del asesor. El estado de la estación agrega `cola_general`: hasta 25 pendientes con prioritarios arriba (como `getColaTurnos`), el total y el `sugerido` (`LlamarSiguiente::sugerir`, la misma elección sin bloquear ni llamar). Cada turno de la lista se llama con el llamado específico.
+- **Transferir (bandera `transfer`, UBA), decisión P-02:** solo el turno propio llamado y hacia un servicio activo que atienda turnos (no un grupo ni el mismo). Se mueve la misma fila: cambia `servicio_id` y `orden_cola` (de primero = mínimo pendiente − 1; al final = máximo del día + 1), vuelve a pendiente y se limpian caja, asesor y hora de llamado. Conserva código, número, prioridad y `servicio_origen_id`. La fila del historial lleva `datos_adicionales.transferencia` (desde, hacia, asesor, caja, posición, duración), que el observador recibe por `Turno::$contextoHistorial`. Errores: `mismo_servicio`, `destino_invalido`, `turno_no_disponible`.
+- **Historial del asesor (`HistorialAsesor`, `/asesor/historial`):** cifras del día (atendidos, prioritarios, tiempo promedio, aplazados, transferidos), atendidos por servicio y el detalle turno a turno. Los transferidos salen del historial porque la fila ya es de otro servicio. Se puede mirar hasta 31 días atrás.
+
 **Casos de prueba base (F0-04):**
 1. *Sesión única:* usuario autenticado en sesión A -> intento de login en sesión B recibe error `session_active`; tras expirar 15 min sin actividad, sesión B sí puede ingresar.
 2. *Caja y logout:* asesor ocupa Caja 1 -> otro asesor la ve ocupada; al hacer `logout()` o expirar timeout, Caja 1 queda disponible.

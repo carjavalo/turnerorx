@@ -4,6 +4,8 @@ import { computed, ref, useTemplateRef, watch } from 'vue';
 import Boton from '@/components/Boton.vue';
 import EstadoVacio from '@/components/EstadoVacio.vue';
 import ColaEstacion from '@/components/estacion/ColaEstacion.vue';
+import ColaGeneral from '@/components/estacion/ColaGeneral.vue';
+import TransferirTurno from '@/components/estacion/TransferirTurno.vue';
 import TurnoEnCurso from '@/components/estacion/TurnoEnCurso.vue';
 import Icono from '@/components/Icono.vue';
 import { useNotificaciones } from '@/composables/useNotificaciones';
@@ -11,7 +13,7 @@ import { usePolling } from '@/composables/usePolling';
 import AsesorLayout from '@/layouts/AsesorLayout.vue';
 import { api } from '@/lib/api';
 import type { CajaElegible, CajaPropia, ServicioDelAsesor } from '@/types/catalogo';
-import type { Estacion, GrupoCola, TurnoAplazado } from '@/types/estacion';
+import type { DestinoTransferencia, Estacion, GrupoCola, TurnoAplazado } from '@/types/estacion';
 import type { ResultadoApi } from '@/types/api';
 
 // Estación del asesor (F4-C04, F4-Q06, F4-Q07). Sin caja se elige una; con caja, el turno
@@ -24,6 +26,7 @@ const props = defineProps<{
     cajas: CajaElegible[];
     servicios: ServicioDelAsesor[];
     estacion: Estacion | null;
+    destinos: DestinoTransferencia[];
 }>();
 
 const page = usePage();
@@ -103,6 +106,24 @@ function rellamar(): void {
     const turno = estado.value?.turno_actual;
     if (turno) {
         void ejecutar('rellamar', () => api.post<Estacion>(`/asesor/turnos/${turno.id}/rellamar`));
+    }
+}
+
+// Cola general (F4-Q09).
+function siguienteGeneral(): void {
+    void ejecutar('general', () => api.post<Estacion>('/asesor/turnos/siguiente-general'));
+}
+
+// Transferir (F4-Q11).
+const transfiriendo = ref(false);
+function transferir(servicioId: number, posicion: 'primero' | 'ultimo'): void {
+    const turno = estado.value?.turno_actual;
+    if (turno) {
+        void ejecutar(
+            'transferir',
+            () => api.post<Estacion>(`/asesor/turnos/${turno.id}/transferir`, { servicio_id: servicioId, posicion }),
+            () => (transfiriendo.value = false),
+        );
     }
 }
 
@@ -203,17 +224,46 @@ function liberar(): void {
 
         <!-- Turno actual y cola -->
         <div v-if="caja && !cambiando && estado" class="grid items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-            <TurnoEnCurso :turno="estado.turno_actual" :enviando="accion" :numero-caja="caja.numero_caja" @atender="atender" @aplazar="aplazar" @rellamar="rellamar" />
-            <ColaEstacion
-                ref="cola"
-                :grupos="estado.grupos"
-                :aplazados="estado.aplazados"
-                :ocupado="estado.turno_actual !== null"
+            <TurnoEnCurso
+                :turno="estado.turno_actual"
                 :enviando="accion"
-                @llamar="llamar"
-                @volver="volver"
-                @especifico="especifico"
+                :numero-caja="caja.numero_caja"
+                :puede-transferir="destinos.length > 0"
+                @atender="atender"
+                @aplazar="aplazar"
+                @rellamar="rellamar"
+                @transferir="transfiriendo = true"
             />
+            <div class="flex flex-col gap-6">
+                <ColaGeneral
+                    v-if="estado.cola_general"
+                    :cola="estado.cola_general"
+                    :ocupado="estado.turno_actual !== null"
+                    :enviando="accion"
+                    @siguiente="siguienteGeneral"
+                    @llamar="especifico"
+                />
+                <ColaEstacion
+                    ref="cola"
+                    :grupos="estado.grupos"
+                    :aplazados="estado.aplazados"
+                    :ocupado="estado.turno_actual !== null"
+                    :enviando="accion"
+                    @llamar="llamar"
+                    @volver="volver"
+                    @especifico="especifico"
+                />
+            </div>
         </div>
+
+        <TransferirTurno
+            v-if="estado?.turno_actual"
+            v-model="transfiriendo"
+            :codigo="estado.turno_actual.codigo"
+            :servicio-actual="estado.turno_actual.servicio"
+            :destinos="destinos"
+            :enviando="accion === 'transferir'"
+            @transferir="transferir"
+        />
     </div>
 </template>

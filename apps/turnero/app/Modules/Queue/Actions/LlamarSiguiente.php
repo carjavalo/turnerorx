@@ -38,26 +38,8 @@ final class LlamarSiguiente
             $caja = ReglasDeLlamado::bloquearCaja($caja);
             ReglasDeLlamado::exigirSinTurnoEnCurso($asesorId);
 
-            $dia = Carbon::now()->toDateString();
-            $pendientes = Turno::query()
-                ->delDia($dia)
-                ->whereIn('servicio_id', $servicioIds)
-                ->where('estado', EstadoTurno::Pendiente->value)
-                ->lockForUpdate()
-                ->get()
-                ->keyBy('id');
-
-            $elegido = $this->scheduler->elegir(
-                $pendientes->map(fn (Turno $t) => new CandidatoTurno($t->id, $t->orden_cola, $t->esPrioritario()))->values()->all(),
-                $this->normalesDesdeUltimoPrioritario($dia, $servicioIds),
-            );
-
-            if ($elegido === null) {
-                throw new BusinessRuleException('No hay turnos en espera en estos servicios.', 'sin_turnos');
-            }
-
-            /** @var Turno $turno */
-            $turno = $pendientes[$elegido->id];
+            $turno = $this->elegir($servicioIds, bloquear: true)
+                ?? throw new BusinessRuleException('No hay turnos en espera en estos servicios.', 'sin_turnos');
             $turno->update([
                 'estado' => EstadoTurno::Llamado,
                 'caja_id' => $caja->id,
@@ -68,6 +50,38 @@ final class LlamarSiguiente
 
             return $turno;
         });
+    }
+
+    /**
+     * El turno que se llamaría ahora, sin llamarlo (vista previa de la cola general, F4-Q09).
+     *
+     * @param  list<int>  $servicioIds
+     */
+    public function sugerir(array $servicioIds): ?Turno
+    {
+        return $this->elegir($servicioIds, bloquear: false);
+    }
+
+    /**
+     * @param  list<int>  $servicioIds
+     */
+    private function elegir(array $servicioIds, bool $bloquear): ?Turno
+    {
+        $dia = Carbon::now()->toDateString();
+        $pendientes = Turno::query()
+            ->delDia($dia)
+            ->whereIn('servicio_id', $servicioIds)
+            ->where('estado', EstadoTurno::Pendiente->value)
+            ->when($bloquear, fn ($q) => $q->lockForUpdate())
+            ->get()
+            ->keyBy('id');
+
+        $elegido = $this->scheduler->elegir(
+            $pendientes->map(fn (Turno $t) => new CandidatoTurno($t->id, $t->orden_cola, $t->esPrioritario()))->values()->all(),
+            $this->normalesDesdeUltimoPrioritario($dia, $servicioIds),
+        );
+
+        return $elegido === null ? null : $pendientes[$elegido->id];
     }
 
     /**

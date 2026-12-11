@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\PantallaTvController;
 use App\Http\Controllers\Admin\ServicioController;
 use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\Asesor\EstacionController;
+use App\Http\Controllers\Asesor\HistorialController;
 use App\Http\Controllers\Asesor\TurnoController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\InicioController;
@@ -81,6 +82,11 @@ Route::middleware(['auth', 'sesion.unica'])->group(function () {
         Route::post('/turnos/{turno}/aplazar', [TurnoController::class, 'aplazar'])->name('turnos.aplazar');
         Route::post('/turnos/{turno}/volver-a-llamar', [TurnoController::class, 'volverALlamar'])->name('turnos.volver');
         Route::post('/turnos/especifico', [TurnoController::class, 'especifico'])->name('turnos.especifico');
+        Route::post('/turnos/siguiente-general', [TurnoController::class, 'siguienteGeneral'])->middleware('feature:general_queue')->name('turnos.siguiente-general');
+        Route::post('/turnos/{turno}/transferir', [TurnoController::class, 'transferir'])->middleware('feature:transfer')->name('turnos.transferir');
+
+        // Historial y cifras del día (F4-Q12).
+        Route::get('/historial', HistorialController::class)->name('historial');
         Route::post('/turnos/{turno}/rellamar', [TurnoController::class, 'rellamar'])->middleware('feature:recall')->name('turnos.rellamar');
     });
 });
