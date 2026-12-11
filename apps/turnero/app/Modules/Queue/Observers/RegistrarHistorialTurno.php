@@ -36,6 +36,6 @@ final class RegistrarHistorialTurno
 
     public function deleted(Turno $turno): void
     {
-        TurnoHistorial::registrar($turno, TipoRegistro::Eliminacion);
+        TurnoHistorial::registrar($turno, TipoRegistro::Eliminacion, $turno->contextoHistorial);
     }
 }

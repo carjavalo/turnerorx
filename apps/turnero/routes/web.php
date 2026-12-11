@@ -5,7 +5,11 @@ use App\Http\Controllers\Admin\NoPresencialController as AdminNoPresencialContro
 use App\Http\Controllers\Admin\PantallaTvController;
 use App\Http\Controllers\Admin\ReportesController;
 use App\Http\Controllers\Admin\ServicioController;
+use App\Http\Controllers\Admin\SesionesController;
+use App\Http\Controllers\Admin\SoporteController;
+use App\Http\Controllers\Admin\TurnosDelDiaController;
 use App\Http\Controllers\Admin\UsuarioController;
+use App\Http\Controllers\Admin\VozController;
 use App\Http\Controllers\Asesor\EstacionController;
 use App\Http\Controllers\Asesor\HistorialController;
 use App\Http\Controllers\Asesor\NoPresencialController;
@@ -75,6 +79,23 @@ Route::middleware(['auth', 'sesion.unica'])->group(function () {
         Route::post('tv/multimedia/{multimedia}/orden', [PantallaTvController::class, 'ordenar'])->name('tv.multimedia.ordenar');
         Route::delete('tv/multimedia/{multimedia}', [PantallaTvController::class, 'destroy'])->name('tv.multimedia.eliminar');
         Route::get('tv/multimedia/{multimedia}', [PantallaTvController::class, 'ver'])->name('tv.multimedia.ver');
+
+        // Sesiones abiertas (F4-A01) y turnos de hoy con reinicio de emergencia (F4-A02).
+        Route::get('sesiones', [SesionesController::class, 'index'])->name('sesiones.index');
+        Route::delete('sesiones/{usuario}', [SesionesController::class, 'destroy'])->name('sesiones.destroy');
+        Route::post('sesiones/cerrar', [SesionesController::class, 'cerrarVarias'])->name('sesiones.cerrar');
+        Route::get('turnos', [TurnosDelDiaController::class, 'index'])->name('turnos.index');
+        Route::post('turnos/reiniciar', [TurnosDelDiaController::class, 'reiniciar'])->middleware('throttle:5,1')->name('turnos.reiniciar');
+
+        // Panel de voz (F4-V03).
+        Route::get('voz', [VozController::class, 'index'])->name('voz.index');
+        Route::get('voz/anuncio', [VozController::class, 'anuncio'])->name('voz.anuncio');
+        Route::post('voz/audios', [VozController::class, 'subir'])->middleware('throttle:30,1')->name('voz.subir');
+
+        // Soporte (F4-A03).
+        Route::get('soporte', [SoporteController::class, 'index'])->name('soporte.index');
+        Route::post('soporte', [SoporteController::class, 'store'])->middleware('throttle:10,1')->name('soporte.store');
+        Route::put('soporte/{solicitud}', [SoporteController::class, 'update'])->name('soporte.update');
 
         // Canal no presencial (F4-N01) y buzón de Gmail (F4-N02, bandera gmail_inbox).
         Route::get('no-presencial', [AdminNoPresencialController::class, 'index'])->name('no-presencial.index');

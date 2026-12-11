@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 
 // Insignia de estado del turno. Cada estado lleva símbolo además de color (DESIGN.md §2).
-export type Estado = 'pendiente' | 'llamado' | 'atendiendo' | 'atendido' | 'aplazado' | 'transferido' | 'prioritario';
+export type Estado = 'pendiente' | 'llamado' | 'atendiendo' | 'atendido' | 'aplazado' | 'transferido' | 'prioritario' | 'cancelado';
 
 const props = defineProps<{ estado: Estado }>();
 
@@ -13,6 +13,7 @@ const estilos: Record<Estado, { texto: string; simbolo: string; clase: string }>
     atendido: { texto: 'Atendido', simbolo: '✓', clase: 'bg-exito-suave text-exito' },
     aplazado: { texto: 'Aplazado', simbolo: '‖', clase: 'bg-pausa-suave text-pausa' },
     transferido: { texto: 'Transferido', simbolo: '→', clase: 'bg-huv-suave text-huv-oscuro' },
+    cancelado: { texto: 'Cancelado', simbolo: '✕', clase: 'bg-fondo text-tenue ring-1 ring-borde' },
     prioritario: { texto: 'Prioritario', simbolo: '★', clase: 'bg-naranja font-bold text-[#1b0d02]' },
 };
 

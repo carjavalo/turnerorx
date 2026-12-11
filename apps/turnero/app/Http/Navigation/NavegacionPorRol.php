@@ -20,12 +20,16 @@ final class NavegacionPorRol
     private const MENU = [
         'Administrador' => [
             'admin.inicio' => ['Panel', 'panel'],
+            'admin.turnos.index' => ['Turnos de hoy', 'ticket'],
             'admin.servicios.index' => ['Servicios', 'servicios'],
             'admin.cajas.index' => ['Cajas', 'cajas'],
             'admin.usuarios.index' => ['Usuarios', 'usuarios'],
             'admin.tv.edit' => ['Pantalla TV', 'tv'],
+            'admin.voz.index' => ['Voz', 'voz'],
             'admin.no-presencial.index' => ['No presencial', 'bandeja'],
             'admin.reportes.index' => ['Reportes', 'reportes'],
+            'admin.sesiones.index' => ['Sesiones', 'llave'],
+            'admin.soporte.index' => ['Soporte', 'soporte'],
         ],
         'Asesor' => [
             'asesor.inicio' => ['Estación', 'estacion'],

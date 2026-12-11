@@ -33,6 +33,7 @@ class ArchitectureTest extends TestCase
         'Voice' => ['Shared'],
         'Display' => ['Shared', 'Queue', 'Catalog', 'Voice'],
         'Reporting' => ['Shared', 'Auth', 'Catalog', 'Queue', 'NonPresencial'],
+        'Support' => ['Shared', 'Auth'],
     ];
 
     #[Test]

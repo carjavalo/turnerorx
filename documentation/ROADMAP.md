@@ -67,7 +67,7 @@ Criterios de aceptación cumplidos; pruebas nuevas y anteriores en verde; `compo
 | 41 | F4-D01 | Endpoint público de estado para TV | P0 | F4-Q06, F4-V01, F1-03 | completada |
 | 42 | F4-D02 | Pantalla TV | P0 | F4-D01, F2-05 | completada |
 | 43 | F4-V02 | Composable `useAudioQueue` | P0 | F4-D02, F4-V01 | completada |
-| 44 | F4-V03 | Panel de administración de voz | P2 | F4-V01, F1-08, F3-01 | pendiente |
+| 44 | F4-V03 | Panel de administración de voz | P2 | F4-V01, F1-08, F3-01 | en revisión |
 | 45 | F4-D03 | Configuración del ticker TV | P1 | F4-D02, F1-08 | completada |
 | 46 | F4-D04 | Gestión de multimedia | P1 | F4-D03 | completada |
 | 47 | F4-D05 | Seguimiento móvil por QR | P1 | F4-D01, F4-Q04, F2-05 | completada |
@@ -78,9 +78,9 @@ Criterios de aceptación cumplidos; pruebas nuevas y anteriores en verde; `compo
 | 52 | F4-R02 | Dashboard en vivo e histórico | P1 | F4-R01, F2-05, F3-01 | en revisión |
 | 53 | F4-R03 | Exportación PDF | P2 | F4-R01 | en revisión |
 | 54 | F4-R04 | Exportación Excel | P2 | F4-R01 | en revisión |
-| 55 | F4-A01 | Gestión de sesiones activas | P1 | F1-07, F4-C04, F4-C02 | pendiente |
-| 56 | F4-A02 | Turnos del día y reinicio de emergencia | P1 | F4-Q07, F0-04 | pendiente |
-| 57 | F4-A03 | Soporte persistido en base de datos | P2 | F1-08, F3-01 | pendiente |
+| 55 | F4-A01 | Gestión de sesiones activas | P1 | F1-07, F4-C04, F4-C02 | en revisión |
+| 56 | F4-A02 | Turnos del día y reinicio de emergencia | P1 | F4-Q07, F0-04 | en revisión |
+| 57 | F4-A03 | Soporte persistido en base de datos | P2 | F1-08, F3-01 | en revisión |
 | 58 | F5-01 | Flujo extremo a extremo presencial | P0 | F4-Q07, F4-Q04, F4-V02, F2-03 | pendiente |
 | 59 | F5-02 | Flujo extremo a extremo no presencial | P1 | F4-N01, F4-R01 | pendiente |
 | 60 | F5-03 | Matriz de configuración por sede | P0 | F5-01, F4-Q09, F4-Q10, F4-Q11, F4-N03 | pendiente |
