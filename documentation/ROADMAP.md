@@ -59,9 +59,9 @@ Criterios de aceptación cumplidos; pruebas nuevas y anteriores en verde; `compo
 | 33 | F4-Q06 | Llamar siguiente por servicio (backend y pantalla del asesor) | P0 | F4-Q03, F4-Q05, F4-C04, F4-C05 | completada |
 | 34 | F4-Q07 | Atender, aplazar y volver a llamar (backend y pantalla del asesor) | P0 | F4-Q06 | completada |
 | 35 | F4-Q08 | Llamar turno específico | P1 | F4-Q07 | completada |
-| 36 | F4-Q09 | Cola general y vista previa (flag) | P1 | F4-Q07, F3-02 | en revisión |
+| 36 | F4-Q09 | Cola general y vista previa (flag) | P1 | F4-Q07, F3-02 | completada |
 | 37 | F4-Q10 | Rellamar turno (flag) | P2 | F4-Q07, F3-02 | completada |
-| 38 | F4-Q11 | Transferir turno (flag) | P1 | F4-Q07, F3-02 | en revisión |
+| 38 | F4-Q11 | Transferir turno (flag) | P1 | F4-Q07, F3-02 | completada |
 | 39 | F4-Q12 | Historial y estadísticas del asesor | P2 | F4-Q07 | en revisión |
 | 40 | F4-V01 | Secuencia de audios y validación de activos | P0 | F4-Q06 | completada |
 | 41 | F4-D01 | Endpoint público de estado para TV | P0 | F4-Q06, F4-V01, F1-03 | completada |
@@ -74,7 +74,7 @@ Criterios de aceptación cumplidos; pruebas nuevas y anteriores en verde; `compo
 | 48 | F4-N01 | Sesiones no presenciales manuales | P1 | F4-Q07, F0-04 | completada |
 | 49 | F4-N02 | Conexión OAuth de Gmail (flag) | P2 | F4-N01, F1-08 | completada |
 | 50 | F4-N03 | Bandeja de correo del asesor (flag) | P2 | F4-N02 | completada |
-| 51 | F4-R01 | Consultas de métricas | P1 | F4-Q07, F4-N01 | en revisión |
+| 51 | F4-R01 | Consultas de métricas | P1 | F4-Q07, F4-N01 | completada |
 | 52 | F4-R02 | Dashboard en vivo e histórico | P1 | F4-R01, F2-05, F3-01 | en revisión |
 | 53 | F4-R03 | Exportación PDF | P2 | F4-R01 | en revisión |
 | 54 | F4-R04 | Exportación Excel | P2 | F4-R01 | en revisión |
@@ -82,7 +82,7 @@ Criterios de aceptación cumplidos; pruebas nuevas y anteriores en verde; `compo
 | 56 | F4-A02 | Turnos del día y reinicio de emergencia | P1 | F4-Q07, F0-04 | en revisión |
 | 57 | F4-A03 | Soporte persistido en base de datos | P2 | F1-08, F3-01 | en revisión |
 | 58 | F5-01 | Flujo extremo a extremo presencial | P0 | F4-Q07, F4-Q04, F4-V02, F2-03 | en revisión |
-| 59 | F5-02 | Flujo extremo a extremo no presencial | P1 | F4-N01, F4-R01 | pendiente |
+| 59 | F5-02 | Flujo extremo a extremo no presencial | P1 | F4-N01, F4-R01 | en revisión |
 | 60 | F5-03 | Matriz de configuración por sede | P0 | F5-01, F4-Q09, F4-Q10, F4-Q11, F4-N03 | pendiente |
 | 61 | F5-04 | Migración de datos heredados | P1 | F4-Q01, F4-C05, F4-N01 | en revisión |
 | 62 | F6-01 | Rendimiento y concurrencia | P0 | F5-01 | pendiente |
