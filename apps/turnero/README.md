@@ -30,4 +30,19 @@ composer check
 
 No se usan `baseline` ni comentarios `@phpstan-ignore`: los errores se corrigen en su causa.
 
-La conexión a MySQL/MariaDB y la base de pruebas se configuran en F1-02; hasta entonces las pruebas usan SQLite en memoria (`phpunit.xml`).
+### Base de datos (MySQL o MariaDB)
+
+1. Crear las dos bases (con el usuario que corresponda):
+
+   ```sql
+   CREATE DATABASE turnerorx CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   CREATE DATABASE turnerorx_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   ```
+
+2. Poner host, usuario y contraseña en `.env` (`DB_*`). Con MariaDB, `DB_CONNECTION=mariadb`.
+3. `php artisan migrate`.
+
+### Dos formas de correr las pruebas
+
+- `composer test` / `composer check`: SQLite en memoria, rápido, sin servidor (`phpunit.xml`).
+- `composer test:mysql`: contra MySQL/MariaDB real usando las credenciales de `.env` y la base `turnerorx_test`, que se vacía en cada ejecución (`phpunit.mysql.xml`). Las pruebas de bloqueos y concurrencia usan el trait `Tests\Concerns\RequiresMysql` y solo corren aquí (P-03). Las tareas que tocan numeración o llamado de turnos deben pasar también este comando.

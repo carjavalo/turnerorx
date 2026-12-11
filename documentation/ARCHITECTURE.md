@@ -112,6 +112,8 @@ turnerorx/
 
 Restricciones de despliegue en cPanel y su mitigación: ADR-09.
 
+*Observación (F1-02):* en este equipo, el puerto `3306` lo atiende un servicio **MySQL** (`MySQL2610`, con protocolo X en `33060` y autenticación `caching_sha2_password`), no la MariaDB de XAMPP registrada arriba. Las pruebas `composer test:mysql` corren contra ese servidor; producción usaría MariaDB 10.4 (ADR-09, punto 2).
+
 ### 5.1 Reglas de cola, numeración y estados (F0-03)
 
 - **Estados del turno:** `pendiente`, `llamado`, `atendido`, `aplazado`, `cancelado` (`2025_06_24_create_turnos_table.php:21`).
