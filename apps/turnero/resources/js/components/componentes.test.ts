@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { nextTick, ref } from 'vue';
 import Boton from '@/components/Boton.vue';
 import EstadoTurno, { type Estado } from '@/components/EstadoTurno.vue';
+import EstadoVacio from '@/components/EstadoVacio.vue';
+import PanelLlamado from '@/components/PanelLlamado.vue';
 import Modal from '@/components/Modal.vue';
 import Tabla from '@/components/Tabla.vue';
 import { useNotificaciones } from '@/composables/useNotificaciones';
@@ -28,6 +30,37 @@ describe('Boton', () => {
 
         expect(el.querySelector('button')!.type).toBe('button');
         expect(el.querySelector('button')!.hasAttribute('aria-busy')).toBe(false);
+    });
+});
+
+describe('Boton en relieve', () => {
+    it('conserva el texto accesible y las capas decorativas quedan ocultas', async () => {
+        const { el } = await montar(Boton, { relieve: true, cargando: true }, { default: () => 'Llamar' });
+        const boton = el.querySelector('button')!;
+
+        expect(boton.disabled).toBe(true);
+        expect(boton.getAttribute('aria-busy')).toBe('true');
+        expect(boton.querySelectorAll(':scope > [aria-hidden="true"]')).toHaveLength(2);
+        expect(boton.textContent?.trim()).toBe('Llamar');
+    });
+});
+
+describe('EstadoVacio', () => {
+    it('muestra la insignia decorativa, el texto y la acción', async () => {
+        const { el } = await montar(EstadoVacio, { titulo: 'Sin turnos', icono: 'ticket' }, { default: () => 'Actualizar' });
+
+        expect(el.querySelector('[aria-hidden="true"] svg')).not.toBeNull();
+        expect(el.textContent).toContain('Sin turnos');
+        expect(el.textContent).toContain('Actualizar');
+    });
+});
+
+describe('PanelLlamado', () => {
+    it.each(['incrustado', 'elevado', 'relieve'] as const)('el acabado %s muestra turno y destino', async (acabado) => {
+        const { el } = await montar(PanelLlamado, { codigo: 'C-024', destino: 'Caja 3', acabado });
+
+        expect(el.textContent).toContain('C-024');
+        expect(el.textContent).toContain('Caja 3');
     });
 });
 
@@ -66,12 +99,39 @@ describe('Tabla', () => {
         expect(el.querySelector('tbody')?.textContent).toContain('P-007');
     });
 
+    it('muestra encabezado con acciones, columna de acciones por fila y pie', async () => {
+        const { el } = await montar(
+            Tabla,
+            { columnas, filas: [{ id: 1, codigo: 'C-024', servicio: 'Lab' }], claveFila: 'id', descripcion: 'x', titulo: 'Atendidos hoy' },
+            {
+                acciones: () => 'Exportar',
+                'fila-acciones': () => 'Ver',
+                pie: () => '1 turno',
+            },
+        );
+
+        expect(el.querySelector('header h2')?.textContent).toBe('Atendidos hoy');
+        expect(el.querySelector('header')?.textContent).toContain('Exportar');
+        expect(el.querySelectorAll('thead th')).toHaveLength(3);
+        expect(el.querySelector('tbody tr td:last-child')?.textContent?.trim()).toBe('Ver');
+        expect(el.querySelector('footer')?.textContent).toContain('1 turno');
+    });
+
+    it('mientras carga pinta filas fantasma y marca aria-busy', async () => {
+        const { el } = await montar(Tabla, { columnas, filas: [], claveFila: 'id', descripcion: 'x', cargando: true, filasCarga: 3 });
+
+        expect(el.querySelector('section')?.getAttribute('aria-busy')).toBe('true');
+        expect(el.querySelectorAll('tbody tr')).toHaveLength(3);
+        expect(el.textContent).not.toContain('No hay registros');
+    });
+
     it('sin filas muestra el texto vacío en toda la fila', async () => {
         const { el } = await montar(Tabla, { columnas, filas: [], claveFila: 'id', descripcion: 'x', textoVacio: 'Sin turnos hoy.' });
         const celda = el.querySelector('tbody td')!;
 
         expect(celda.getAttribute('colspan')).toBe('2');
         expect(celda.textContent?.trim()).toBe('Sin turnos hoy.');
+        expect(celda.querySelector('svg')).not.toBeNull();
     });
 });
 

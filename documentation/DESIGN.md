@@ -86,12 +86,13 @@ Están en `resources/js/components/` y se ven funcionando en `/_estilo`.
 
 | Componente | Para qué |
 |---|---|
-| `Boton` | Variantes `primario`, `secundario`, `exito`, `suave`, `fantasma` y `peligro`; tamaños `md` (48 px), `lg` (64 px) y `xl` (120 px, kiosko). Con `cargando` se deshabilita y marca `aria-busy`. Por defecto es `type="button"`, para no enviar formularios por accidente. |
+| `Boton` | Variantes `primario`, `secundario`, `exito`, `suave`, `fantasma` y `peligro`; tamaños `md` (48 px), `lg` (64 px) y `xl` (120 px, kiosko). Con `cargando` se deshabilita y marca `aria-busy`. Por defecto es `type="button"`, para no enviar formularios por accidente. Con `relieve` se ve en 3D, con canto y sombra (adaptado de Uiverse/cssbuttons-io, MIT). Está **en prueba**. |
 | `CampoTexto` | Campo con etiqueta flotante, error y opción de mostrar la contraseña. |
 | `EstadoTurno` | Insignia de estado: en espera, llamado, en atención, atendido, aplazado, transferido y prioritario. Lleva símbolo además de color. |
 | `Tarjeta` | Panel blanco con título, detalle y espacio para acciones. |
-| `Tabla` | Tabla genérica con `caption`, encabezados con `scope`, scroll horizontal, estado vacío y slots `celda-<clave>`. |
-| `EstadoVacio` | Mensaje para listas vacías que dice qué pasa y qué hacer. |
+| `Tabla` | Marco con encabezado (título y slot `acciones`), cuerpo y slot `pie` para totales o paginación. Admite `cargando` (filas de relleno y `aria-busy`), estado vacío con insignia, slot `fila-acciones` (última columna), slots `celda-<clave>`, `caption` y encabezados con `scope`. El fondo de la fila al pasar el mouse solo aplica con puntero fino. |
+| `EstadoVacio` | Insignia con icono (tonos `huv`, `exito` y `pausa`, y versión `compacto`), un texto que dice qué pasa y un slot para la acción. |
+| `PanelLlamado` | Tarjeta del turno llamado de la TV. El `acabado` puede ser `incrustado` (aprobado), `elevado` (blanco que flota) o `relieve` (neumorfismo azul, adaptado de Uiverse/Yaseen549, MIT). Está **en prueba**: se comparan en `/_estilo` y se deja uno en F5. |
 | `Modal` | Usa el `<dialog>` nativo: atrapa el foco, cierra con Esc o con clic en el fondo, entra en 220 ms y sale en 140 ms. |
 | `Notificaciones` + `useNotificaciones()` | Avisos breves en la esquina (máximo 3); los de éxito e info duran 4 s y los de error 6 s. Se anuncian con `aria-live`, y los errores con `role="alert"`. Ya están incluidos en los dos layouts. |
 | `Aviso`, `Icono` | Aviso en línea e iconos de trazo. |

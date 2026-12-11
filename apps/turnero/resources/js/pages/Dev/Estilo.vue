@@ -7,6 +7,7 @@ import EstadoTurno, { type Estado } from '@/components/EstadoTurno.vue';
 import EstadoVacio from '@/components/EstadoVacio.vue';
 import Modal from '@/components/Modal.vue';
 import Notificaciones from '@/components/Notificaciones.vue';
+import PanelLlamado, { type Acabado } from '@/components/PanelLlamado.vue';
 import Tabla from '@/components/Tabla.vue';
 import Tarjeta from '@/components/Tarjeta.vue';
 import { useNotificaciones } from '@/composables/useNotificaciones';
@@ -19,6 +20,19 @@ const usuario = ref('');
 const cedula = ref('1144 052 318');
 const modalAbierto = ref(false);
 const cargando = ref(false);
+const acabado = ref<Acabado>('incrustado');
+const acabados: { valor: Acabado; texto: string }[] = [
+    { valor: 'incrustado', texto: 'Incrustado (actual)' },
+    { valor: 'elevado', texto: 'Elevado blanco' },
+    { valor: 'relieve', texto: 'Relieve azul' },
+];
+const tablaCargando = ref(false);
+const tablaVacia = ref(false);
+
+function recargarTabla(): void {
+    tablaCargando.value = true;
+    setTimeout(() => (tablaCargando.value = false), 1500);
+}
 
 const colores = [
     { nombre: 'Azul HUV', clase: 'bg-huv', uso: 'Marca y acciones' },
@@ -86,6 +100,14 @@ function simularCarga(): void {
                     <Boton variante="fantasma">Cancelar</Boton>
                     <Boton deshabilitado>Deshabilitado</Boton>
                 </div>
+                <p class="text-sm text-tenue">En relieve (prueba, Uiverse · cssbuttons-io):</p>
+                <div class="flex flex-wrap gap-4 pb-1">
+                    <Boton relieve>Llamar siguiente</Boton>
+                    <Boton relieve variante="exito">Atendido</Boton>
+                    <Boton relieve variante="peligro">Prioritario</Boton>
+                    <Boton relieve variante="secundario">Rellamar</Boton>
+                    <Boton relieve deshabilitado>Deshabilitado</Boton>
+                </div>
             </Tarjeta>
 
             <Tarjeta titulo="Estados del turno" detalle="EstadoTurno.vue · símbolo + color">
@@ -116,24 +138,58 @@ function simularCarga(): void {
                 </p>
             </Tarjeta>
 
-            <Tarjeta titulo="Atendidos hoy" detalle="Tabla.vue · celdas personalizables" class="lg:col-span-2">
-                <Tabla :columnas="columnas" :filas="filas" clave-fila="id" descripcion="Turnos atendidos hoy">
+            <div class="lg:col-span-2">
+                <Tabla
+                    :columnas="columnas"
+                    :filas="tablaVacia ? [] : filas"
+                    clave-fila="id"
+                    titulo="Atendidos hoy"
+                    detalle="Tabla.vue · encabezado, acciones, filas, pie"
+                    descripcion="Turnos atendidos hoy"
+                    texto-vacio="Aún no hay turnos atendidos"
+                    detalle-vacio="Los turnos que finalice aparecerán aquí."
+                    icono-vacio="ticket"
+                    :cargando="tablaCargando"
+                >
+                    <template #acciones>
+                        <Boton variante="secundario" @click="tablaVacia = !tablaVacia">{{ tablaVacia ? 'Con datos' : 'Vaciar' }}</Boton>
+                        <Boton variante="suave" @click="recargarTabla">Recargar</Boton>
+                    </template>
                     <template #celda-codigo="{ valor }"><strong>{{ valor }}</strong></template>
                     <template #celda-estado="{ fila }"><EstadoTurno :estado="fila.estado" /></template>
+                    <template #fila-acciones="{ fila }">
+                        <Boton variante="fantasma" @click="notificar(`Detalle de ${fila.codigo}`)">Ver</Boton>
+                    </template>
+                    <template #pie>
+                        <span>{{ tablaVacia ? 0 : filas.length }} turnos</span>
+                        <span>Actualizado 08:12</span>
+                    </template>
                 </Tabla>
-            </Tarjeta>
+            </div>
 
             <Tarjeta titulo="Estado vacío" detalle="EstadoVacio.vue">
-                <EstadoVacio titulo="No hay turnos en espera" detalle="Cuando alguien solicite un turno en sus servicios aparecerá aquí." />
+                <EstadoVacio titulo="No hay turnos en espera" detalle="Cuando alguien solicite un turno en sus servicios aparecerá aquí.">
+                    <Boton variante="secundario" @click="notificar('La cola se actualizó.')">Actualizar</Boton>
+                </EstadoVacio>
             </Tarjeta>
 
-            <div class="flex items-center justify-center rounded-2xl bg-noche p-8">
-                <div class="w-full max-w-md rounded-[36px] bg-noche p-2.5 shadow-marco">
-                    <div class="flex animate-aparece flex-col gap-1.5 rounded-[28px] bg-[#eef2f7] px-9 py-7 shadow-incrustado">
-                        <span class="self-start rounded-full bg-naranja px-4 py-1.5 text-sm font-bold tracking-wider text-[#1b0d02] uppercase">Turno llamado</span>
-                        <span class="font-display text-8xl leading-none font-bold text-huv tabular-nums">C-024</span>
-                        <span class="font-display text-4xl font-bold">Caja 3</span>
-                    </div>
+            <div class="flex flex-col gap-6 rounded-2xl bg-noche p-8">
+                <div role="radiogroup" aria-label="Sombra del turno llamado" class="flex flex-wrap gap-2">
+                    <button
+                        v-for="a in acabados"
+                        :key="a.valor"
+                        type="button"
+                        role="radio"
+                        :aria-checked="acabado === a.valor"
+                        class="pulsable rounded-full px-3.5 py-1.5 text-sm font-semibold"
+                        :class="acabado === a.valor ? 'bg-white text-noche' : 'bg-white/10 text-white hover:bg-white/20'"
+                        @click="acabado = a.valor"
+                    >
+                        {{ a.texto }}
+                    </button>
+                </div>
+                <div class="flex justify-center p-6">
+                    <PanelLlamado :key="acabado" codigo="C-024" destino="Caja 3" :acabado="acabado" class="w-full max-w-md" />
                 </div>
             </div>
         </section>

@@ -2,7 +2,8 @@
 import type { IconoMenu } from '@/types/inertia';
 
 // Iconos de trazo (24×24, currentColor) para el menú y las acciones. Decorativos: el texto va al lado.
-type Nombre = IconoMenu | 'salir' | 'menu' | 'cerrar' | 'ojo' | 'ojo-tachado' | 'alerta';
+export type NombreIcono = IconoMenu | 'salir' | 'menu' | 'cerrar' | 'ojo' | 'ojo-tachado' | 'alerta' | 'reloj' | 'buscar' | 'ticket' | 'check' | 'mas';
+type Nombre = NombreIcono;
 
 defineProps<{ nombre: Nombre; tamano?: number }>();
 
@@ -21,6 +22,11 @@ const trazos: Record<Nombre, string[]> = {
     ojo: ['M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z', 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'],
     'ojo-tachado': ['M3 3l18 18', 'M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1', 'M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6', 'M9.9 9.9a3 3 0 0 0 4.2 4.2'],
     alerta: ['M12 3l10 18H2z', 'M12 10v4', 'M12 17.5v.5'],
+    reloj: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M12 7v5l3 2'],
+    buscar: ['M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z', 'M16 16l5 5'],
+    ticket: ['M4 6h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z', 'M10 6v12'],
+    check: ['M5 12l5 5 9-10'],
+    mas: ['M12 5v14', 'M5 12h14'],
 };
 </script>
 

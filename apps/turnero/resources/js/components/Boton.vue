@@ -3,6 +3,10 @@ import { computed } from 'vue';
 
 // Botón base (DESIGN.md §2, §4, §5). Se hunde al pulsar; mientras `cargando` queda
 // deshabilitado y lo anuncia con aria-busy. Para navegar, usar <Link> de Inertia.
+//
+// `relieve`: botón 3D con canto y sombra que se levanta al pasar y se hunde al pulsar.
+// Adaptado de Uiverse.io by cssbuttons-io (MIT) a los colores HUV y a las reglas de
+// movimiento del proyecto (hover solo con puntero fino, sin animación si se reduce).
 const props = withDefaults(
     defineProps<{
         variante?: 'primario' | 'secundario' | 'exito' | 'suave' | 'fantasma' | 'peligro';
@@ -11,8 +15,9 @@ const props = withDefaults(
         cargando?: boolean;
         deshabilitado?: boolean;
         ancho?: boolean;
+        relieve?: boolean;
     }>(),
-    { variante: 'primario', tamano: 'md', tipo: 'button', cargando: false, deshabilitado: false, ancho: false },
+    { variante: 'primario', tamano: 'md', tipo: 'button', cargando: false, deshabilitado: false, ancho: false, relieve: false },
 );
 
 const variantes = {
@@ -24,17 +29,53 @@ const variantes = {
     peligro: 'border border-naranja-texto bg-white text-naranja-texto hover:bg-naranja-suave',
 } as const;
 
+// Color de la cara del botón en relieve; canto y sombra se derivan de él en el CSS.
+const carasRelieve = {
+    primario: { cara: 'var(--color-huv)', texto: '#ffffff' },
+    secundario: { cara: 'var(--color-huv-suave)', texto: 'var(--color-huv)' },
+    exito: { cara: 'var(--color-exito)', texto: '#ffffff' },
+    suave: { cara: 'var(--color-pausa-suave)', texto: 'var(--color-pausa)' },
+    fantasma: { cara: 'var(--color-fondo)', texto: 'var(--color-tinta)' },
+    peligro: { cara: 'var(--color-naranja)', texto: '#1b0d02' },
+} as const;
+
 const tamanos = {
     md: 'min-h-12 rounded-[10px] px-5 text-base',
     lg: 'min-h-16 rounded-xl px-6 text-lg',
     xl: 'min-h-[120px] rounded-3xl px-10 text-3xl',
 } as const;
 
+const radios = { md: '10px', lg: '12px', xl: '24px' } as const;
+
 const clases = computed(() => [variantes[props.variante], tamanos[props.tamano], props.ancho ? 'w-full' : '']);
+
+const estiloRelieve = computed(() => ({
+    '--cara': carasRelieve[props.variante].cara,
+    '--texto': carasRelieve[props.variante].texto,
+    '--radio': radios[props.tamano],
+}));
 </script>
 
 <template>
     <button
+        v-if="relieve"
+        :type="tipo"
+        :disabled="deshabilitado || cargando"
+        :aria-busy="cargando || undefined"
+        class="relieve relative inline-block cursor-pointer touch-manipulation border-0 bg-transparent p-0 font-semibold select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-huv disabled:cursor-not-allowed disabled:opacity-60"
+        :class="{ 'w-full': ancho }"
+        :style="estiloRelieve"
+    >
+        <span aria-hidden="true" class="relieve-sombra"></span>
+        <span aria-hidden="true" class="relieve-canto"></span>
+        <span class="relieve-cara flex items-center justify-center gap-2.5" :class="tamanos[tamano]">
+            <span v-if="cargando" aria-hidden="true" class="size-5 animate-spin rounded-full border-2 border-current/30 border-t-current"></span>
+            <slot />
+        </span>
+    </button>
+
+    <button
+        v-else
         :type="tipo"
         :disabled="deshabilitado || cargando"
         :aria-busy="cargando || undefined"
@@ -45,3 +86,65 @@ const clases = computed(() => [variantes[props.variante], tamanos[props.tamano],
         <slot />
     </button>
 </template>
+
+<style scoped>
+/* From Uiverse.io by cssbuttons-io (MIT) — adaptado: colores por variable, hover solo con
+   puntero fino y sin movimiento con prefers-reduced-motion. */
+.relieve {
+    transition: filter 250ms;
+}
+.relieve-sombra,
+.relieve-canto {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radio);
+}
+.relieve-sombra {
+    background: hsl(0deg 0% 0% / 0.25);
+    transform: translateY(2px);
+    transition: transform 600ms cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+.relieve-canto {
+    --canto: color-mix(in oklab, var(--cara) 62%, black);
+    --canto-borde: color-mix(in oklab, var(--cara) 35%, black);
+    background: linear-gradient(to left, var(--canto-borde) 0%, var(--canto) 8%, var(--canto) 92%, var(--canto-borde) 100%);
+}
+.relieve-cara {
+    position: relative;
+    border-radius: var(--radio);
+    background: var(--cara);
+    color: var(--texto);
+    transform: translateY(-4px);
+    transition: transform 600ms cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .relieve:not(:disabled):hover {
+        filter: brightness(110%);
+    }
+    .relieve:not(:disabled):hover .relieve-cara {
+        transform: translateY(-6px);
+        transition: transform 250ms cubic-bezier(0.3, 0.7, 0.4, 1.5);
+    }
+    .relieve:not(:disabled):hover .relieve-sombra {
+        transform: translateY(4px);
+        transition: transform 250ms cubic-bezier(0.3, 0.7, 0.4, 1.5);
+    }
+}
+.relieve:not(:disabled):active .relieve-cara {
+    transform: translateY(-2px);
+    transition: transform 34ms;
+}
+.relieve:not(:disabled):active .relieve-sombra {
+    transform: translateY(1px);
+    transition: transform 34ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .relieve,
+    .relieve-cara,
+    .relieve-sombra {
+        transition: none !important;
+    }
+}
+</style>
