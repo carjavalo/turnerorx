@@ -81,9 +81,9 @@ Criterios de aceptación cumplidos; pruebas nuevas y anteriores en verde; `compo
 | 55 | F4-A01 | Gestión de sesiones activas | P1 | F1-07, F4-C04, F4-C02 | en revisión |
 | 56 | F4-A02 | Turnos del día y reinicio de emergencia | P1 | F4-Q07, F0-04 | en revisión |
 | 57 | F4-A03 | Soporte persistido en base de datos | P2 | F1-08, F3-01 | en revisión |
-| 58 | F5-01 | Flujo extremo a extremo presencial | P0 | F4-Q07, F4-Q04, F4-V02, F2-03 | en revisión |
+| 58 | F5-01 | Flujo extremo a extremo presencial | P0 | F4-Q07, F4-Q04, F4-V02, F2-03 | completada |
 | 59 | F5-02 | Flujo extremo a extremo no presencial | P1 | F4-N01, F4-R01 | en revisión |
-| 60 | F5-03 | Matriz de configuración por sede | P0 | F5-01, F4-Q09, F4-Q10, F4-Q11, F4-N03 | pendiente |
+| 60 | F5-03 | Matriz de configuración por sede | P0 | F5-01, F4-Q09, F4-Q10, F4-Q11, F4-N03 | en revisión |
 | 61 | F5-04 | Migración de datos heredados | P1 | F4-Q01, F4-C05, F4-N01 | en revisión |
 | 62 | F6-01 | Rendimiento y concurrencia | P0 | F5-01 | pendiente |
 | 63 | F6-02 | Revisión de seguridad | P0 | F5-03 | pendiente |
