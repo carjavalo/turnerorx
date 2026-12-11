@@ -64,6 +64,21 @@ return [
             ]) : [],
         ],
 
+        // Base del sistema heredado (UBA o Fisiatría), solo para leer en la migración F5-04
+        // (`php artisan turnero:migrar-heredado`). Sin HEREDADO_DB_DATABASE no se usa.
+        'heredado' => [
+            'driver' => env('HEREDADO_DB_DRIVER', 'mysql'),
+            'host' => env('HEREDADO_DB_HOST', '127.0.0.1'),
+            'port' => env('HEREDADO_DB_PORT', '3306'),
+            'database' => env('HEREDADO_DB_DATABASE', ''),
+            'username' => env('HEREDADO_DB_USERNAME', ''),
+            'password' => env('HEREDADO_DB_PASSWORD', ''),
+            'charset' => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+            'prefix' => '',
+            'strict' => false,
+        ],
+
         'mariadb' => [
             'driver' => 'mariadb',
             'url' => env('DB_URL'),

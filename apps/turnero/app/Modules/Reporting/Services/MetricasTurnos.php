@@ -61,7 +61,7 @@ final class MetricasTurnos
                 'espera_promedio' => $this->promedio($g->pluck('espera')),
                 'atencion_promedio' => $this->promedio($g->where('estado', EstadoTurno::Atendido->value)->pluck('duracion_atencion')),
             ])->sortByDesc('total')->values()->all(),
-            'por_asesor' => $this->porAsesor($turnos, $transferencias, $asesores),
+            'por_asesor' => $this->porAsesor($turnos, $transferencias, $this->aplazamientos($filtro), $asesores),
             'no_presencial' => $this->noPresencial($filtro, $asesores),
         ];
     }
@@ -160,18 +160,40 @@ final class MetricasTurnos
     }
 
     /**
+     * Veces que cada asesor aplazó un turno en el rango (del historial: cuenta también los
+     * que después volvió a llamar y atendió, F5-01).
+     *
+     * @return Collection<int, int> asesor_id => veces
+     */
+    private function aplazamientos(FiltroReporte $filtro): Collection
+    {
+        return TurnoHistorial::query()
+            ->whereBetween('fecha_operacion', [$filtro->desde->toDateString(), $filtro->hasta->toDateString()])
+            ->where('estado', EstadoTurno::Aplazado->value)
+            ->whereNotNull('datos_adicionales->cambios->estado')
+            ->whereNotNull('asesor_id')
+            ->when($filtro->servicios !== [], fn ($q) => $q->whereIn('servicio_id', $filtro->servicios))
+            ->when($filtro->asesores !== [], fn ($q) => $q->whereIn('asesor_id', $filtro->asesores))
+            ->selectRaw('asesor_id, count(*) as veces')
+            ->groupBy('asesor_id')
+            ->pluck('veces', 'asesor_id')
+            ->map(fn ($v): int => (int) $v);
+    }
+
+    /**
      * @param  Collection<int, TurnoMedido>  $turnos
      * @param  Collection<int, array{desde: int, hacia: int, asesor_id: int, caja_id: int|null, posicion: string, duracion: int}>  $transferencias
+     * @param  Collection<int, int>  $aplazamientos
      * @param  Collection<int, string>  $asesores
      * @return list<array<string, mixed>>
      */
-    private function porAsesor(Collection $turnos, Collection $transferencias, Collection $asesores): array
+    private function porAsesor(Collection $turnos, Collection $transferencias, Collection $aplazamientos, Collection $asesores): array
     {
         $propios = $turnos->whereNotNull('asesor_id')->groupBy('asesor_id');
         $transferidos = $transferencias->countBy('asesor_id');
-        $ids = $propios->keys()->merge($transferidos->keys())->unique();
+        $ids = $propios->keys()->merge($transferidos->keys())->merge($aplazamientos->keys())->unique();
 
-        return $ids->map(function (int $id) use ($propios, $transferidos, $asesores) {
+        return $ids->map(function (int $id) use ($propios, $transferidos, $aplazamientos, $asesores) {
             $g = $propios[$id] ?? collect();
             $atendidos = $g->where('estado', EstadoTurno::Atendido->value);
 
@@ -179,7 +201,7 @@ final class MetricasTurnos
                 'id' => $id,
                 'nombre' => $asesores[$id] ?? 'Usuario eliminado',
                 'atendidos' => $atendidos->count(),
-                'aplazados' => $g->where('estado', EstadoTurno::Aplazado->value)->count(),
+                'aplazados' => (int) ($aplazamientos[$id] ?? 0),
                 'transferidos' => (int) ($transferidos[$id] ?? 0),
                 'atencion_promedio' => $this->promedio($atendidos->pluck('duracion_atencion')),
                 'atencion_total' => (int) $atendidos->sum('duracion_atencion'),
