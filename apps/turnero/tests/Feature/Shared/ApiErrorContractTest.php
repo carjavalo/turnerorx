@@ -24,6 +24,8 @@ class ApiErrorContractTest extends TestCase
         Route::get('/_prueba/ok', fn () => ApiResponse::success(['turno' => 'CP-001'], 'Turno creado.', 201));
         Route::post('/_prueba/validar', fn (Request $request) => $request->validate(['servicio_id' => 'required']));
         Route::get('/_prueba/regla', fn () => throw new BusinessRuleException('Ya tiene una sesión activa en otro equipo.', 'session_active'));
+        Route::middleware('web')->get('/_prueba/regla-pagina', fn () => throw new BusinessRuleException('Seleccione una caja.', 'caja_required'));
+        Route::middleware('web')->post('/_prueba/regla-formulario', fn () => throw new BusinessRuleException('Seleccione una caja.', 'caja_required'));
         Route::get('/_prueba/no-autenticado', fn () => throw new AuthenticationException);
         Route::get('/_prueba/prohibido', fn () => throw new AuthorizationException);
         Route::get('/_prueba/no-existe', fn () => throw new ModelNotFoundException);
@@ -114,6 +116,26 @@ class ApiErrorContractTest extends TestCase
             ->assertStatus(503)
             ->assertSee('Servicio no disponible')
             ->assertDontSee('SQLSTATE');
+    }
+
+    #[Test]
+    public function en_un_formulario_la_regla_de_negocio_vuelve_atras_con_el_error(): void
+    {
+        $this->from('/formulario')
+            ->post('/_prueba/regla-formulario', ['nombre_usuario' => 'ana', 'password' => 'secreta'])
+            ->assertRedirect('/formulario')
+            ->assertSessionHasErrors(['caja_required' => 'Seleccione una caja.'])
+            ->assertSessionHasInput('nombre_usuario', 'ana')
+            ->assertSessionMissing('_old_input.password');
+    }
+
+    #[Test]
+    public function en_un_get_la_regla_de_negocio_va_al_inicio_y_no_a_la_misma_url(): void
+    {
+        $this->from('/_prueba/regla-pagina')
+            ->get('/_prueba/regla-pagina')
+            ->assertRedirect(route('inicio'))
+            ->assertSessionHasErrors('caja_required');
     }
 
     #[Test]

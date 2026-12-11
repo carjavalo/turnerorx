@@ -32,17 +32,18 @@ return [
     ],
 
     // Minutos sin acción humana antes de liberar sesión y caja (F0-04: 15 en ambas).
+    // max(1, ...): un valor vacío o 0 en el .env no debe expirar todas las sesiones al instante.
     'timeouts' => [
-        'session_minutes' => (int) env('TURNERO_SESSION_TIMEOUT', 15),
-        'caja_minutes' => (int) env('TURNERO_CAJA_TIMEOUT', 15),
+        'session_minutes' => max(1, (int) env('TURNERO_SESSION_TIMEOUT', 15)),
+        'caja_minutes' => max(1, (int) env('TURNERO_CAJA_TIMEOUT', 15)),
     ],
 
     // Segundos entre consultas de las pantallas. El heredado usaba 1 s en TV;
     // se sube a 2 s por la carga en hosting compartido (ADR-09).
     'polling' => [
-        'tv_seconds' => (int) env('TURNERO_POLL_TV', 2),
-        'movil_seconds' => (int) env('TURNERO_POLL_MOVIL', 5),
-        'asesor_seconds' => (int) env('TURNERO_POLL_ASESOR', 5),
+        'tv_seconds' => max(1, (int) env('TURNERO_POLL_TV', 2)),
+        'movil_seconds' => max(1, (int) env('TURNERO_POLL_MOVIL', 5)),
+        'asesor_seconds' => max(1, (int) env('TURNERO_POLL_ASESOR', 5)),
     ],
 
 ];

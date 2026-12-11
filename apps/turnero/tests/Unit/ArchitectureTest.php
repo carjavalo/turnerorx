@@ -118,6 +118,16 @@ class ArchitectureTest extends TestCase
             ['App\Modules (import agrupado: usar un use por clase)'],
             $this->violationsIn('Display', "<?php\nuse App\\Modules\\{Queue\\Models\\Turno, Voice\\X};"),
         );
+
+        $this->assertSame(
+            ['App\Modules (import agrupado: usar un use por clase)'],
+            $this->violationsIn('Queue', "<?php\nuse App\\{Modules\\NonPresencial\\Models\\Sesion};"),
+        );
+
+        $this->assertSame(
+            ['App\Modules\NonPresencial\Support\fn_ayuda (NonPresencial)'],
+            $this->violationsIn('Queue', "<?php\nuse function App\\Modules\\NonPresencial\\Support\\fn_ayuda;"),
+        );
     }
 
     /**
@@ -151,8 +161,21 @@ class ArchitectureTest extends TestCase
     private function referencedAppNames(string $code): array
     {
         $names = [];
+        $tokens = array_values(array_filter(
+            PhpToken::tokenize($code),
+            fn (PhpToken $token): bool => ! $token->isIgnorable(),
+        ));
 
-        foreach (PhpToken::tokenize($code) as $token) {
+        foreach ($tokens as $i => $token) {
+            // `use App\{Modules\X\Y, ...};` llega como "App" + "\" + "{": no se sabe a qué módulo apunta.
+            if ($token->is(T_STRING) && $token->text === 'App'
+                && ($tokens[$i + 1] ?? null)?->is(T_NS_SEPARATOR)
+                && ($tokens[$i + 2] ?? null)?->text === '{') {
+                $names[] = 'App\\Modules';
+
+                continue;
+            }
+
             if (! $token->is([T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED])) {
                 continue;
             }

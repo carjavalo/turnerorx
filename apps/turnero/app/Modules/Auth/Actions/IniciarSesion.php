@@ -7,6 +7,7 @@ use App\Modules\Auth\Services\SesionUnica;
 use App\Shared\Exceptions\BusinessRuleException;
 use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Contracts\Session\Session;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
@@ -15,6 +16,12 @@ use Illuminate\Validation\ValidationException;
  */
 final class IniciarSesion
 {
+    /**
+     * Hash bcrypt de una clave aleatoria descartada. Se compara contra él cuando el usuario
+     * no existe, para que la respuesta tarde lo mismo y no revele qué usuarios existen.
+     */
+    private const HASH_FICTICIO = '$2y$12$/Sf1uIue5cp09xuK1ZuHK.8yfx11v4SgXZB.uaiYmTtGPPvovaylq';
+
     public function __construct(
         private readonly StatefulGuard $guard,
         private readonly SesionUnica $sesionUnica,
@@ -27,26 +34,31 @@ final class IniciarSesion
     public function __invoke(string $nombreUsuario, string $password, Session $session, ?string $ip): User
     {
         $user = User::query()->where('nombre_usuario', $nombreUsuario)->first();
+        $passwordValida = Hash::check($password, $user->password ?? self::HASH_FICTICIO);
 
-        if ($user === null || ! Hash::check($password, $user->password)) {
+        if ($user === null || ! $passwordValida) {
             throw ValidationException::withMessages([
                 'nombre_usuario' => 'Usuario o contraseña incorrectos.',
             ]);
         }
 
-        if ($this->sesionUnica->bloqueadaPorOtraSesion($user, $session->getId())) {
-            throw new BusinessRuleException(
-                'Esta cuenta ya tiene una sesión activa en otro equipo. Solo se permite una sesión por usuario.',
-                'session_active',
-            );
-        }
+        // Bloquea la fila del usuario: dos logins simultáneos de la misma cuenta no pueden
+        // pasar los dos la verificación de sesión única.
+        return DB::transaction(function () use ($user, $session, $ip): User {
+            $user = User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
 
-        $this->guard->login($user);
-        // Nuevo identificador tras autenticar: evita la fijación de sesión (el heredado no lo hacía).
-        $session->regenerate();
+            if ($this->sesionUnica->bloqueadaPorOtraSesion($user, $session->getId())) {
+                throw new BusinessRuleException(
+                    'Esta cuenta ya tiene una sesión activa en otro equipo. Solo se permite una sesión por usuario.',
+                    'session_active',
+                );
+            }
 
-        $this->sesionUnica->registrar($user, $session->getId(), $ip);
+            // login() ya emite un id de sesión nuevo (evita la fijación de sesión; el heredado no lo hacía).
+            $this->guard->login($user);
+            $this->sesionUnica->registrar($user, $session->getId(), $ip);
 
-        return $user;
+            return $user;
+        });
     }
 }

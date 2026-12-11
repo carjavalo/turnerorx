@@ -92,14 +92,9 @@ return [
     |
     */
 
-    'passwords' => [
-        'users' => [
-            'provider' => 'users',
-            'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
-            'expire' => 60,
-            'throttle' => 60,
-        ],
-    ],
+    // Sin restablecimiento de contraseña por correo: el administrador la cambia desde
+    // la gestión de usuarios (F4-C02). La tabla password_reset_tokens no existe.
+    'passwords' => [],
 
     /*
     |--------------------------------------------------------------------------

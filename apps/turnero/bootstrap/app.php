@@ -44,8 +44,11 @@ return Application::configure(basePath: dirname(__DIR__))
             }
 
             // En páginas (e Inertia) una regla de negocio vuelve al formulario como error del campo `code`.
+            // En un GET no hay formulario al que volver (y back() podría apuntar a la misma URL): va al inicio.
             if ($e instanceof BusinessRuleException) {
-                return back()
+                $destino = $request->isMethod('GET') ? redirect()->route('inicio') : back();
+
+                return $destino
                     ->withErrors([$e->errorCode => $e->getMessage()])
                     ->withInput($request->except('password', 'password_confirmation'));
             }

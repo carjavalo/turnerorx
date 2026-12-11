@@ -50,7 +50,7 @@
         ],
         "test:mysql": [
             "@php artisan config:clear --ansi",
-            "@php artisan test --configuration=phpunit.mysql.xml"
+            "@php vendor/bin/phpunit --configuration=phpunit.mysql.xml"
         ],
         "lint": "pint",
         "analyse": "phpstan analyse --memory-limit=512M --no-progress",

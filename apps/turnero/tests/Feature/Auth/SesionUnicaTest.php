@@ -3,7 +3,10 @@
 namespace Tests\Feature\Auth;
 
 use App\Modules\Auth\Models\User;
+use Illuminate\Auth\Events\CurrentDeviceLogout;
+use Illuminate\Auth\Events\Logout;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Concerns\InteractsWithSesionUnica;
@@ -74,6 +77,49 @@ class SesionUnicaTest extends TestCase
 
         $this->assertGuest();
         $this->assertSame(str_repeat('c', 40), $user->fresh()?->session_id, 'No debe borrar la sesión del otro equipo.');
+    }
+
+    #[Test]
+    public function cerrar_la_sesion_reemplazada_no_emite_logout_para_no_liberar_la_caja_de_la_nueva(): void
+    {
+        Event::fake([Logout::class, CurrentDeviceLogout::class]);
+        $user = User::factory()->asesor()->create();
+        $this->conSesionUnica($user);
+        $user->forceFill(['session_id' => str_repeat('c', 40)])->save();
+
+        $this->getJson('/_prueba/estado')->assertStatus(401);
+
+        Event::assertNotDispatched(Logout::class);
+        Event::assertDispatched(CurrentDeviceLogout::class);
+    }
+
+    #[Test]
+    public function la_expiracion_por_inactividad_si_emite_logout(): void
+    {
+        Event::fake([Logout::class]);
+        $user = User::factory()->asesor()->create();
+        $this->conSesionUnica($user);
+
+        $this->travel(16)->minutes();
+        $this->getJson('/_prueba/estado')->assertStatus(401);
+
+        Event::assertDispatched(Logout::class);
+    }
+
+    #[Test]
+    public function un_tiempo_limite_vacio_en_el_entorno_no_expira_todo_al_instante(): void
+    {
+        putenv('TURNERO_SESSION_TIMEOUT=');
+        $_ENV['TURNERO_SESSION_TIMEOUT'] = $_SERVER['TURNERO_SESSION_TIMEOUT'] = '';
+
+        try {
+            $config = require config_path('turnero.php');
+        } finally {
+            putenv('TURNERO_SESSION_TIMEOUT');
+            unset($_ENV['TURNERO_SESSION_TIMEOUT'], $_SERVER['TURNERO_SESSION_TIMEOUT']);
+        }
+
+        $this->assertSame(1, $config['timeouts']['session_minutes']);
     }
 
     #[Test]
