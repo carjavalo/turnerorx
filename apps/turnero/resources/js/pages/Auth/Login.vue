@@ -29,8 +29,7 @@ function ingresar(): void {
     <main class="grid min-h-screen lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         <section class="relative hidden flex-col justify-between overflow-hidden bg-huv p-12 text-white lg:flex">
             <div class="relative z-10 flex flex-col gap-1">
-                <span class="font-display text-2xl font-bold">TURNERORX</span>
-                <span class="text-white/80">Turnero unificado</span>
+                <span class="font-display text-2xl font-bold">TURNERO</span>
             </div>
             <div class="relative z-10 flex flex-col gap-4">
                 <p class="text-sm font-semibold tracking-widest text-white/75 uppercase">{{ page.props.sede.nombre }}</p>

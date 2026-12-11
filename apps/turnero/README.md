@@ -33,7 +33,8 @@ Para desarrollar el frontend con recarga en caliente: `npm run dev` junto a `php
 | `composer check` | Valida `composer.json`, verifica formato sin modificar, analiza y prueba. Debe pasar antes de cerrar cualquier tarea. |
 | `npm run typecheck` | Verifica tipos de TypeScript y Vue con `vue-tsc`. |
 | `npm run lint` | ESLint con reglas tipadas para Vue y TypeScript (`npm run lint:fix` corrige). |
-| `npm run check` | Tipos, lint y compilación. Debe pasar junto a `composer check`. |
+| `npm run test` | Pruebas de frontend con Vitest (`resources/js/**/*.test.ts`). |
+| `npm run check` | Tipos, lint, pruebas y compilación. Debe pasar junto a `composer check`. |
 
 No se usan `baseline` ni comentarios `@phpstan-ignore`: los errores se corrigen en su causa.
 
