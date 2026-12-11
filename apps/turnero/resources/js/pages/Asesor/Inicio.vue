@@ -1,39 +1,101 @@
 <script setup lang="ts">
 import { Head, router, usePage } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import Boton from '@/components/Boton.vue';
 import EstadoVacio from '@/components/EstadoVacio.vue';
+import ColaEstacion from '@/components/estacion/ColaEstacion.vue';
+import TurnoEnCurso from '@/components/estacion/TurnoEnCurso.vue';
 import Icono from '@/components/Icono.vue';
-import Tarjeta from '@/components/Tarjeta.vue';
 import { useNotificaciones } from '@/composables/useNotificaciones';
+import { usePolling } from '@/composables/usePolling';
 import AsesorLayout from '@/layouts/AsesorLayout.vue';
+import { api } from '@/lib/api';
 import type { CajaElegible, CajaPropia, ServicioDelAsesor } from '@/types/catalogo';
+import type { Estacion, GrupoCola, TurnoAplazado } from '@/types/estacion';
+import type { ResultadoApi } from '@/types/api';
 
-// Estación del asesor (F4-C04). Primero se elige la caja (una sola columna de decisiones
-// grandes); con caja, se ven la caja, los servicios que atiende y, en F4-Q06, la cola.
+// Estación del asesor (F4-C04, F4-Q06, F4-Q07). Sin caja se elige una; con caja, el turno
+// actual a la izquierda y la cola en vivo a la derecha (DESIGN.md §7). La cola se consulta
+// por polling (no renueva la sesión) y las acciones van por JSON (P-05).
 defineOptions({ layout: AsesorLayout });
 
-const props = defineProps<{ caja: CajaPropia | null; cajas: CajaElegible[]; servicios: ServicioDelAsesor[] }>();
+const props = defineProps<{
+    caja: CajaPropia | null;
+    cajas: CajaElegible[];
+    servicios: ServicioDelAsesor[];
+    estacion: Estacion | null;
+}>();
 
 const page = usePage();
-const { error } = useNotificaciones();
+const { error, exito } = useNotificaciones();
 const cambiando = ref(false);
 const enviando = ref<number | 'liberar' | null>(null);
+const accion = ref<string | null>(null);
+const estado = ref<Estacion | null>(props.estacion);
+
+watch(
+    () => props.estacion,
+    (nuevo) => (estado.value = nuevo),
+);
 
 const eligiendo = computed(() => props.caja === null || cambiando.value);
 // La caja propia llega sin ocupante pero no cuenta como libre.
 const libres = computed(() => props.cajas.filter((c) => c.ocupada_por === null && c.id !== props.caja?.id).length);
-// Nombre (si no es solo "Caja N"), ubicación y hora en que la tomó, separados por «·».
-const detalleCaja = computed(() => {
-    const caja = props.caja;
-    if (!caja) {
-        return '';
-    }
-    const desde = caja.desde ? new Date(caja.desde).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' }) : null;
-    return [caja.nombre !== `Caja ${caja.numero_caja}` ? caja.nombre : null, caja.ubicacion, desde ? `desde las ${desde}` : null]
-        .filter((parte): parte is string => Boolean(parte))
-        .join(' · ');
+const enEspera = computed(() => estado.value?.grupos.reduce((total, g) => total + g.pendientes, 0) ?? 0);
+
+const polling = usePolling<Estacion>((signal) => api.get<Estacion>('/asesor/estado', { signal }), {
+    intervaloMs: page.props.polling.asesor * 1000,
+    inmediato: false,
 });
+watch(polling.datos, (datos) => {
+    if (datos && accion.value === null) {
+        estado.value = datos;
+    }
+});
+watch(
+    () => props.caja,
+    (caja) => (caja ? polling.iniciar() : polling.detener()),
+    { immediate: true },
+);
+
+async function ejecutar(clave: string, peticion: () => Promise<ResultadoApi<Estacion>>): Promise<void> {
+    if (accion.value !== null) {
+        return;
+    }
+    accion.value = clave;
+    const resultado = await peticion();
+    accion.value = null;
+
+    if (resultado.ok) {
+        estado.value = resultado.data;
+        exito(resultado.message);
+        return;
+    }
+    error(resultado.message);
+    void polling.refrescar();
+}
+
+function llamar(grupo: GrupoCola): void {
+    void ejecutar(`grupo-${grupo.clave}`, () => api.post<Estacion>('/asesor/turnos/siguiente', { servicios: grupo.servicios }));
+}
+
+function atender(): void {
+    const turno = estado.value?.turno_actual;
+    if (turno) {
+        void ejecutar('atender', () => api.post<Estacion>(`/asesor/turnos/${turno.id}/atender`));
+    }
+}
+
+function aplazar(): void {
+    const turno = estado.value?.turno_actual;
+    if (turno) {
+        void ejecutar('aplazar', () => api.post<Estacion>(`/asesor/turnos/${turno.id}/aplazar`));
+    }
+}
+
+function volver(turno: TurnoAplazado): void {
+    void ejecutar(`volver-${turno.id}`, () => api.post<Estacion>(`/asesor/turnos/${turno.id}/volver-a-llamar`));
+}
 
 function elegir(caja: CajaElegible): void {
     router.post(
@@ -54,6 +116,7 @@ function liberar(): void {
     router.delete('/asesor/caja', {
         onStart: () => (enviando.value = 'liberar'),
         onFinish: () => (enviando.value = null),
+        onError: (errores) => error(Object.values(errores)[0] ?? 'No se pudo liberar la caja.'),
     });
 }
 </script>
@@ -61,17 +124,18 @@ function liberar(): void {
 <template>
     <Head :title="caja ? `Caja ${caja.numero_caja}` : 'Elegir caja'" />
 
-    <div class="mx-auto flex w-full max-w-3xl flex-col gap-6">
+    <div class="mx-auto flex w-full flex-col gap-6" :class="eligiendo ? 'max-w-3xl' : 'max-w-6xl'">
         <!-- Caja actual -->
-        <section v-if="caja && !cambiando" class="flex animate-aparece flex-wrap items-center justify-between gap-6 rounded-3xl bg-huv p-7 text-white sm:p-8">
-            <div class="flex flex-col gap-1">
-                <p class="text-sm font-semibold tracking-widest text-white/70 uppercase">Está atendiendo en</p>
-                <p class="font-display text-6xl leading-none font-bold tabular-nums">Caja {{ caja.numero_caja }}</p>
-                <p v-if="detalleCaja" class="text-[15px] text-white/80">{{ detalleCaja }}</p>
-            </div>
-            <div class="flex flex-wrap gap-4">
-                <Boton variante="secundario" @click="cambiando = true">Cambiar caja</Boton>
-                <Boton variante="peligro" :cargando="enviando === 'liberar'" @click="liberar">Liberar caja</Boton>
+        <section v-if="caja && !cambiando" class="flex animate-aparece flex-wrap items-center justify-between gap-4 rounded-2xl bg-huv px-6 py-4 text-white">
+            <p class="flex items-baseline gap-3">
+                <span class="font-display text-3xl font-bold tabular-nums">Caja {{ caja.numero_caja }}</span>
+                <span class="text-[15px] text-white/80">{{ estado?.atendidos_hoy ?? 0 }} atendidos hoy · {{ enEspera }} en espera</span>
+            </p>
+            <div class="flex flex-wrap gap-3">
+                <Boton variante="secundario" tamano="sm" :deshabilitado="Boolean(estado?.turno_actual)" @click="cambiando = true">Cambiar caja</Boton>
+                <Boton variante="peligro" tamano="sm" :cargando="enviando === 'liberar'" :deshabilitado="Boolean(estado?.turno_actual)" @click="liberar">
+                    Liberar caja
+                </Boton>
             </div>
         </section>
 
@@ -124,28 +188,17 @@ function liberar(): void {
             </template>
         </section>
 
-        <!-- Servicios y cola -->
-        <template v-if="caja && !cambiando">
-            <Tarjeta titulo="Servicios que atiende" :detalle="servicios.length ? 'Los turnos de estos servicios llegarán a su caja.' : undefined">
-                <ul v-if="servicios.length" class="flex flex-wrap gap-2.5">
-                    <li v-for="s in servicios" :key="s.id" class="flex items-center gap-2 rounded-full bg-huv-suave py-1.5 pr-4 pl-1.5 text-[15px] font-medium text-huv">
-                        <code class="rounded-full bg-white px-2.5 py-0.5 font-mono text-sm font-bold">{{ s.codigo ?? '—' }}</code>
-                        {{ s.grupo ? `${s.grupo} · ` : '' }}{{ s.nombre }}
-                    </li>
-                </ul>
-                <EstadoVacio
-                    v-else
-                    compacto
-                    tono="pausa"
-                    icono="servicios"
-                    titulo="Aún no tiene servicios asignados"
-                    detalle="Pídale al administrador que le asigne los servicios que va a atender."
-                />
-            </Tarjeta>
-
-            <Tarjeta titulo="Cola en vivo">
-                <EstadoVacio compacto icono="reloj" titulo="La cola aparecerá aquí" detalle="Llamar, atender y aplazar turnos llega en la siguiente etapa." />
-            </Tarjeta>
-        </template>
+        <!-- Turno actual y cola -->
+        <div v-if="caja && !cambiando && estado" class="grid items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+            <TurnoEnCurso :turno="estado.turno_actual" :enviando="accion" :numero-caja="caja.numero_caja" @atender="atender" @aplazar="aplazar" />
+            <ColaEstacion
+                :grupos="estado.grupos"
+                :aplazados="estado.aplazados"
+                :ocupado="estado.turno_actual !== null"
+                :enviando="accion"
+                @llamar="llamar"
+                @volver="volver"
+            />
+        </div>
     </div>
 </template>

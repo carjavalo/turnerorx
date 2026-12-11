@@ -14,4 +14,7 @@ export type TurnoEmitido = {
     servicio: string;
     prioritario: boolean;
     emitido: string;
+    /** URL firmada de seguimiento y su QR en SVG (F4-Q04). */
+    seguimiento: string;
+    qr: string;
 };

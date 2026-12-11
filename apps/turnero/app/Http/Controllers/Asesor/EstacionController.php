@@ -11,6 +11,8 @@ use App\Modules\Catalog\Enums\EstadoServicio;
 use App\Modules\Catalog\Models\Caja;
 use App\Modules\Catalog\Models\Servicio;
 use App\Modules\Catalog\Services\OcupacionCajas;
+use App\Modules\Queue\Actions\ReglasDeLlamado;
+use App\Modules\Queue\Services\EstadoEstacion;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -23,7 +25,7 @@ use Inertia\Response;
  */
 final class EstacionController extends Controller
 {
-    public function index(Request $request, OcupacionCajas $ocupacion): Response
+    public function index(Request $request, OcupacionCajas $ocupacion, ContextoAsesor $contexto, EstadoEstacion $estado): Response
     {
         $asesor = $this->asesor($request);
         $propia = $ocupacion->cajaDe($asesor, $request->session()->getId());
@@ -70,6 +72,8 @@ final class EstacionController extends Controller
             ],
             'cajas' => $cajas,
             'servicios' => $servicios,
+            // Turno actual, cola y aplazados (F4-Q06); luego se actualiza por polling.
+            'estacion' => $propia === null ? null : $estado->para($asesor->id, $contexto->serviciosLlamables($asesor)),
         ]);
     }
 
@@ -78,6 +82,9 @@ final class EstacionController extends Controller
         $datos = $request->validate([
             'caja_id' => ['required', 'integer', Rule::exists('cajas', 'id')],
         ], [], ['caja_id' => 'caja']);
+
+        // Cambiar de caja con un turno llamado lo dejaría anunciado en la caja vieja.
+        ReglasDeLlamado::exigirSinTurnoEnCurso($this->asesor($request)->id);
 
         $caja = $ocupar(
             $this->asesor($request),
@@ -93,6 +100,8 @@ final class EstacionController extends Controller
 
     public function liberar(Request $request, LiberarCaja $liberar): RedirectResponse
     {
+        ReglasDeLlamado::exigirSinTurnoEnCurso($this->asesor($request)->id);
+
         if ($liberar->delAsesor($this->asesor($request)) > 0) {
             Inertia::flash('exito', 'Caja liberada.');
         }

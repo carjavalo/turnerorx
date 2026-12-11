@@ -31,6 +31,12 @@ return [
         'gmail_inbox' => (bool) env('TURNERO_FEATURE_GMAIL_INBOX', false),
     ],
 
+    // Kiosko (F4-Q03, F4-Q04): imprimir el ticket al emitir. En el equipo del kiosko,
+    // Chrome con --kiosk-printing imprime sin mostrar el diálogo.
+    'kiosko' => [
+        'imprimir' => (bool) env('TURNERO_KIOSKO_IMPRIMIR', true),
+    ],
+
     // Minutos sin acción humana antes de liberar sesión y caja (F0-04: 15 en ambas).
     // max(1, ...): un valor vacío o 0 en el .env no debe expirar todas las sesiones al instante.
     'timeouts' => [

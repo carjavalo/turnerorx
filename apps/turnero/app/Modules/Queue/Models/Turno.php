@@ -166,6 +166,10 @@ class Turno extends Model
     {
         return [
             'numero' => 'integer',
+            'servicio_id' => 'integer',
+            'servicio_origen_id' => 'integer',
+            'caja_id' => 'integer',
+            'asesor_id' => 'integer',
             'orden_cola' => 'integer',
             'prioridad' => 'integer',
             'duracion_atencion' => 'integer',

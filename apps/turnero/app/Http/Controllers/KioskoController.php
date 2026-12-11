@@ -6,9 +6,12 @@ use App\Modules\Catalog\Enums\EstadoServicio;
 use App\Modules\Catalog\Models\Servicio;
 use App\Modules\Queue\Actions\EmitirTurno;
 use App\Modules\Queue\Enums\Prioridad;
+use App\Modules\Queue\Support\CodigoQr;
 use App\Shared\Http\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -23,6 +26,7 @@ final class KioskoController extends Controller
     {
         return Inertia::render('Kiosko/Inicio', [
             'servicios' => $this->menu(),
+            'imprimir' => (bool) config('turnero.kiosko.imprimir'),
         ]);
     }
 
@@ -37,6 +41,11 @@ final class KioskoController extends Controller
         $prioridad = ($datos['prioridad'] ?? 'normal') === 'prioritaria' ? Prioridad::Prioritaria : Prioridad::Normal;
 
         $turno = $emitir($servicio, $prioridad);
+        $seguimiento = URL::temporarySignedRoute(
+            'seguimiento',
+            Carbon::parse($turno->fecha_operacion)->endOfDay(),
+            ['turno' => $turno->id],
+        );
 
         return ApiResponse::success([
             'id' => $turno->id,
@@ -44,6 +53,8 @@ final class KioskoController extends Controller
             'servicio' => $servicio->padre === null ? $servicio->nombre : "{$servicio->padre->nombre} · {$servicio->nombre}",
             'prioritario' => $turno->esPrioritario(),
             'emitido' => $turno->fecha_creacion->toIso8601String(),
+            'seguimiento' => $seguimiento,
+            'qr' => CodigoQr::svg($seguimiento),
         ], "Turno {$turno->codigo_completo} emitido.", 201);
     }
 

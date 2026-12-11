@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, usePage } from '@inertiajs/vue3';
-import { computed, onUnmounted, ref, watch } from 'vue';
+import { computed, nextTick, onUnmounted, ref, watch } from 'vue';
 import Aviso from '@/components/Aviso.vue';
 import Boton from '@/components/Boton.vue';
 import { api } from '@/lib/api';
@@ -8,7 +8,7 @@ import type { OpcionKiosko, ServicioKiosko, TurnoEmitido } from '@/types/kiosko'
 
 // Kiosko de turnos (F4-Q03, DESIGN.md §1, §4, §7): una pregunta por paso, una sola columna
 // de botones grandes y un «Volver» que dice a dónde lleva. Se reinicia solo si nadie lo usa.
-const props = defineProps<{ servicios: ServicioKiosko[] }>();
+const props = defineProps<{ servicios: ServicioKiosko[]; imprimir: boolean }>();
 
 const page = usePage();
 
@@ -93,6 +93,11 @@ async function emitir(prioridad: 'normal' | 'prioritaria'): Promise<void> {
     if (resultado.ok) {
         turno.value = resultado.data;
         paso.value = 'turno';
+        // Ticket térmico (F4-Q04): se imprime solo el bloque .ticket-impresion (80 mm).
+        if (props.imprimir) {
+            await nextTick();
+            window.print();
+        }
         return;
     }
     error.value = resultado.code === 'too_many_requests' ? 'Se pidieron muchos turnos seguidos. Espere un momento.' : resultado.message;
@@ -226,9 +231,120 @@ const opciones = computed<OpcionKiosko[]>(() => grupo.value?.subservicios ?? [])
                     <span class="font-display text-4xl font-bold">{{ turno.servicio }}</span>
                     <span class="text-2xl text-tenue">Emitido a las {{ hora }}</span>
                 </div>
-                <p class="max-w-2xl text-3xl leading-snug">Tome asiento y esté atento a la pantalla: allí verá su turno y la caja a la que debe ir.</p>
+                <div class="flex items-center gap-6 text-left">
+                    <!-- SVG generado en el servidor (CodigoQr), sin datos del usuario. -->
+                    <!-- eslint-disable-next-line vue/no-v-html -->
+                    <span class="size-40 shrink-0 rounded-2xl bg-white p-2" aria-hidden="true" v-html="turno.qr"></span>
+                    <p class="max-w-xl text-3xl leading-snug">
+                        Tome asiento y esté atento a la pantalla. Con este código puede ver en su celular cuántos turnos faltan.
+                    </p>
+                </div>
                 <Boton tamano="kiosko" ancho @click="reiniciar">Listo ({{ cuenta }})</Boton>
             </section>
         </main>
+
+        <!-- Ticket térmico de 80 mm: solo existe al imprimir (F4-Q04). -->
+        <div v-if="turno" class="ticket-impresion" aria-hidden="true">
+            <p class="ti-hospital">Hospital Universitario del Valle</p>
+            <p class="ti-etiqueta">Turno</p>
+            <p class="ti-codigo">{{ turno.codigo }}</p>
+            <p v-if="turno.prioritario" class="ti-prioridad">PRIORITARIO</p>
+            <p class="ti-servicio">{{ turno.servicio }}</p>
+            <hr />
+            <p class="ti-fecha">{{ new Date(turno.emitido).toLocaleString('es-CO') }}</p>
+            <!-- eslint-disable-next-line vue/no-v-html -->
+            <div class="ti-qr" v-html="turno.qr"></div>
+            <p class="ti-nota">Escanee para seguir su turno. Esté atento a la pantalla.</p>
+        </div>
     </div>
 </template>
+
+<style scoped>
+.ticket-impresion {
+    display: none;
+}
+
+@media print {
+    @page {
+        size: 80mm auto;
+        margin: 0;
+    }
+
+    /* Al imprimir solo sale el ticket. */
+    :global(body *) {
+        visibility: hidden;
+    }
+
+    .ticket-impresion,
+    .ticket-impresion * {
+        visibility: visible;
+    }
+
+    .ticket-impresion {
+        display: block;
+        position: absolute;
+        inset: 0 auto auto 0;
+        width: 76mm;
+        padding: 3mm 2mm;
+        color: #000;
+        font-family: Inter, sans-serif;
+        text-align: center;
+    }
+
+    .ticket-impresion p {
+        margin: 0 0 1.5mm;
+    }
+
+    .ti-hospital {
+        font-size: 11pt;
+        font-weight: 700;
+    }
+
+    .ti-etiqueta {
+        font-size: 9pt;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+    }
+
+    .ti-codigo {
+        font-family: 'Atkinson Hyperlegible', sans-serif;
+        font-size: 34pt;
+        font-weight: 700;
+        line-height: 1;
+    }
+
+    .ti-prioridad {
+        display: inline-block;
+        border: 1.5pt solid #000;
+        padding: 0.5mm 3mm;
+        font-size: 10pt;
+        font-weight: 700;
+    }
+
+    .ti-servicio {
+        font-size: 12pt;
+        font-weight: 700;
+    }
+
+    .ti-fecha,
+    .ti-nota {
+        font-size: 8.5pt;
+    }
+
+    .ticket-impresion hr {
+        border: 0;
+        border-top: 1pt dashed #000;
+        margin: 2mm 0;
+    }
+
+    .ti-qr {
+        width: 30mm;
+        margin: 1mm auto 2mm;
+    }
+
+    .ti-qr :deep(svg) {
+        width: 100%;
+        height: auto;
+    }
+}
+</style>

@@ -52,12 +52,12 @@ Criterios de aceptación cumplidos; pruebas nuevas y anteriores en verde; `compo
 | 26 | F4-C04 | Selección, ocupación y liberación de caja | P0 | F4-C03, F1-07, F0-04 | completada |
 | 27 | F4-C05 | Asignación de servicios a asesores | P0 | F4-C01, F4-C02 | completada |
 | 28 | F4-Q01 | Esquema de turnos e historial | P0 | F4-C01, F4-C03, F4-C05, F0-03 | completada |
-| 29 | F4-Q02 | Numeración diaria atómica | P0 | F4-Q01, F1-02 | en revisión |
-| 30 | F4-Q03 | Emisión de turnos en kiosko | P0 | F4-Q02, F2-04, F3-01 | en revisión |
-| 31 | F4-Q04 | Ticket térmico y QR | P0 | F4-Q03 | pendiente |
-| 32 | F4-Q05 | `PriorityScheduler` puro | P0 | F0-03 | en revisión |
-| 33 | F4-Q06 | Llamar siguiente por servicio (backend y pantalla del asesor) | P0 | F4-Q03, F4-Q05, F4-C04, F4-C05 | pendiente |
-| 34 | F4-Q07 | Atender, aplazar y volver a llamar (backend y pantalla del asesor) | P0 | F4-Q06 | pendiente |
+| 29 | F4-Q02 | Numeración diaria atómica | P0 | F4-Q01, F1-02 | completada |
+| 30 | F4-Q03 | Emisión de turnos en kiosko | P0 | F4-Q02, F2-04, F3-01 | completada |
+| 31 | F4-Q04 | Ticket térmico y QR | P0 | F4-Q03 | en revisión |
+| 32 | F4-Q05 | `PriorityScheduler` puro | P0 | F0-03 | completada |
+| 33 | F4-Q06 | Llamar siguiente por servicio (backend y pantalla del asesor) | P0 | F4-Q03, F4-Q05, F4-C04, F4-C05 | en revisión |
+| 34 | F4-Q07 | Atender, aplazar y volver a llamar (backend y pantalla del asesor) | P0 | F4-Q06 | en revisión |
 | 35 | F4-Q08 | Llamar turno específico | P1 | F4-Q07 | pendiente |
 | 36 | F4-Q09 | Cola general y vista previa (flag) | P1 | F4-Q07, F3-02 | pendiente |
 | 37 | F4-Q10 | Rellamar turno (flag) | P2 | F4-Q07, F3-02 | pendiente |
