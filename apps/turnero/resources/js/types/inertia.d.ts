@@ -7,10 +7,31 @@ export interface Sede {
     nombre: string;
 }
 
+export type Rol = 'Administrador' | 'Asesor';
+
+export interface UsuarioActual {
+    id: number;
+    nombre_completo: string;
+    nombre_usuario: string;
+    rol: Rol;
+}
+
+export type IconoMenu = 'panel' | 'servicios' | 'cajas' | 'usuarios' | 'tv' | 'reportes' | 'estacion' | 'bandeja';
+
+export interface ItemMenu {
+    titulo: string;
+    url: string;
+    icono: IconoMenu;
+    activo: boolean;
+}
+
 declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: {
             sede: Sede;
+            auth: { usuario: UsuarioActual | null };
+            navegacion: ItemMenu[];
+            aviso: string | null;
         };
     }
 }

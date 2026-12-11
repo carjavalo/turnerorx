@@ -93,7 +93,7 @@ turnerorx/
    - Componentes Vue < 300 líneas (orientativo); lógica de temporizadores, polling y audio aislada en `composables/`.
    - Toda mutación crítica de cola o numeración debe ejecutarse dentro de `DB::transaction()`.
    - Todo nuevo módulo o regla de negocio requiere pruebas `Unit` o `Feature` en PHPUnit.
-   - Formato obligatorio con **Laravel Pint** (PHP, preset `laravel`) y **ESLint / TypeScript** (Frontend, desde F2-01: `npm run check` = `vue-tsc` + ESLint con reglas tipadas + `vite build`). Sistema visual en `documentation/DESIGN.md`.
+   - Formato obligatorio con **Laravel Pint** (PHP, preset `laravel`) y **ESLint / TypeScript** (Frontend, desde F2-01: `npm run check` = `vue-tsc` + ESLint con reglas tipadas + `vite build`). Sistema visual en `documentation/DESIGN.md`. `ApiResponse::esperada()` decide entre el contrato JSON y la página: las visitas Inertia (XHR con `X-Inertia`) reciben páginas y redirecciones, nunca el JSON de la API.
    - Análisis estático con **Larastan** (nivel 6) sobre `app`, `config`, `database`, `routes` y `tests`, sin `baseline` ni supresiones `@phpstan-ignore`.
    - `composer check` agrupa validación de `composer.json`, Pint en modo verificación, Larastan y PHPUnit; es el criterio de "limpio" de la definición de terminado.
 

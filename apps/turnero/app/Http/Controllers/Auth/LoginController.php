@@ -33,7 +33,7 @@ final class LoginController extends Controller
         $request->limpiarIntentos();
         $destino = redirect()->intended(route('inicio'))->getTargetUrl();
 
-        if ($request->expectsJson()) {
+        if (ApiResponse::esperada($request)) {
             return ApiResponse::success([
                 'nombre_completo' => $user->nombre_completo,
                 'rol' => $user->rol->value,
@@ -48,7 +48,7 @@ final class LoginController extends Controller
     {
         $cerrarSesion($request->session());
 
-        if ($request->expectsJson()) {
+        if (ApiResponse::esperada($request)) {
             return ApiResponse::success(null, 'Sesión cerrada.');
         }
 

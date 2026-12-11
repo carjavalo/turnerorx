@@ -3,6 +3,7 @@
 namespace App\Shared\Http;
 
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 /**
  * Contrato JSON único de TURNERORX (ADR-02, P-05):
@@ -15,6 +16,15 @@ use Illuminate\Http\JsonResponse;
  */
 final class ApiResponse
 {
+    /**
+     * ¿Responder con este contrato JSON? Sí para clientes de API (fetch, polling);
+     * no para las visitas de Inertia, que también son XHR pero esperan una página.
+     */
+    public static function esperada(Request $request): bool
+    {
+        return $request->expectsJson() && ! $request->hasHeader('X-Inertia');
+    }
+
     public static function success(mixed $data = null, string $message = '', int $status = 200): JsonResponse
     {
         return new JsonResponse([

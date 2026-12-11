@@ -60,7 +60,7 @@ final class EnsureSingleSession
     {
         ($this->cerrarSesion)($request->session());
 
-        if ($request->expectsJson()) {
+        if (ApiResponse::esperada($request)) {
             return ApiResponse::error($message, Response::HTTP_UNAUTHORIZED, $code);
         }
 

@@ -69,3 +69,13 @@ Sigue la skill `emil-design-eng` de Emil Kowalski.
 | Kiosko (1080×1920) | Encabezado, barra de 3 pasos, una sola columna de botones, "Volver" a lo ancho |
 | TV (1920×1080) | Turno llamado en el panel incrustado, últimos llamados debajo, multimedia a la derecha, barra de avisos |
 | Asesor | Turno actual y acciones a la izquierda, atendidos hoy debajo, **cola en vivo** a la derecha (como en Fisiatría). Desde la cola se puede llamar un turno si la sede tiene activa la cola general |
+
+## 8. Layouts y navegación (F2-02, F2-03)
+
+- **`AdminLayout`:** menú lateral azul en escritorio; en celular, un botón lo despliega y se cierra solo al navegar.
+- **`AsesorLayout`:** barra superior compacta, para dejar la pantalla al turno y a la cola.
+- **Menú por rol:** lo arma el servidor (`App\Http\Navigation\NavegacionPorRol`). Un módulo nuevo agrega su entrada ahí, y la entrada aparece cuando su ruta existe, así que el menú nunca muestra enlaces rotos.
+- **Datos compartidos con todas las páginas:** `sede`, `auth.usuario` (sin datos sensibles), `navegacion` y `aviso` (por ejemplo, "Su sesión expiró por inactividad").
+- **Login:** panel de marca a la izquierda (se oculta en celular) y formulario con `CampoTexto`. Tiene botón para mostrar la contraseña, estado "Ingresando…" y avisos para sesión vencida y para cuenta abierta en otro equipo (`session_active`).
+- **Errores:** 403, 404, 429 y 500 (este último solo sin depuración) se muestran con la página `Error`. Un 419 en un formulario Inertia vuelve al formulario con aviso. Sin base de datos se usa la vista estática `errors.database`.
+- **Accesibilidad:** cada layout tiene un enlace "Saltar al contenido", marca la página actual con `aria-current` y usa objetivos táctiles de 44 px o más.

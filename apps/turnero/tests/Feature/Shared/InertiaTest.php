@@ -14,13 +14,6 @@ use Tests\TestCase;
  */
 class InertiaTest extends TestCase
 {
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->withoutVite();
-    }
-
     #[Test]
     public function la_pagina_de_estilo_se_renderiza_con_inertia(): void
     {

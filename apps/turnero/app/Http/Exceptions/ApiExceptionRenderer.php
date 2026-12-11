@@ -34,7 +34,7 @@ final class ApiExceptionRenderer
 
     public static function shouldRender(Request $request): bool
     {
-        return $request->expectsJson() && ! $request->hasHeader('X-Inertia');
+        return ApiResponse::esperada($request);
     }
 
     public function render(Throwable $e): JsonResponse

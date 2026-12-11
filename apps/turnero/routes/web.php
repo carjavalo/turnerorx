@@ -5,13 +5,8 @@ use App\Http\Controllers\InicioController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-/*
-| Las respuestas de texto de /login, /admin y /asesor son provisionales: las
-| reemplazan las pantallas Inertia de F2-03 (login) y F2-02 (layouts por rol).
-*/
-
 Route::middleware('guest')->group(function () {
-    Route::get('/login', fn () => response('Pantalla de inicio de sesión pendiente (F2-03).'))->name('login');
+    Route::get('/login', fn () => Inertia::render('Auth/Login'))->name('login');
     Route::post('/login', [LoginController::class, 'store'])->name('login.store');
 });
 
@@ -21,11 +16,11 @@ Route::middleware(['auth', 'sesion.unica'])->group(function () {
     Route::get('/', InicioController::class)->name('inicio');
 
     Route::middleware('rol:Administrador')->prefix('admin')->name('admin.')->group(function () {
-        Route::get('/', fn () => response('Panel de administración pendiente (F2-02).'))->name('inicio');
+        Route::get('/', fn () => Inertia::render('Admin/Inicio'))->name('inicio');
     });
 
     Route::middleware('rol:Asesor')->prefix('asesor')->name('asesor.')->group(function () {
-        Route::get('/', fn () => response('Estación del asesor pendiente (F2-02).'))->name('inicio');
+        Route::get('/', fn () => Inertia::render('Asesor/Inicio'))->name('inicio');
     });
 });
 

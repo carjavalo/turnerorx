@@ -6,6 +6,7 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\Test;
 use ReflectionProperty;
+use Tests\Concerns\StrictRequestForgery;
 use Tests\TestCase;
 
 /**
@@ -104,16 +105,5 @@ class CsrfAndCookiesTest extends TestCase
         }
 
         $this->fail("No se envió la cookie de sesión {$name}.");
-    }
-}
-
-/**
- * Igual que la de Laravel, pero sin la excepción que la desactiva en pruebas.
- */
-class StrictRequestForgery extends PreventRequestForgery
-{
-    protected function runningUnitTests(): bool
-    {
-        return false;
     }
 }
