@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Modules\Catalog\Listeners\LiberarCajasAlCerrarSesion;
+use App\Modules\Queue\Services\UsoEnTurnosRegistrados;
+use App\Shared\Contracts\UsoEnTurnos;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Auth\SessionGuard;
 use Illuminate\Contracts\Auth\Factory as AuthFactory;
@@ -19,6 +21,9 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        // Catalog y Auth preguntan si algo tiene turnos sin depender de Queue (F4-Q01).
+        $this->app->bind(UsoEnTurnos::class, UsoEnTurnosRegistrados::class);
+
         // Las acciones de Auth reciben el guard web por inyección en lugar de usar la fachada.
         $this->app->bind(SessionGuard::class, function ($app): SessionGuard {
             $guard = $app->make(AuthFactory::class)->guard('web');

@@ -49,9 +49,9 @@ Criterios de aceptación cumplidos; pruebas nuevas y anteriores en verde; `compo
 | 23 | F4-C01 | CRUD de servicios y subservicios | P0 | F1-08, F3-01 | completada |
 | 24 | F4-C02 | CRUD de usuarios | P0 | F1-07, F3-01 | completada |
 | 25 | F4-C03 | CRUD de cajas | P0 | F1-08, F3-01 | completada |
-| 26 | F4-C04 | Selección, ocupación y liberación de caja | P0 | F4-C03, F1-07, F0-04 | en revisión |
-| 27 | F4-C05 | Asignación de servicios a asesores | P0 | F4-C01, F4-C02 | en revisión |
-| 28 | F4-Q01 | Esquema de turnos e historial | P0 | F4-C01, F4-C03, F4-C05, F0-03 | pendiente |
+| 26 | F4-C04 | Selección, ocupación y liberación de caja | P0 | F4-C03, F1-07, F0-04 | completada |
+| 27 | F4-C05 | Asignación de servicios a asesores | P0 | F4-C01, F4-C02 | completada |
+| 28 | F4-Q01 | Esquema de turnos e historial | P0 | F4-C01, F4-C03, F4-C05, F0-03 | en revisión |
 | 29 | F4-Q02 | Numeración diaria atómica | P0 | F4-Q01, F1-02 | pendiente |
 | 30 | F4-Q03 | Emisión de turnos en kiosko | P0 | F4-Q02, F2-04, F3-01 | pendiente |
 | 31 | F4-Q04 | Ticket térmico y QR | P0 | F4-Q03 | pendiente |

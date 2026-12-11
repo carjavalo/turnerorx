@@ -4,15 +4,19 @@ namespace App\Modules\Auth\Actions;
 
 use App\Modules\Auth\Enums\Rol;
 use App\Modules\Auth\Models\User;
+use App\Shared\Contracts\UsoEnTurnos;
 use App\Shared\Exceptions\BusinessRuleException;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Elimina un usuario (F4-C02). No se puede eliminar a sí mismo ni al último administrador.
+ * Si atendió turnos (F4-Q01) no se elimina: el historial debe decir quién atendió.
  * Si tenía una sesión abierta, su siguiente petición ya no lo encuentra y vuelve al login.
  */
 final class EliminarUsuario
 {
+    public function __construct(private readonly UsoEnTurnos $usoEnTurnos) {}
+
     public function __invoke(User $usuario, User $actor): void
     {
         if ($usuario->id === $actor->id) {
@@ -20,6 +24,15 @@ final class EliminarUsuario
         }
 
         DB::transaction(function () use ($usuario): void {
+            User::query()->whereKey($usuario->id)->lockForUpdate()->first();
+
+            if ($this->usoEnTurnos->usuarioTieneTurnos($usuario->id)) {
+                throw new BusinessRuleException(
+                    'No se puede eliminar: atendió turnos y debe quedar en el historial. Si ya no debe entrar, cámbiele la contraseña.',
+                    'usuario_con_turnos',
+                );
+            }
+
             if ($usuario->esAdministrador()) {
                 $otros = User::query()
                     ->where('rol', Rol::Administrador->value)
