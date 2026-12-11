@@ -215,6 +215,10 @@ Restricciones de despliegue en cPanel y su mitigación: ADR-09.
 - **Tablero en vivo (`PanelEnVivo`, `/admin`):** cifras de hoy, cada caja activa con su asesor (ocupación vigente), el turno que atiende o si está fuera de la ventanilla, la espera por servicio y los turnos por hora. Se actualiza por polling en `/admin/panel/estado` (`sesion.unica:polling`, no renueva la sesión).
 - **Reportes (`/admin/reportes`):** por defecto los últimos 7 días; atajos (hoy, 7 y 30 días, este mes) y filtros por servicio y asesor en la URL. Gráficas de barras de una sola serie hechas en HTML (sin librería): un tono, la cifra al pasar el puntero y una tabla oculta para lectores de pantalla.
 
+*Implementación TURNERORX (F4-R03, F4-R04):* `GET /admin/reportes/exportar/{excel|pdf}` usa el mismo filtro de la pantalla (el ya consultado, en la URL) y las mismas librerías del heredado (`phpoffice/phpspreadsheet`, `barryvdh/laravel-dompdf`; ambas necesitan la extensión GD de PHP).
+- **Excel (`ReporteExcel`):** hojas Resumen, Por día, Por servicio, Por asesor, No presencial y Turnos (todos los turnos del rango, leídos por partes con `lazy()`). Las duraciones son tiempo de Excel (`[h]:mm:ss`) y las fechas, fechas: se ordenan y suman. Encabezado azul HUV, autofiltro y fila fija. Todo texto se escribe como texto explícito, así una observación que empiece por «=» no se ejecuta como fórmula (el heredado escribía con `setCellValue`).
+- **PDF (`ReportePdf`, vista `reportes/pdf`):** A4 horizontal con el resumen, por servicio, por asesor, canal no presencial, los días con turnos y los primeros 300 turnos (el detalle completo va en el Excel). Fuente recortada a los caracteres usados: unas decenas de KB.
+
 **Casos de prueba base (F0-04):**
 1. *Sesión única:* usuario autenticado en sesión A -> intento de login en sesión B recibe error `session_active`; tras expirar 15 min sin actividad, sesión B sí puede ingresar.
 2. *Caja y logout:* asesor ocupa Caja 1 -> otro asesor la ve ocupada; al hacer `logout()` o expirar timeout, Caja 1 queda disponible.

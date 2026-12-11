@@ -48,6 +48,13 @@ function limpiarFiltros(): void {
 }
 
 const r = computed(() => props.metricas.resumen);
+// Las descargas usan el filtro ya consultado (el de la URL), no lo que esté a medio editar.
+const consulta = computed(() => {
+    const q = new URLSearchParams({ desde: props.filtro.desde, hasta: props.filtro.hasta });
+    props.filtro.servicios.forEach((id) => q.append('servicios[]', String(id)));
+    props.filtro.asesores.forEach((id) => q.append('asesores[]', String(id)));
+    return q.toString();
+});
 const filtrosActivos = computed(() => props.filtro.servicios.length + props.filtro.asesores.length);
 const dias = computed(() =>
     props.metricas.por_dia.map((d) => {
@@ -68,9 +75,15 @@ const campo = 'min-h-12 rounded-xl border border-borde bg-white px-4 text-[17px]
     <Head title="Reportes" />
 
     <div class="flex flex-col gap-6">
-        <header class="flex flex-col gap-1">
-            <h1 class="font-display text-4xl font-bold text-huv">Reportes</h1>
-            <p class="text-[15px] text-tenue">Turnos y canal no presencial en el periodo que elija. Hasta un año por consulta.</p>
+        <header class="flex flex-wrap items-end justify-between gap-4">
+            <div class="flex flex-col gap-1">
+                <h1 class="font-display text-4xl font-bold text-huv">Reportes</h1>
+                <p class="text-[15px] text-tenue">Turnos y canal no presencial en el periodo que elija. Hasta un año por consulta.</p>
+            </div>
+            <div class="flex flex-wrap gap-3">
+                <Boton variante="exito" :href="`/admin/reportes/exportar/excel?${consulta}`" descarga>Descargar Excel</Boton>
+                <Boton variante="secundario" :href="`/admin/reportes/exportar/pdf?${consulta}`" descarga>Descargar PDF</Boton>
+            </div>
         </header>
 
         <form class="flex flex-col gap-4 rounded-2xl border border-borde bg-white p-5" @submit.prevent="aplicar">

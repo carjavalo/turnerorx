@@ -57,6 +57,8 @@ Route::middleware(['auth', 'sesion.unica'])->group(function () {
         // Tablero en vivo y reportes (F4-R01, F4-R02).
         Route::get('/', [ReportesController::class, 'panel'])->name('inicio');
         Route::get('reportes', [ReportesController::class, 'index'])->name('reportes.index');
+        // Exportación (F4-R03, F4-R04): mismo filtro que la pantalla.
+        Route::get('reportes/exportar/{formato}', [ReportesController::class, 'exportar'])->whereIn('formato', ['excel', 'pdf'])->middleware('throttle:10,1')->name('reportes.exportar');
 
         // Catálogo (F4-C01, F4-C03) y usuarios (F4-C02): listado en una página, formularios en modal.
         Route::resource('servicios', ServicioController::class)->only(['index', 'store', 'update', 'destroy']);

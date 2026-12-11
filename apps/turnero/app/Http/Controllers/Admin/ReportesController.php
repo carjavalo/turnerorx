@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Modules\Auth\Enums\Rol;
 use App\Modules\Auth\Models\User;
 use App\Modules\Catalog\Models\Servicio;
+use App\Modules\Reporting\Exports\ReporteExcel;
+use App\Modules\Reporting\Exports\ReportePdf;
 use App\Modules\Reporting\Services\MetricasTurnos;
 use App\Modules\Reporting\Services\PanelEnVivo;
 use App\Modules\Reporting\Support\FiltroReporte;
@@ -15,6 +17,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 /**
  * Tablero en vivo (panel del administrador) y reportes históricos (F4-R01, F4-R02).
@@ -50,6 +53,46 @@ final class ReportesController extends Controller
             ],
             'metricas' => $metricas->calcular($filtro),
         ]);
+    }
+
+    /**
+     * Descarga el reporte del mismo filtro en Excel (F4-R04) o PDF (F4-R03).
+     */
+    public function exportar(Request $request, string $formato, ReporteExcel $excel, ReportePdf $pdf): SymfonyResponse
+    {
+        $filtro = $this->filtro($request);
+        $legibles = $this->filtrosLegibles($filtro);
+        $nombre = "reporte-turnos_{$filtro->desde->toDateString()}_{$filtro->hasta->toDateString()}";
+
+        if ($formato === 'pdf') {
+            return response($pdf->generar($filtro, $legibles), 200, [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => "attachment; filename=\"{$nombre}.pdf\"",
+            ]);
+        }
+
+        $archivo = tempnam(sys_get_temp_dir(), 'rep');
+        $excel->guardar($filtro, $legibles, (string) $archivo);
+
+        return response()->download((string) $archivo, "{$nombre}.xlsx", [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend();
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function filtrosLegibles(FiltroReporte $filtro): array
+    {
+        $legibles = [];
+        if ($filtro->servicios !== []) {
+            $legibles['Servicios'] = Servicio::query()->whereKey($filtro->servicios)->orderBy('nombre')->pluck('nombre')->implode(', ');
+        }
+        if ($filtro->asesores !== []) {
+            $legibles['Asesores'] = User::query()->whereKey($filtro->asesores)->orderBy('nombre_completo')->pluck('nombre_completo')->implode(', ');
+        }
+
+        return $legibles;
     }
 
     private function filtro(Request $request): FiltroReporte

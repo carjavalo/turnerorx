@@ -76,8 +76,8 @@ Criterios de aceptación cumplidos; pruebas nuevas y anteriores en verde; `compo
 | 50 | F4-N03 | Bandeja de correo del asesor (flag) | P2 | F4-N02 | completada |
 | 51 | F4-R01 | Consultas de métricas | P1 | F4-Q07, F4-N01 | en revisión |
 | 52 | F4-R02 | Dashboard en vivo e histórico | P1 | F4-R01, F2-05, F3-01 | en revisión |
-| 53 | F4-R03 | Exportación PDF | P2 | F4-R01 | pendiente |
-| 54 | F4-R04 | Exportación Excel | P2 | F4-R01 | pendiente |
+| 53 | F4-R03 | Exportación PDF | P2 | F4-R01 | en revisión |
+| 54 | F4-R04 | Exportación Excel | P2 | F4-R01 | en revisión |
 | 55 | F4-A01 | Gestión de sesiones activas | P1 | F1-07, F4-C04, F4-C02 | pendiente |
 | 56 | F4-A02 | Turnos del día y reinicio de emergencia | P1 | F4-Q07, F0-04 | pendiente |
 | 57 | F4-A03 | Soporte persistido en base de datos | P2 | F1-08, F3-01 | pendiente |
