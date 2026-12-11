@@ -34,7 +34,7 @@ Criterios de aceptación cumplidos; pruebas nuevas y anteriores en verde; `compo
 | 8 | F1-01 | Configuración por sede y feature flags | P0 | F0-07 | en revisión |
 | 9 | F1-02 | Preparar base de datos y entorno de pruebas | P0 | F0-07 | en revisión |
 | 10 | F1-03 | Manejo de errores y contrato JSON | P0 | F0-07 | en revisión |
-| 11 | F1-04 | Línea base de CSRF y cookies | P0 | F0-07 | pendiente |
+| 11 | F1-04 | Línea base de CSRF y cookies | P0 | F0-07 | en revisión |
 | 12 | F1-05 | Modelo de usuarios y roles | P0 | F1-01, F1-02 | pendiente |
 | 13 | F1-06 | Login y logout | P0 | F1-03, F1-04, F1-05 | pendiente |
 | 14 | F1-07 | Sesión única por usuario | P0 | F1-06, F0-04 | pendiente |
