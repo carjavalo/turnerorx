@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
+use App\Modules\Auth\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -11,15 +11,25 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Seed the application's database.
+     * Datos de desarrollo: un administrador y un asesor con contraseña "password".
+     * Solo en entorno local; en producción los usuarios se crean desde la administración.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        if (! app()->environment('local', 'testing')) {
+            $this->command->warn('DatabaseSeeder solo crea usuarios de prueba en local.');
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+            return;
+        }
+
+        User::factory()->administrador()->create([
+            'nombre_completo' => 'Administrador de prueba',
+            'nombre_usuario' => 'admin',
+        ]);
+
+        User::factory()->asesor()->create([
+            'nombre_completo' => 'Asesor de prueba',
+            'nombre_usuario' => 'asesor',
         ]);
     }
 }
