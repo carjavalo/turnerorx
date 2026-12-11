@@ -4,10 +4,10 @@ namespace App\Modules\NonPresencial\Actions;
 
 use App\Modules\Auth\Models\User;
 use App\Modules\NonPresencial\Models\SesionNoPresencial;
+use App\Shared\Database\Transaccion;
 use App\Shared\Exceptions\BusinessRuleException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 
 /**
  * El asesor deja la ventanilla para atender un canal no presencial (F4-N01). Mientras la
@@ -22,7 +22,7 @@ final class IniciarSesionNoPresencial
     public function __invoke(User $asesor, string $actividad, ?array $correo = null): SesionNoPresencial
     {
         try {
-            return DB::transaction(function () use ($asesor, $actividad, $correo): SesionNoPresencial {
+            return Transaccion::conReintentos(function () use ($asesor, $actividad, $correo): SesionNoPresencial {
                 User::query()->whereKey($asesor->id)->lockForUpdate()->first();
                 if (SesionNoPresencial::abiertaDe($asesor->id) !== null) {
                     throw new BusinessRuleException('Ya tiene una actividad no presencial en curso. Finalícela primero.', 'no_presencial_en_curso');

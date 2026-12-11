@@ -10,9 +10,9 @@ use App\Modules\Queue\Models\LlamadoTurno;
 use App\Modules\Queue\Models\Turno;
 use App\Modules\Queue\Scheduling\CandidatoTurno;
 use App\Modules\Queue\Scheduling\PriorityScheduler;
+use App\Shared\Database\Transaccion;
 use App\Shared\Exceptions\BusinessRuleException;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Llama el siguiente turno de unos servicios (F4-Q06) con la regla 5:1.
@@ -34,8 +34,9 @@ final class LlamarSiguiente
      */
     public function __invoke(int $asesorId, Caja $caja, array $servicioIds): Turno
     {
-        return DB::transaction(function () use ($asesorId, $caja, $servicioIds): Turno {
+        return Transaccion::conReintentos(function () use ($asesorId, $caja, $servicioIds): Turno {
             $caja = ReglasDeLlamado::bloquearCaja($caja);
+            ReglasDeLlamado::bloquearServicios($servicioIds);
             ReglasDeLlamado::exigirSinTurnoEnCurso($asesorId);
 
             $turno = $this->elegir($servicioIds, bloquear: true)

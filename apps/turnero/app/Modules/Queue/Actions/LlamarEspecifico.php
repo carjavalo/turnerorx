@@ -7,9 +7,9 @@ use App\Modules\Queue\Enums\EstadoTurno;
 use App\Modules\Queue\Enums\TipoLlamado;
 use App\Modules\Queue\Models\LlamadoTurno;
 use App\Modules\Queue\Models\Turno;
+use App\Shared\Database\Transaccion;
 use App\Shared\Exceptions\BusinessRuleException;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Llama un turno por su código, p. ej. «AC-7» o «ac007» (F4-Q08): el paciente se acerca
@@ -27,8 +27,9 @@ final class LlamarEspecifico
     {
         [$codigo, $numero] = self::separar($codigoCompleto);
 
-        return DB::transaction(function () use ($asesorId, $caja, $codigo, $numero, $servicioIds): Turno {
+        return Transaccion::conReintentos(function () use ($asesorId, $caja, $codigo, $numero, $servicioIds): Turno {
             $caja = ReglasDeLlamado::bloquearCaja($caja);
+            ReglasDeLlamado::bloquearServicios($servicioIds);
             ReglasDeLlamado::exigirSinTurnoEnCurso($asesorId);
 
             $turno = Turno::query()

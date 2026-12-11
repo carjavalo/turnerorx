@@ -6,9 +6,9 @@ use App\Modules\Catalog\Models\Caja;
 use App\Modules\Queue\Enums\TipoLlamado;
 use App\Modules\Queue\Models\LlamadoTurno;
 use App\Modules\Queue\Models\Turno;
+use App\Shared\Database\Transaccion;
 use App\Shared\Exceptions\BusinessRuleException;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Vuelve a anunciar en la TV el turno que el asesor tiene llamado (F4-Q10, bandera
@@ -22,7 +22,7 @@ final class Rellamar
 
     public function __invoke(int $asesorId, Caja $caja, Turno $turno): Turno
     {
-        return DB::transaction(function () use ($asesorId, $caja, $turno): Turno {
+        return Transaccion::conReintentos(function () use ($asesorId, $caja, $turno): Turno {
             $caja = ReglasDeLlamado::bloquearCaja($caja);
             $turno = Turno::query()->lockForUpdate()->findOrFail($turno->id);
             ReglasDeLlamado::exigirTurnoPropioLlamado($turno, $asesorId);

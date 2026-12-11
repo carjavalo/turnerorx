@@ -6,9 +6,9 @@ use App\Modules\Catalog\Enums\EstadoServicio;
 use App\Modules\Catalog\Models\Servicio;
 use App\Modules\Queue\Enums\EstadoTurno;
 use App\Modules\Queue\Models\Turno;
+use App\Shared\Database\Transaccion;
 use App\Shared\Exceptions\BusinessRuleException;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Pasa el turno que el asesor está atendiendo a otro servicio (F4-Q11, bandera `transfer`).
@@ -26,7 +26,8 @@ final class TransferirTurno
 
     public function __invoke(int $asesorId, Turno $turno, Servicio $destino, string $posicion): Turno
     {
-        return DB::transaction(function () use ($asesorId, $turno, $destino, $posicion): Turno {
+        return Transaccion::conReintentos(function () use ($asesorId, $turno, $destino, $posicion): Turno {
+            ReglasDeLlamado::bloquearServicios([$turno->servicio_id, $destino->id]);
             $turno = Turno::query()->with('servicio')->lockForUpdate()->findOrFail($turno->id);
             ReglasDeLlamado::exigirTurnoPropioLlamado($turno, $asesorId);
             $destino = Servicio::query()->lockForUpdate()->findOrFail($destino->id);

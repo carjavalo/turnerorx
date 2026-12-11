@@ -7,9 +7,9 @@ use App\Modules\Queue\Enums\EstadoTurno;
 use App\Modules\Queue\Enums\TipoLlamado;
 use App\Modules\Queue\Models\LlamadoTurno;
 use App\Modules\Queue\Models\Turno;
+use App\Shared\Database\Transaccion;
 use App\Shared\Exceptions\BusinessRuleException;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 
 /**
  * aplazado -> llamado (F4-Q07). Cualquier asesor que atienda ese servicio puede volver a
@@ -22,8 +22,9 @@ final class VolverALlamar
      */
     public function __invoke(int $asesorId, Caja $caja, Turno $turno, array $servicioIds): Turno
     {
-        return DB::transaction(function () use ($asesorId, $caja, $turno, $servicioIds): Turno {
+        return Transaccion::conReintentos(function () use ($asesorId, $caja, $turno, $servicioIds): Turno {
             $caja = ReglasDeLlamado::bloquearCaja($caja);
+            ReglasDeLlamado::bloquearServicios([$turno->servicio_id]);
             ReglasDeLlamado::exigirSinTurnoEnCurso($asesorId);
             $turno = Turno::query()->lockForUpdate()->findOrFail($turno->id);
 

@@ -3,9 +3,9 @@
 namespace App\Modules\NonPresencial\Actions;
 
 use App\Modules\NonPresencial\Models\SesionNoPresencial;
+use App\Shared\Database\Transaccion;
 use App\Shared\Exceptions\BusinessRuleException;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 
 /**
  * El asesor vuelve a la ventanilla (F4-N01): cierra la sesión con su duración en segundos.
@@ -23,7 +23,7 @@ final class FinalizarSesionNoPresencial
      */
     public function siHay(int $asesorId): ?SesionNoPresencial
     {
-        return DB::transaction(function () use ($asesorId): ?SesionNoPresencial {
+        return Transaccion::conReintentos(function () use ($asesorId): ?SesionNoPresencial {
             $sesion = SesionNoPresencial::query()->abiertas()->where('user_id', $asesorId)->lockForUpdate()->first();
             if ($sesion === null) {
                 return null;

@@ -3,6 +3,7 @@
 namespace App\Modules\Queue\Actions;
 
 use App\Modules\Catalog\Models\Caja;
+use App\Modules\Catalog\Models\Servicio;
 use App\Modules\Queue\Enums\EstadoTurno;
 use App\Modules\Queue\Models\Turno;
 use App\Shared\Exceptions\BusinessRuleException;
@@ -19,6 +20,25 @@ final class ReglasDeLlamado
     public static function bloquearCaja(Caja $caja): Caja
     {
         return Caja::query()->lockForUpdate()->findOrFail($caja->id);
+    }
+
+    /**
+     * Bloquea los servicios (en orden de id) antes de tocar sus turnos (F6-01).
+     *
+     * Orden único en todas las acciones: caja → servicios → turnos. Así quien llama el
+     * siguiente (que bloquea un rango de turnos pendientes) y quien atiende o aplaza (que
+     * cambia el estado de un turno de ese rango) se esperan en el servicio en lugar de
+     * cruzarse en el índice de turnos, que en MySQL terminaba en interbloqueo (1213).
+     *
+     * @param  array<int|null>  $servicioIds
+     */
+    public static function bloquearServicios(array $servicioIds): void
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $servicioIds))));
+        sort($ids);
+        if ($ids !== []) {
+            Servicio::query()->whereKey($ids)->orderBy('id')->lockForUpdate()->get(['id']);
+        }
     }
 
     /**

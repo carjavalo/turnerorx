@@ -6,9 +6,9 @@ use App\Modules\Catalog\Enums\EstadoServicio;
 use App\Modules\Catalog\Models\Servicio;
 use App\Modules\Queue\Enums\Prioridad;
 use App\Modules\Queue\Models\Turno;
+use App\Shared\Database\Transaccion;
 use App\Shared\Exceptions\BusinessRuleException;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Emite un turno (F4-Q02, F4-Q03) con numeración diaria atómica por servicio.
@@ -25,7 +25,7 @@ final class EmitirTurno
 {
     public function __invoke(Servicio $servicio, Prioridad $prioridad = Prioridad::Normal): Turno
     {
-        return DB::transaction(function () use ($servicio, $prioridad): Turno {
+        return Transaccion::conReintentos(function () use ($servicio, $prioridad): Turno {
             $servicio = Servicio::query()->lockForUpdate()->findOrFail($servicio->id);
 
             $this->validar($servicio);

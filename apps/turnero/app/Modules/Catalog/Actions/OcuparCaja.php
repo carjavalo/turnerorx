@@ -6,9 +6,9 @@ use App\Modules\Auth\Models\User;
 use App\Modules\Catalog\Enums\EstadoCaja;
 use App\Modules\Catalog\Models\Caja;
 use App\Modules\Catalog\Services\OcupacionCajas;
+use App\Shared\Database\Transaccion;
 use App\Shared\Exceptions\BusinessRuleException;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 
 /**
  * El asesor toma una caja (F4-C04). Es exclusiva: si otro asesor la está usando se rechaza.
@@ -21,7 +21,7 @@ final class OcuparCaja
 
     public function __invoke(User $asesor, Caja $caja, string $sessionId, ?string $ip): Caja
     {
-        return DB::transaction(function () use ($asesor, $caja, $sessionId, $ip): Caja {
+        return Transaccion::conReintentos(function () use ($asesor, $caja, $sessionId, $ip): Caja {
             $caja = Caja::query()->with('asesorActivo')->lockForUpdate()->findOrFail($caja->id);
 
             if ($caja->estado !== EstadoCaja::Activa) {

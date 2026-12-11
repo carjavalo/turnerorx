@@ -85,7 +85,7 @@ Criterios de aceptación cumplidos; pruebas nuevas y anteriores en verde; `compo
 | 59 | F5-02 | Flujo extremo a extremo no presencial | P1 | F4-N01, F4-R01 | en revisión |
 | 60 | F5-03 | Matriz de configuración por sede | P0 | F5-01, F4-Q09, F4-Q10, F4-Q11, F4-N03 | en revisión |
 | 61 | F5-04 | Migración de datos heredados | P1 | F4-Q01, F4-C05, F4-N01 | en revisión |
-| 62 | F6-01 | Rendimiento y concurrencia | P0 | F5-01 | pendiente |
+| 62 | F6-01 | Rendimiento y concurrencia | P0 | F5-01 | en revisión |
 | 63 | F6-02 | Revisión de seguridad | P0 | F5-03 | pendiente |
 | 64 | F6-03 | Regresión y estabilidad 24/7 | P0 | F5-02, F5-03, F6-01 | pendiente |
 | 65 | F6-04 | Despliegue y reversión por sede | P0 | F6-02, F6-03 | pendiente |
