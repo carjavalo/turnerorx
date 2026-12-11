@@ -7,7 +7,7 @@ import EstadoTurno, { type Estado } from '@/components/EstadoTurno.vue';
 import EstadoVacio from '@/components/EstadoVacio.vue';
 import Modal from '@/components/Modal.vue';
 import Notificaciones from '@/components/Notificaciones.vue';
-import PanelLlamado, { type Acabado } from '@/components/PanelLlamado.vue';
+import PanelLlamado from '@/components/PanelLlamado.vue';
 import Tabla from '@/components/Tabla.vue';
 import Tarjeta from '@/components/Tarjeta.vue';
 import { useNotificaciones } from '@/composables/useNotificaciones';
@@ -20,13 +20,6 @@ const usuario = ref('');
 const cedula = ref('1144 052 318');
 const modalAbierto = ref(false);
 const cargando = ref(false);
-const acabado = ref<Acabado>('incrustado');
-const acabados: { valor: Acabado; texto: string }[] = [
-    { valor: 'incrustado', texto: 'Incrustado (actual)' },
-    { valor: 'elevado', texto: 'Elevado blanco' },
-    { valor: 'relieve', texto: 'Relieve azul' },
-    { valor: 'hundido', texto: 'Hundido gris' },
-];
 const tablaCargando = ref(false);
 const tablaVacia = ref(false);
 
@@ -175,22 +168,8 @@ function simularCarga(): void {
             </Tarjeta>
 
             <div class="flex flex-col gap-6 rounded-2xl bg-noche p-8">
-                <div role="radiogroup" aria-label="Sombra del turno llamado" class="flex flex-wrap gap-2">
-                    <button
-                        v-for="a in acabados"
-                        :key="a.valor"
-                        type="button"
-                        role="radio"
-                        :aria-checked="acabado === a.valor"
-                        class="pulsable rounded-full px-3.5 py-1.5 text-sm font-semibold"
-                        :class="acabado === a.valor ? 'bg-white text-noche' : 'bg-white/10 text-white hover:bg-white/20'"
-                        @click="acabado = a.valor"
-                    >
-                        {{ a.texto }}
-                    </button>
-                </div>
                 <div class="flex justify-center p-6">
-                    <PanelLlamado :key="acabado" codigo="C-024" destino="Caja 3" :acabado="acabado" class="w-full max-w-md" />
+                    <PanelLlamado codigo="C-024" destino="Caja 3" class="w-full max-w-md" />
                 </div>
             </div>
         </section>

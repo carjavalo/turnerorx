@@ -56,8 +56,8 @@ describe('EstadoVacio', () => {
 });
 
 describe('PanelLlamado', () => {
-    it.each(['incrustado', 'elevado', 'relieve', 'hundido'] as const)('el acabado %s muestra turno y destino', async (acabado) => {
-        const { el } = await montar(PanelLlamado, { codigo: 'C-024', destino: 'Caja 3', acabado });
+    it('muestra turno y destino', async () => {
+        const { el } = await montar(PanelLlamado, { codigo: 'C-024', destino: 'Caja 3' });
 
         expect(el.textContent).toContain('C-024');
         expect(el.textContent).toContain('Caja 3');

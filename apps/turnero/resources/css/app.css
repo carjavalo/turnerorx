@@ -32,16 +32,7 @@
     --ease-salida: cubic-bezier(0.23, 1, 0.32, 1);
     --ease-cajon: cubic-bezier(0.32, 0.72, 0, 1);
 
-    /* Panel incrustado (neumórfico) de la TV. */
-    --shadow-incrustado: inset 10px 10px 20px rgb(4 48 95 / 0.3), inset -10px -10px 20px #ffffff;
-    --shadow-marco: -6px -6px 14px rgb(255 255 255 / 0.07), 8px 8px 18px rgb(0 0 0 / 0.45);
-    /*
-     * Variante elevada para comparar (relieve neumórfico hacia afuera).
-     * Basada en Uiverse.io by Yaseen549 (MIT), con los tonos de la TV:
-     * sombra oscura abajo-derecha y luz arriba-izquierda sobre el azul noche.
-     */
-    --shadow-elevado: 15px 15px 30px #021c38, -15px -15px 30px #0a4a8c;
-    --shadow-elevado-claro: 15px 15px 30px #c5cfdc, -15px -15px 30px #ffffff;
+    /* Panel hundido del turno llamado en la TV. */
     /*
      * From Uiverse.io by adamgiebl - https://uiverse.io/adamgiebl/serious-penguin-95
      * MIT License, Copyright (c) adamgiebl (Adam Giebl)
