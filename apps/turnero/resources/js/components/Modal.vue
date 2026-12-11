@@ -5,7 +5,8 @@ import Icono from '@/components/Icono.vue';
 // Modal sobre <dialog> nativo: el navegador atrapa el foco, cierra con Esc y lo anuncia
 // como diálogo. Entra con scale(0.96) → 1 en 220 ms y sale más rápido (DESIGN.md §5).
 const abierto = defineModel<boolean>({ required: true });
-defineProps<{ titulo: string; descripcion?: string }>();
+// ancho: md (32rem) para confirmaciones, lg (42rem) para formularios de dos columnas.
+withDefaults(defineProps<{ titulo: string; descripcion?: string; ancho?: 'md' | 'lg' }>(), { descripcion: undefined, ancho: 'md' });
 
 const dialogo = ref<HTMLDialogElement | null>(null);
 const saliendo = ref(false);
@@ -51,8 +52,8 @@ function alHacerClic(evento: MouseEvent): void {
         ref="dialogo"
         :aria-labelledby="idTitulo"
         :aria-describedby="descripcion ? idDescripcion : undefined"
-        class="modal m-auto w-[min(92vw,32rem)] rounded-2xl bg-white p-0 text-tinta shadow-2xl backdrop:bg-tinta/45"
-        :class="{ 'modal-saliendo': saliendo }"
+        :class="[{ 'modal-saliendo': saliendo }, ancho === 'lg' ? 'w-[min(94vw,42rem)]' : 'w-[min(92vw,32rem)]']"
+        class="modal m-auto rounded-2xl bg-white p-0 text-tinta shadow-2xl backdrop:bg-tinta/45"
         @cancel.prevent="cerrar"
         @click="alHacerClic"
     >

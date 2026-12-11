@@ -86,16 +86,19 @@ Están en `resources/js/components/` y se ven funcionando en `/_estilo`.
 
 | Componente | Para qué |
 |---|---|
-| `Boton` | Variantes `primario`, `secundario`, `exito`, `suave`, `fantasma` y `peligro`; tamaños `md` (48 px), `lg` (64 px) y `xl` (120 px, kiosko). Con `cargando` se deshabilita y marca `aria-busy`. Por defecto es `type="button"`, para no enviar formularios por accidente. Con `relieve` se ve en 3D, con canto y sombra (adaptado de Uiverse/cssbuttons-io evil-monkey-41, MIT). Está **en prueba**. |
+| `Boton` | Variantes `primario`, `secundario`, `exito`, `suave`, `fantasma` y `peligro`; tamaños `sm` (36 px, acciones en tablas de administración), `md` (48 px), `lg` (64 px) y `xl` (120 px, kiosko). Con `cargando` se deshabilita y marca `aria-busy`. Por defecto es `type="button"`, para no enviar formularios por accidente. Con `relieve` se ve en 3D, con canto y sombra (adaptado de Uiverse/cssbuttons-io evil-monkey-41, MIT). Está **en prueba**. |
 | `CampoTexto` | Campo con etiqueta flotante, error y opción de mostrar la contraseña. |
 | `EstadoTurno` | Insignia de estado: en espera, llamado, en atención, atendido, aplazado, transferido y prioritario. Lleva símbolo además de color. |
 | `Tarjeta` | Panel blanco con título, detalle y espacio para acciones. |
 | `Tabla` | Marco con encabezado (título y slot `acciones`), cuerpo y slot `pie` para totales o paginación. Admite `cargando` (filas de relleno y `aria-busy`), estado vacío con insignia, slot `fila-acciones` (última columna), slots `celda-<clave>`, `caption` y encabezados con `scope`. El fondo de la fila al pasar el mouse solo aplica con puntero fino. |
 | `EstadoVacio` | Insignia con icono (tonos `huv`, `exito` y `pausa`, y versión `compacto`), un texto que dice qué pasa y un slot para la acción. |
 | `PanelLlamado` | Tarjeta del turno llamado de la TV con el acabado hundido (ver §6). |
-| `Modal` | Usa el `<dialog>` nativo: atrapa el foco, cierra con Esc o con clic en el fondo, entra en 220 ms y sale en 140 ms. |
-| `Notificaciones` + `useNotificaciones()` | Avisos breves en la esquina (máximo 3); los de éxito e info duran 4 s y los de error 6 s. Se anuncian con `aria-live`, y los errores con `role="alert"`. Ya están incluidos en los dos layouts. |
+| `Modal` | Ancho `md` (confirmaciones) o `lg` (formularios). Usa el `<dialog>` nativo: atrapa el foco, cierra con Esc o con clic en el fondo, entra en 220 ms y sale en 140 ms. |
+| `Notificaciones` + `useNotificaciones()` | Avisos breves en la esquina (máximo 3); los de éxito e info duran 4 s y los de error 6 s. Se anuncian con `aria-live`, y los errores con `role="alert"`. Ya están incluidos en los dos layouts y muestran los avisos de `Inertia::flash('exito' | 'error')`. |
 | `Aviso`, `Icono` | Aviso en línea e iconos de trazo. |
+| `CampoSelect` | `<select>` nativo con el mismo aspecto que `CampoTexto`. En `CampoTexto` y `CampoSelect`, `class` va al contenedor (para el ancho y la grilla) y los demás atributos van al control. |
+| `Interruptor` | Interruptor sí/no (`role="switch"`) con etiqueta y detalle. |
+| `ConfirmarEliminacion` + `useEliminar()` | Diálogo que confirma una eliminación y envía el DELETE; si una regla lo impide, muestra el motivo como notificación. |
 
 El ticket con QR queda para F4-Q04, que define su contenido.
 

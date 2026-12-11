@@ -1,10 +1,25 @@
 <script setup lang="ts">
+import { router } from '@inertiajs/vue3';
+import { onUnmounted } from 'vue';
 import Icono from '@/components/Icono.vue';
 import { useNotificaciones } from '@/composables/useNotificaciones';
 
 // Contenedor de notificaciones (va una vez en cada layout). aria-live las anuncia
-// sin robar el foco; los errores usan role="alert".
-const { notificaciones, quitar } = useNotificaciones();
+// sin robar el foco; los errores usan role="alert". También muestra los avisos que el
+// backend deja con Inertia::flash('exito' | 'error', ...) después de guardar.
+const { notificaciones, quitar, exito, error } = useNotificaciones();
+
+const quitarEscucha = router.on('flash', (evento) => {
+    const { exito: textoExito, error: textoError } = evento.detail.flash;
+    if (textoExito) {
+        exito(textoExito);
+    }
+    if (textoError) {
+        error(textoError);
+    }
+});
+
+onUnmounted(quitarEscucha);
 
 const tonos = {
     exito: 'bg-exito text-white',

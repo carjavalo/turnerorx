@@ -7,15 +7,19 @@ y transiciones del original; se agregan v-model, mensaje de error, aria y botón
 mostrar la contraseña. Los atributos extra (required, autofocus...) van al <input>.
 -->
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue';
+import { computed, ref, useAttrs, useId } from 'vue';
 import Icono from '@/components/Icono.vue';
 
 defineOptions({ inheritAttrs: false });
 
+// `class` y `style` van al contenedor (ancho, columnas de la grilla); el resto, al control.
+const attrs = useAttrs();
+const attrsControl = computed(() => Object.fromEntries(Object.entries(attrs).filter(([clave]) => clave !== 'class' && clave !== 'style')));
+
 const props = withDefaults(
     defineProps<{
         etiqueta: string;
-        tipo?: 'text' | 'password' | 'search' | 'email' | 'tel';
+        tipo?: 'text' | 'password' | 'search' | 'email' | 'tel' | 'number';
         error?: string;
         autocompletar?: string;
     }>(),
@@ -31,7 +35,7 @@ const tipoReal = computed(() => (esClave.value && visible.value ? 'text' : props
 </script>
 
 <template>
-    <div>
+    <div :class="attrs.class" :style="attrs.style">
         <div class="group relative">
             <span
                 aria-hidden="true"
@@ -39,7 +43,7 @@ const tipoReal = computed(() => (esClave.value && visible.value ? 'text' : props
                 :class="props.error ? 'from-naranja-texto to-naranja' : 'from-huv to-[#4f8fd6]'"
             ></span>
             <input
-                v-bind="$attrs"
+                v-bind="attrsControl"
                 :id="id"
                 v-model="valor"
                 :type="tipoReal"

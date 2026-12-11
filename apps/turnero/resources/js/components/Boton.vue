@@ -10,7 +10,7 @@ import { computed } from 'vue';
 const props = withDefaults(
     defineProps<{
         variante?: 'primario' | 'secundario' | 'exito' | 'suave' | 'fantasma' | 'peligro';
-        tamano?: 'md' | 'lg' | 'xl';
+        tamano?: 'sm' | 'md' | 'lg' | 'xl';
         tipo?: 'button' | 'submit';
         cargando?: boolean;
         deshabilitado?: boolean;
@@ -40,12 +40,14 @@ const carasRelieve = {
 } as const;
 
 const tamanos = {
+    // sm: acciones dentro de tablas (escritorio de administración); el resto, táctil.
+    sm: 'min-h-9 rounded-lg px-2.5 text-sm',
     md: 'min-h-12 rounded-[10px] px-5 text-base',
     lg: 'min-h-16 rounded-xl px-6 text-lg',
     xl: 'min-h-[120px] rounded-3xl px-10 text-3xl',
 } as const;
 
-const radios = { md: '10px', lg: '12px', xl: '24px' } as const;
+const radios = { sm: '8px', md: '10px', lg: '12px', xl: '24px' } as const;
 
 const clases = computed(() => [variantes[props.variante], tamanos[props.tamano], props.ancho ? 'w-full' : '']);
 

@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\CajaController;
+use App\Http\Controllers\Admin\ServicioController;
+use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\InicioController;
 use Illuminate\Support\Facades\Route;
@@ -17,6 +20,11 @@ Route::middleware(['auth', 'sesion.unica'])->group(function () {
 
     Route::middleware('rol:Administrador')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/', fn () => Inertia::render('Admin/Inicio'))->name('inicio');
+
+        // Catálogo (F4-C01, F4-C03) y usuarios (F4-C02): listado en una página, formularios en modal.
+        Route::resource('servicios', ServicioController::class)->only(['index', 'store', 'update', 'destroy']);
+        Route::resource('cajas', CajaController::class)->only(['index', 'store', 'update', 'destroy']);
+        Route::resource('usuarios', UsuarioController::class)->only(['index', 'store', 'update', 'destroy']);
     });
 
     Route::middleware('rol:Asesor')->prefix('asesor')->name('asesor.')->group(function () {

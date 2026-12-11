@@ -36,6 +36,8 @@ export interface ItemMenu {
 
 declare module '@inertiajs/core' {
     export interface InertiaConfig {
+        // Avisos de una sola vez tras guardar (Inertia::flash en el backend).
+        flashDataType: { exito?: string; error?: string };
         sharedPageProps: {
             sede: Sede;
             auth: { usuario: UsuarioActual | null };

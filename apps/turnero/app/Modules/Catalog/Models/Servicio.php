@@ -1,0 +1,88 @@
+<?php
+
+namespace App\Modules\Catalog\Models;
+
+use App\Modules\Catalog\Enums\EstadoServicio;
+use App\Modules\Catalog\Enums\NivelServicio;
+use Database\Factories\ServicioFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
+
+/**
+ * @property int $id
+ * @property string $nombre
+ * @property string|null $descripcion
+ * @property NivelServicio $nivel
+ * @property int|null $servicio_padre_id
+ * @property EstadoServicio $estado
+ * @property string|null $codigo
+ * @property int $orden
+ * @property bool $ocultar_turno
+ * @property bool $requiere_priorizacion
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Servicio|null $padre
+ * @property-read Collection<int, Servicio> $subservicios
+ */
+#[Fillable(['nombre', 'descripcion', 'nivel', 'servicio_padre_id', 'estado', 'codigo', 'orden', 'ocultar_turno', 'requiere_priorizacion'])]
+class Servicio extends Model
+{
+    /** @use HasFactory<ServicioFactory> */
+    use HasFactory;
+
+    protected $table = 'servicios';
+
+    protected static function newFactory(): ServicioFactory
+    {
+        return ServicioFactory::new();
+    }
+
+    /**
+     * @return BelongsTo<Servicio, $this>
+     */
+    public function padre(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'servicio_padre_id');
+    }
+
+    /**
+     * @return HasMany<Servicio, $this>
+     */
+    public function subservicios(): HasMany
+    {
+        return $this->hasMany(self::class, 'servicio_padre_id')->orderBy('orden')->orderBy('nombre');
+    }
+
+    /**
+     * @param  Builder<Servicio>  $query
+     */
+    public function scopePrincipales(Builder $query): void
+    {
+        $query->whereNull('servicio_padre_id');
+    }
+
+    public function esSubservicio(): bool
+    {
+        return $this->nivel === NivelServicio::Subservicio;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'nivel' => NivelServicio::class,
+            'estado' => EstadoServicio::class,
+            'orden' => 'integer',
+            'ocultar_turno' => 'boolean',
+            'requiere_priorizacion' => 'boolean',
+        ];
+    }
+}
