@@ -9,7 +9,13 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\InicioController;
 use App\Http\Controllers\KioskoController;
 use App\Http\Controllers\SeguimientoController;
+use App\Http\Controllers\TvController;
+use App\Http\Middleware\HandleInertiaRequests;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Inertia\Inertia;
 
 Route::middleware('guest')->group(function () {
@@ -22,6 +28,13 @@ Route::get('/kiosko', [KioskoController::class, 'index'])->name('kiosko');
 Route::post('/kiosko/turnos', [KioskoController::class, 'store'])->middleware('throttle:30,1')->name('kiosko.turnos');
 // QR del ticket (F4-Q04): URL firmada que vence al terminar el día del turno.
 Route::get('/seguimiento/{turno}', SeguimientoController::class)->middleware('signed')->name('seguimiento');
+
+// TV de la sala (F4-D01, F4-D02): pública. El polling va sin sesión ni cookies (ligero, ADR-03).
+Route::get('/tv', [TvController::class, 'index'])->name('tv');
+Route::get('/tv/estado', [TvController::class, 'estado'])
+    ->withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, AddQueuedCookiesToResponse::class, PreventRequestForgery::class, HandleInertiaRequests::class])
+    ->middleware('throttle:120,1')
+    ->name('tv.estado');
 
 Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
 
@@ -50,6 +63,8 @@ Route::middleware(['auth', 'sesion.unica'])->group(function () {
         Route::post('/turnos/{turno}/atender', [TurnoController::class, 'atender'])->name('turnos.atender');
         Route::post('/turnos/{turno}/aplazar', [TurnoController::class, 'aplazar'])->name('turnos.aplazar');
         Route::post('/turnos/{turno}/volver-a-llamar', [TurnoController::class, 'volverALlamar'])->name('turnos.volver');
+        Route::post('/turnos/especifico', [TurnoController::class, 'especifico'])->name('turnos.especifico');
+        Route::post('/turnos/{turno}/rellamar', [TurnoController::class, 'rellamar'])->middleware('feature:recall')->name('turnos.rellamar');
     });
 });
 

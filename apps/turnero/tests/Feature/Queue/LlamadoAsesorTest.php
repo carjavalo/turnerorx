@@ -228,4 +228,59 @@ class LlamadoAsesorTest extends TestCase
             ->where('estacion.grupos.0.prioritarios', 1)
             ->where('estacion.turno_actual', null));
     }
+
+    #[Test]
+    public function llama_un_turno_especifico_por_su_codigo_sin_esperar_la_regla(): void
+    {
+        $this->turno(1);
+        $this->turno(2);
+        $aplazado = $this->turno(3);
+        $aplazado->update(['estado' => EstadoTurno::Aplazado]);
+
+        $this->postJson('/asesor/turnos/especifico', ['codigo' => 'ac 002'])
+            ->assertOk()
+            ->assertJsonPath('data.turno_actual.codigo', 'AC-002');
+        $this->postJson('/asesor/turnos/especifico', ['codigo' => 'AC-1'])->assertConflict()->assertJsonPath('code', 'turno_en_curso');
+
+        $this->postJson('/asesor/turnos/'.Turno::query()->where('numero', 2)->value('id').'/atender')->assertOk();
+        $this->postJson('/asesor/turnos/especifico', ['codigo' => 'AC003'])->assertOk()->assertJsonPath('data.turno_actual.codigo', 'AC-003');
+        $this->assertSame(TipoLlamado::VolverALlamar, LlamadoTurno::query()->latest('id')->first()?->tipo);
+    }
+
+    #[Test]
+    public function el_turno_especifico_valida_codigo_servicio_y_estado(): void
+    {
+        $this->turno(1);
+        $this->postJson('/asesor/turnos/especifico', ['codigo' => '7'])->assertConflict()->assertJsonPath('code', 'codigo_invalido');
+        $this->postJson('/asesor/turnos/especifico', ['codigo' => 'AC-9'])->assertConflict()->assertJsonPath('code', 'turno_no_encontrado');
+
+        $ajeno = Servicio::factory()->create(['codigo' => 'X']);
+        $this->turno(1, servicio: $ajeno);
+        $this->postJson('/asesor/turnos/especifico', ['codigo' => 'X-1'])->assertConflict()->assertJsonPath('code', 'turno_no_encontrado');
+
+        // Ya llamado por otro asesor: no se lo quita (el heredado sí).
+        $otro = $this->asesorEnCaja(4, [$this->servicio]);
+        $this->postJson('/asesor/turnos/especifico', ['codigo' => 'AC-1'])->assertOk();
+        $this->asesorEnCaja(5, [$this->servicio]);
+        $this->postJson('/asesor/turnos/especifico', ['codigo' => 'AC-1'])->assertConflict()->assertJsonPath('code', 'turno_no_disponible');
+        $this->assertSame($otro->id, Turno::query()->where('numero', 1)->where('servicio_id', $this->servicio->id)->value('asesor_id'));
+    }
+
+    #[Test]
+    public function rellamar_requiere_la_bandera_y_deja_otro_evento_sin_cambiar_la_hora(): void
+    {
+        $turno = $this->turno(1);
+        $this->llamar();
+        $this->postJson("/asesor/turnos/{$turno->id}/rellamar")->assertNotFound();
+
+        config(['turnero.features.recall' => true]);
+        $llamadoEn = $turno->refresh()->fecha_llamado;
+        $this->postJson("/asesor/turnos/{$turno->id}/rellamar")->assertConflict()->assertJsonPath('code', 'rellamado_reciente');
+
+        $this->travel(15)->seconds();
+        $this->postJson("/asesor/turnos/{$turno->id}/rellamar")->assertOk()->assertJsonPath('message', 'Anunciando otra vez el turno AC-001.');
+
+        $this->assertEquals($llamadoEn, $turno->refresh()->fecha_llamado);
+        $this->assertSame(TipoLlamado::Rellamado, LlamadoTurno::query()->latest('id')->first()?->tipo);
+    }
 }

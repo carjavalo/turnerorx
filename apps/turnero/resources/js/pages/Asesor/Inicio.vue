@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, router, usePage } from '@inertiajs/vue3';
-import { computed, ref, watch } from 'vue';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 import Boton from '@/components/Boton.vue';
 import EstadoVacio from '@/components/EstadoVacio.vue';
 import ColaEstacion from '@/components/estacion/ColaEstacion.vue';
@@ -32,6 +32,7 @@ const cambiando = ref(false);
 const enviando = ref<number | 'liberar' | null>(null);
 const accion = ref<string | null>(null);
 const estado = ref<Estacion | null>(props.estacion);
+const cola = useTemplateRef<{ limpiarCodigo: () => void }>('cola');
 
 watch(
     () => props.estacion,
@@ -58,7 +59,7 @@ watch(
     { immediate: true },
 );
 
-async function ejecutar(clave: string, peticion: () => Promise<ResultadoApi<Estacion>>): Promise<void> {
+async function ejecutar(clave: string, peticion: () => Promise<ResultadoApi<Estacion>>, alLograr?: () => void): Promise<void> {
     if (accion.value !== null) {
         return;
     }
@@ -69,6 +70,7 @@ async function ejecutar(clave: string, peticion: () => Promise<ResultadoApi<Esta
     if (resultado.ok) {
         estado.value = resultado.data;
         exito(resultado.message);
+        alLograr?.();
         return;
     }
     error(resultado.message);
@@ -90,6 +92,17 @@ function aplazar(): void {
     const turno = estado.value?.turno_actual;
     if (turno) {
         void ejecutar('aplazar', () => api.post<Estacion>(`/asesor/turnos/${turno.id}/aplazar`));
+    }
+}
+
+function especifico(codigo: string): void {
+    void ejecutar('especifico', () => api.post<Estacion>('/asesor/turnos/especifico', { codigo }), () => cola.value?.limpiarCodigo());
+}
+
+function rellamar(): void {
+    const turno = estado.value?.turno_actual;
+    if (turno) {
+        void ejecutar('rellamar', () => api.post<Estacion>(`/asesor/turnos/${turno.id}/rellamar`));
     }
 }
 
@@ -190,14 +203,16 @@ function liberar(): void {
 
         <!-- Turno actual y cola -->
         <div v-if="caja && !cambiando && estado" class="grid items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-            <TurnoEnCurso :turno="estado.turno_actual" :enviando="accion" :numero-caja="caja.numero_caja" @atender="atender" @aplazar="aplazar" />
+            <TurnoEnCurso :turno="estado.turno_actual" :enviando="accion" :numero-caja="caja.numero_caja" @atender="atender" @aplazar="aplazar" @rellamar="rellamar" />
             <ColaEstacion
+                ref="cola"
                 :grupos="estado.grupos"
                 :aplazados="estado.aplazados"
                 :ocupado="estado.turno_actual !== null"
                 :enviando="accion"
                 @llamar="llamar"
                 @volver="volver"
+                @especifico="especifico"
             />
         </div>
     </div>

@@ -2,11 +2,15 @@
 import { computed, onUnmounted, ref } from 'vue';
 import Boton from '@/components/Boton.vue';
 import EstadoVacio from '@/components/EstadoVacio.vue';
+import { useFeature } from '@/composables/useFeature';
 import type { TurnoEnCurso } from '@/types/estacion';
 
 // Turno que el asesor está atendiendo (DESIGN.md §1: se ve antes que todo lo demás).
 const props = defineProps<{ turno: TurnoEnCurso | null; enviando: string | null; numeroCaja: number }>();
-defineEmits<{ atender: []; aplazar: [] }>();
+defineEmits<{ atender: []; aplazar: []; rellamar: [] }>();
+
+// Volver a anunciar en la TV (F4-Q10): solo en sedes con la bandera `recall`.
+const rellamar = useFeature('recall');
 
 // Reloj desde el llamado, para que el asesor sepa cuánto lleva.
 const ahora = ref(Date.now());
@@ -39,6 +43,17 @@ const transcurrido = computed(() => {
                 </Boton>
                 <Boton variante="suave" tamano="lg" ancho :cargando="enviando === 'aplazar'" :deshabilitado="enviando !== null" @click="$emit('aplazar')">
                     Aplazar
+                </Boton>
+                <Boton
+                    v-if="rellamar"
+                    variante="secundario"
+                    ancho
+                    class="sm:col-span-2"
+                    :cargando="enviando === 'rellamar'"
+                    :deshabilitado="enviando !== null"
+                    @click="$emit('rellamar')"
+                >
+                    Anunciar otra vez en la TV
                 </Boton>
             </div>
         </template>

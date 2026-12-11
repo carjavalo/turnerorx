@@ -92,7 +92,7 @@ Están en `resources/js/components/` y se ven funcionando en `/_estilo`.
 | `Tarjeta` | Panel blanco con título, detalle y espacio para acciones. |
 | `Tabla` | Marco con encabezado (título y slot `acciones`), cuerpo y slot `pie` para totales o paginación. Admite `cargando` (filas de relleno y `aria-busy`), estado vacío con insignia, slot `fila-acciones` (última columna), slots `celda-<clave>`, `caption` y encabezados con `scope`. El fondo de la fila al pasar el mouse solo aplica con puntero fino. |
 | `EstadoVacio` | Insignia con icono (tonos `huv`, `exito` y `pausa`, y versión `compacto`), un texto que dice qué pasa y un slot para la acción. |
-| `PanelLlamado` | Tarjeta del turno llamado de la TV con el acabado hundido (ver §6). |
+| `PanelLlamado` | Tarjeta del turno llamado de la TV con el acabado hundido (ver §6). Con `tv` usa el tamaño de la pantalla de 1920×1080 (código de 210 px). |
 | `Modal` | Ancho `md` (confirmaciones) o `lg` (formularios). Usa el `<dialog>` nativo: atrapa el foco, cierra con Esc o con clic en el fondo, entra en 220 ms y sale en 140 ms. |
 | `Notificaciones` + `useNotificaciones()` | Avisos breves en la esquina (máximo 3); los de éxito e info duran 4 s y los de error 6 s. Se anuncian con `aria-live`, y los errores con `role="alert"`. Ya están incluidos en los dos layouts y muestran los avisos de `Inertia::flash('exito' | 'error')`. |
 | `Aviso`, `Icono` | Aviso en línea e iconos de trazo. |

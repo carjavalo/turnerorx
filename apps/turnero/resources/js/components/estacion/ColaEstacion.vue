@@ -1,12 +1,23 @@
 <script setup lang="ts">
+import { ref } from 'vue';
 import Boton from '@/components/Boton.vue';
+import CampoTexto from '@/components/CampoTexto.vue';
 import EstadoVacio from '@/components/EstadoVacio.vue';
 import Tarjeta from '@/components/Tarjeta.vue';
 import type { GrupoCola, TurnoAplazado } from '@/types/estacion';
 
 // Cola en vivo de los servicios del asesor: un «Llamar siguiente» por grupo y los aplazados.
 defineProps<{ grupos: GrupoCola[]; aplazados: TurnoAplazado[]; ocupado: boolean; enviando: string | null }>();
-defineEmits<{ llamar: [grupo: GrupoCola]; volver: [turno: TurnoAplazado] }>();
+const emit = defineEmits<{ llamar: [grupo: GrupoCola]; volver: [turno: TurnoAplazado]; especifico: [codigo: string] }>();
+
+// Llamar un turno por su código (F4-Q08): el paciente se acerca con su ticket.
+const codigo = ref('');
+function llamarEspecifico(): void {
+    if (codigo.value.trim() !== '') {
+        emit('especifico', codigo.value.trim());
+    }
+}
+defineExpose({ limpiarCodigo: () => (codigo.value = '') });
 
 function hora(iso: string | null): string {
     return iso ? new Date(iso).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' }) : '';
@@ -49,6 +60,15 @@ function hora(iso: string | null): string {
                     </Boton>
                 </li>
             </ul>
+        </Tarjeta>
+
+        <Tarjeta titulo="Llamar un turno" detalle="Escriba el código del ticket, por ejemplo AC-007.">
+            <form class="flex flex-wrap items-start gap-4" @submit.prevent="llamarEspecifico">
+                <CampoTexto v-model="codigo" etiqueta="Código del turno" autocomplete="off" class="min-w-0 flex-1" />
+                <Boton tipo="submit" variante="secundario" :cargando="enviando === 'especifico'" :deshabilitado="ocupado || enviando !== null || codigo.trim() === ''">
+                    Llamar
+                </Boton>
+            </form>
         </Tarjeta>
 
         <Tarjeta v-if="aplazados.length" titulo="Aplazados" :detalle="`${aplazados.length} de hoy en sus servicios`">

@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Asesor;
 use App\Http\Controllers\Controller;
 use App\Modules\Queue\Actions\AplazarTurno;
 use App\Modules\Queue\Actions\AtenderTurno;
+use App\Modules\Queue\Actions\LlamarEspecifico;
 use App\Modules\Queue\Actions\LlamarSiguiente;
+use App\Modules\Queue\Actions\Rellamar;
 use App\Modules\Queue\Actions\VolverALlamar;
 use App\Modules\Queue\Models\Turno;
 use App\Modules\Queue\Services\EstadoEstacion;
@@ -50,6 +52,22 @@ final class TurnoController extends Controller
         $turno = $llamar($asesor->id, $this->contexto->exigirCaja($request), $pedidos);
 
         return $this->responder($request, "Llamando el turno {$turno->codigo_completo}.");
+    }
+
+    public function especifico(Request $request, LlamarEspecifico $llamar): JsonResponse
+    {
+        $datos = $request->validate(['codigo' => ['required', 'string', 'max:20']]);
+        $asesor = $this->contexto->asesor($request);
+        $turno = $llamar($asesor->id, $this->contexto->exigirCaja($request), $datos['codigo'], $this->contexto->serviciosLlamables($asesor));
+
+        return $this->responder($request, "Llamando el turno {$turno->codigo_completo}.");
+    }
+
+    public function rellamar(Request $request, Turno $turno, Rellamar $rellamar): JsonResponse
+    {
+        $rellamar($this->contexto->asesor($request)->id, $this->contexto->exigirCaja($request), $turno);
+
+        return $this->responder($request, "Anunciando otra vez el turno {$turno->codigo_completo}.");
     }
 
     public function atender(Request $request, Turno $turno, AtenderTurno $atender): JsonResponse

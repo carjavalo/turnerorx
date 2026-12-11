@@ -54,19 +54,19 @@ Criterios de aceptación cumplidos; pruebas nuevas y anteriores en verde; `compo
 | 28 | F4-Q01 | Esquema de turnos e historial | P0 | F4-C01, F4-C03, F4-C05, F0-03 | completada |
 | 29 | F4-Q02 | Numeración diaria atómica | P0 | F4-Q01, F1-02 | completada |
 | 30 | F4-Q03 | Emisión de turnos en kiosko | P0 | F4-Q02, F2-04, F3-01 | completada |
-| 31 | F4-Q04 | Ticket térmico y QR | P0 | F4-Q03 | en revisión |
+| 31 | F4-Q04 | Ticket térmico y QR | P0 | F4-Q03 | completada |
 | 32 | F4-Q05 | `PriorityScheduler` puro | P0 | F0-03 | completada |
-| 33 | F4-Q06 | Llamar siguiente por servicio (backend y pantalla del asesor) | P0 | F4-Q03, F4-Q05, F4-C04, F4-C05 | en revisión |
-| 34 | F4-Q07 | Atender, aplazar y volver a llamar (backend y pantalla del asesor) | P0 | F4-Q06 | en revisión |
-| 35 | F4-Q08 | Llamar turno específico | P1 | F4-Q07 | pendiente |
+| 33 | F4-Q06 | Llamar siguiente por servicio (backend y pantalla del asesor) | P0 | F4-Q03, F4-Q05, F4-C04, F4-C05 | completada |
+| 34 | F4-Q07 | Atender, aplazar y volver a llamar (backend y pantalla del asesor) | P0 | F4-Q06 | completada |
+| 35 | F4-Q08 | Llamar turno específico | P1 | F4-Q07 | en revisión |
 | 36 | F4-Q09 | Cola general y vista previa (flag) | P1 | F4-Q07, F3-02 | pendiente |
-| 37 | F4-Q10 | Rellamar turno (flag) | P2 | F4-Q07, F3-02 | pendiente |
+| 37 | F4-Q10 | Rellamar turno (flag) | P2 | F4-Q07, F3-02 | en revisión |
 | 38 | F4-Q11 | Transferir turno (flag) | P1 | F4-Q07, F3-02 | pendiente |
 | 39 | F4-Q12 | Historial y estadísticas del asesor | P2 | F4-Q07 | pendiente |
-| 40 | F4-V01 | Secuencia de audios y validación de activos | P0 | F4-Q06 | pendiente |
-| 41 | F4-D01 | Endpoint público de estado para TV | P0 | F4-Q06, F4-V01, F1-03 | pendiente |
-| 42 | F4-D02 | Pantalla TV | P0 | F4-D01, F2-05 | pendiente |
-| 43 | F4-V02 | Composable `useAudioQueue` | P0 | F4-D02, F4-V01 | pendiente |
+| 40 | F4-V01 | Secuencia de audios y validación de activos | P0 | F4-Q06 | en revisión |
+| 41 | F4-D01 | Endpoint público de estado para TV | P0 | F4-Q06, F4-V01, F1-03 | en revisión |
+| 42 | F4-D02 | Pantalla TV | P0 | F4-D01, F2-05 | en revisión |
+| 43 | F4-V02 | Composable `useAudioQueue` | P0 | F4-D02, F4-V01 | en revisión |
 | 44 | F4-V03 | Panel de administración de voz | P2 | F4-V01, F1-08, F3-01 | pendiente |
 | 45 | F4-D03 | Configuración del ticker TV | P1 | F4-D02, F1-08 | pendiente |
 | 46 | F4-D04 | Gestión de multimedia | P1 | F4-D03 | pendiente |
