@@ -9,7 +9,8 @@ use App\Modules\Auth\Models\User;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route;
+use Illuminate\Routing\Route as RutaLaravel;
+use Illuminate\Routing\RouteCollection;
 use Inertia\Testing\AssertableInertia as Assert;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\Concerns\InteractsWithSesionUnica;
@@ -100,7 +101,7 @@ class PantallasTest extends TestCase
             ->where('auth.usuario.nombre_completo', 'Laura Gómez')
             ->where('auth.usuario.rol', 'Administrador')
             ->missing('auth.usuario.password')
-            ->has('navegacion', 6)
+            ->has('navegacion', 7)
             ->where('navegacion.4.titulo', 'Pantalla TV')
             ->where('navegacion.5.titulo', 'No presencial')
             ->where('navegacion.0.titulo', 'Panel')
@@ -127,14 +128,15 @@ class PantallasTest extends TestCase
     #[Test]
     public function el_menu_incluye_una_seccion_en_cuanto_su_ruta_existe(): void
     {
-        $antes = (new NavegacionPorRol)->para(Rol::Administrador, Request::create('/admin'));
-        $this->assertSame(['Panel', 'Servicios', 'Cajas', 'Usuarios', 'Pantalla TV', 'No presencial'], array_column($antes, 'titulo'));
+        $todas = (new NavegacionPorRol)->para(Rol::Administrador, Request::create('/admin'));
+        $this->assertSame(['Panel', 'Servicios', 'Cajas', 'Usuarios', 'Pantalla TV', 'No presencial', 'Reportes'], array_column($todas, 'titulo'));
 
-        Route::get('/admin/reportes', fn () => 'ok')->name('admin.reportes.index');
-        Route::getRoutes()->refreshNameLookups();
+        // Con solo la ruta del panel registrada, el menú solo trae el panel.
+        $rutas = new RouteCollection;
+        $rutas->add((new RutaLaravel(['GET'], '/admin', fn () => 'ok'))->name('admin.inicio'));
+        app('router')->setRoutes($rutas);
 
-        $despues = (new NavegacionPorRol)->para(Rol::Administrador, Request::create('/admin'));
-        $this->assertSame(['Panel', 'Servicios', 'Cajas', 'Usuarios', 'Pantalla TV', 'No presencial', 'Reportes'], array_column($despues, 'titulo'));
+        $this->assertSame(['Panel'], array_column((new NavegacionPorRol)->para(Rol::Administrador, Request::create('/admin')), 'titulo'));
     }
 
     #[Test]

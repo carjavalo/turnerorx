@@ -71,11 +71,11 @@ Criterios de aceptación cumplidos; pruebas nuevas y anteriores en verde; `compo
 | 45 | F4-D03 | Configuración del ticker TV | P1 | F4-D02, F1-08 | completada |
 | 46 | F4-D04 | Gestión de multimedia | P1 | F4-D03 | completada |
 | 47 | F4-D05 | Seguimiento móvil por QR | P1 | F4-D01, F4-Q04, F2-05 | completada |
-| 48 | F4-N01 | Sesiones no presenciales manuales | P1 | F4-Q07, F0-04 | en revisión |
-| 49 | F4-N02 | Conexión OAuth de Gmail (flag) | P2 | F4-N01, F1-08 | en revisión |
-| 50 | F4-N03 | Bandeja de correo del asesor (flag) | P2 | F4-N02 | en revisión |
-| 51 | F4-R01 | Consultas de métricas | P1 | F4-Q07, F4-N01 | pendiente |
-| 52 | F4-R02 | Dashboard en vivo e histórico | P1 | F4-R01, F2-05, F3-01 | pendiente |
+| 48 | F4-N01 | Sesiones no presenciales manuales | P1 | F4-Q07, F0-04 | completada |
+| 49 | F4-N02 | Conexión OAuth de Gmail (flag) | P2 | F4-N01, F1-08 | completada |
+| 50 | F4-N03 | Bandeja de correo del asesor (flag) | P2 | F4-N02 | completada |
+| 51 | F4-R01 | Consultas de métricas | P1 | F4-Q07, F4-N01 | en revisión |
+| 52 | F4-R02 | Dashboard en vivo e histórico | P1 | F4-R01, F2-05, F3-01 | en revisión |
 | 53 | F4-R03 | Exportación PDF | P2 | F4-R01 | pendiente |
 | 54 | F4-R04 | Exportación Excel | P2 | F4-R01 | pendiente |
 | 55 | F4-A01 | Gestión de sesiones activas | P1 | F1-07, F4-C04, F4-C02 | pendiente |

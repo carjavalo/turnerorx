@@ -65,7 +65,7 @@ const etiquetas: Record<EstadoAtencion, { texto: string; clase: string }> = {
     <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <Tarjeta titulo="Bandeja de entrada" :detalle="`${correos.length} correos recientes`">
             <form class="flex flex-wrap items-end gap-3" role="search" @submit.prevent="cargar()">
-                <CampoTexto v-model="buscar" etiqueta="Buscar por remitente o asunto" tipo="search" class="min-w-48 flex-1" />
+                <CampoTexto v-model="buscar" etiqueta="Buscar " tipo="search" class="min-w-48 flex-1" />
                 <Boton tipo="submit" variante="secundario" :cargando="cargando && buscar !== ''">Buscar</Boton>
                 <Boton variante="suave" :cargando="cargando && buscar === ''" @click="cargar(true)">Actualizar</Boton>
             </form>

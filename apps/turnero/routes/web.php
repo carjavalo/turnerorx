@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\CajaController;
 use App\Http\Controllers\Admin\NoPresencialController as AdminNoPresencialController;
 use App\Http\Controllers\Admin\PantallaTvController;
+use App\Http\Controllers\Admin\ReportesController;
 use App\Http\Controllers\Admin\ServicioController;
 use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\Asesor\EstacionController;
@@ -53,7 +54,9 @@ Route::middleware(['auth', 'sesion.unica'])->group(function () {
     Route::get('/', InicioController::class)->name('inicio');
 
     Route::middleware('rol:Administrador')->prefix('admin')->name('admin.')->group(function () {
-        Route::get('/', fn () => Inertia::render('Admin/Inicio'))->name('inicio');
+        // Tablero en vivo y reportes (F4-R01, F4-R02).
+        Route::get('/', [ReportesController::class, 'panel'])->name('inicio');
+        Route::get('reportes', [ReportesController::class, 'index'])->name('reportes.index');
 
         // Catálogo (F4-C01, F4-C03) y usuarios (F4-C02): listado en una página, formularios en modal.
         Route::resource('servicios', ServicioController::class)->only(['index', 'store', 'update', 'destroy']);
@@ -110,6 +113,11 @@ Route::middleware(['auth', 'sesion.unica'])->group(function () {
         });
     });
 });
+
+// Polling del tablero en vivo: no renueva la actividad, como el de la estación.
+Route::middleware(['auth', 'sesion.unica:polling', 'rol:Administrador'])
+    ->get('/admin/panel/estado', [ReportesController::class, 'estadoPanel'])
+    ->name('admin.panel.estado');
 
 // Polling de la estación: sesion.unica:polling no renueva la actividad (F0-04).
 Route::middleware(['auth', 'sesion.unica:polling', 'rol:Asesor'])
