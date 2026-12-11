@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\CajaController;
+use App\Http\Controllers\Admin\PantallaTvController;
 use App\Http\Controllers\Admin\ServicioController;
 use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\Asesor\EstacionController;
@@ -26,8 +27,12 @@ Route::middleware('guest')->group(function () {
 // Kiosko público (F4-Q03): sin sesión, como el atril del heredado. La emisión se limita por IP.
 Route::get('/kiosko', [KioskoController::class, 'index'])->name('kiosko');
 Route::post('/kiosko/turnos', [KioskoController::class, 'store'])->middleware('throttle:30,1')->name('kiosko.turnos');
-// QR del ticket (F4-Q04): URL firmada que vence al terminar el día del turno.
-Route::get('/seguimiento/{turno}', SeguimientoController::class)->middleware('signed')->name('seguimiento');
+// QR del ticket (F4-Q04, F4-D05): URL firmada que vence al terminar el día del turno.
+Route::get('/seguimiento/{turno}', [SeguimientoController::class, 'show'])->middleware('signed')->name('seguimiento');
+Route::get('/seguimiento/{turno}/estado', [SeguimientoController::class, 'estado'])
+    ->withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, AddQueuedCookiesToResponse::class, PreventRequestForgery::class, HandleInertiaRequests::class])
+    ->middleware(['signed:relative', 'throttle:60,1'])
+    ->name('seguimiento.estado');
 
 // TV de la sala (F4-D01, F4-D02): pública. El polling va sin sesión ni cookies (ligero, ADR-03).
 Route::get('/tv', [TvController::class, 'index'])->name('tv');
@@ -35,6 +40,9 @@ Route::get('/tv/estado', [TvController::class, 'estado'])
     ->withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, AddQueuedCookiesToResponse::class, PreventRequestForgery::class, HandleInertiaRequests::class])
     ->middleware('throttle:120,1')
     ->name('tv.estado');
+Route::get('/tv/multimedia/{multimedia}', [TvController::class, 'multimedia'])
+    ->withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, AddQueuedCookiesToResponse::class, PreventRequestForgery::class, HandleInertiaRequests::class])
+    ->name('tv.multimedia');
 
 Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
 
@@ -50,6 +58,15 @@ Route::middleware(['auth', 'sesion.unica'])->group(function () {
         Route::resource('usuarios', UsuarioController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::post('cajas/{caja}/liberar', [CajaController::class, 'liberar'])->name('cajas.liberar');
         Route::put('usuarios/{usuario}/servicios', [UsuarioController::class, 'servicios'])->name('usuarios.servicios');
+
+        // Pantalla TV (F4-D03, F4-D04).
+        Route::get('tv', [PantallaTvController::class, 'edit'])->name('tv.edit');
+        Route::put('tv/avisos', [PantallaTvController::class, 'avisos'])->name('tv.avisos');
+        Route::post('tv/multimedia', [PantallaTvController::class, 'subir'])->name('tv.multimedia.subir');
+        Route::put('tv/multimedia/{multimedia}', [PantallaTvController::class, 'actualizar'])->name('tv.multimedia.actualizar');
+        Route::post('tv/multimedia/{multimedia}/orden', [PantallaTvController::class, 'ordenar'])->name('tv.multimedia.ordenar');
+        Route::delete('tv/multimedia/{multimedia}', [PantallaTvController::class, 'destroy'])->name('tv.multimedia.eliminar');
+        Route::get('tv/multimedia/{multimedia}', [PantallaTvController::class, 'ver'])->name('tv.multimedia.ver');
     });
 
     Route::middleware('rol:Asesor')->prefix('asesor')->name('asesor.')->group(function () {

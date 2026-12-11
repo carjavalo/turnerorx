@@ -100,7 +100,8 @@ class PantallasTest extends TestCase
             ->where('auth.usuario.nombre_completo', 'Laura Gómez')
             ->where('auth.usuario.rol', 'Administrador')
             ->missing('auth.usuario.password')
-            ->has('navegacion', 4)
+            ->has('navegacion', 5)
+            ->where('navegacion.4.titulo', 'Pantalla TV')
             ->where('navegacion.0.titulo', 'Panel')
             ->where('navegacion.0.activo', true)
             ->where('navegacion.1.titulo', 'Servicios')
@@ -124,13 +125,13 @@ class PantallasTest extends TestCase
     public function el_menu_incluye_una_seccion_en_cuanto_su_ruta_existe(): void
     {
         $antes = (new NavegacionPorRol)->para(Rol::Administrador, Request::create('/admin'));
-        $this->assertSame(['Panel', 'Servicios', 'Cajas', 'Usuarios'], array_column($antes, 'titulo'));
+        $this->assertSame(['Panel', 'Servicios', 'Cajas', 'Usuarios', 'Pantalla TV'], array_column($antes, 'titulo'));
 
-        Route::get('/admin/tv', fn () => 'ok')->name('admin.tv.edit');
+        Route::get('/admin/reportes', fn () => 'ok')->name('admin.reportes.index');
         Route::getRoutes()->refreshNameLookups();
 
         $despues = (new NavegacionPorRol)->para(Rol::Administrador, Request::create('/admin'));
-        $this->assertSame(['Panel', 'Servicios', 'Cajas', 'Usuarios', 'Pantalla TV'], array_column($despues, 'titulo'));
+        $this->assertSame(['Panel', 'Servicios', 'Cajas', 'Usuarios', 'Pantalla TV', 'Reportes'], array_column($despues, 'titulo'));
     }
 
     #[Test]

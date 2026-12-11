@@ -3,6 +3,8 @@
 namespace App\Modules\Display\Services;
 
 use App\Modules\Catalog\Models\Servicio;
+use App\Modules\Display\Models\ConfiguracionTv;
+use App\Modules\Display\Models\Multimedia;
 use App\Modules\Queue\Enums\EstadoTurno;
 use App\Modules\Queue\Models\LlamadoTurno;
 use App\Modules\Queue\Models\Turno;
@@ -16,6 +18,8 @@ use Illuminate\Support\Carbon;
  * - `anuncios`: eventos de llamado posteriores a `desde`, en orden, con su secuencia de voz.
  *   Sin `desde` (la TV recién encendida) no devuelve anuncios: no repite los del día.
  * - `ultimo_id`: el id que la TV debe mandar en la próxima consulta (deduplicación, P-06).
+ * - `pantalla`: barra de avisos y multimedia activa (F4-D03, F4-D04); la TV los aplica
+ *   sin recargar cuando el administrador los cambia.
  *
  * Los servicios con `ocultar_turno` no salen en la TV.
  */
@@ -81,7 +85,38 @@ final class EstadoTv
             'llamados' => $llamados,
             'anuncios' => $anuncios,
             'ultimo_id' => $ultimoId,
+            'pantalla' => $this->pantalla(),
             'hora' => Carbon::now()->toIso8601String(),
+        ];
+    }
+
+    /**
+     * @return array{aviso: array{activo: bool, mensaje: string, velocidad: int}, multimedia: list<array{id: int, nombre: string, tipo: string, url: string, duracion: int}>}
+     */
+    private function pantalla(): array
+    {
+        $config = ConfiguracionTv::actual();
+
+        return [
+            'aviso' => [
+                'activo' => $config->aviso_activo,
+                'mensaje' => $config->aviso_mensaje,
+                'velocidad' => $config->aviso_velocidad,
+            ],
+            'multimedia' => Multimedia::query()
+                ->where('activo', true)
+                ->orderBy('orden')
+                ->orderBy('id')
+                ->get()
+                ->map(fn (Multimedia $m) => [
+                    'id' => $m->id,
+                    'nombre' => $m->nombre,
+                    'tipo' => $m->tipo->value,
+                    'url' => $m->url(),
+                    'duracion' => $m->duracion,
+                ])
+                ->values()
+                ->all(),
         ];
     }
 }

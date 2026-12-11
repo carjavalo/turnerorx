@@ -2,42 +2,38 @@
 
 namespace App\Http\Controllers;
 
-use App\Modules\Queue\Enums\EstadoTurno;
+use App\Modules\Display\Services\EstadoSeguimiento;
 use App\Modules\Queue\Models\Turno;
+use App\Shared\Http\ApiResponse;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\URL;
 use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Página a la que lleva el QR del ticket (F4-Q04). La URL va firmada y vence al terminar
- * el día del turno, así no se pueden recorrer otros turnos cambiando el número.
- * El seguimiento en vivo (polling) llega con F4-D05.
+ * Seguimiento del turno en el celular (F4-Q04, F4-D05). Las URL van firmadas y vencen al
+ * terminar el día del turno: no se pueden recorrer otros turnos cambiando el número.
  */
 final class SeguimientoController extends Controller
 {
-    public function __invoke(Turno $turno): Response
+    public function show(Request $request, Turno $turno, EstadoSeguimiento $estado): Response
     {
-        $turno->loadMissing('servicio.padre', 'caja');
-        $delante = $turno->estado === EstadoTurno::Pendiente
-            ? Turno::query()
-                ->delDia($turno->fecha_operacion)
-                ->where('servicio_id', $turno->servicio_id)
-                ->where('estado', EstadoTurno::Pendiente->value)
-                ->where(fn ($q) => $q->where('orden_cola', '<', $turno->orden_cola)
-                    ->orWhere(fn ($q) => $q->where('orden_cola', $turno->orden_cola)->where('id', '<', $turno->id)))
-                ->count()
-            : null;
-
-        $servicio = $turno->servicio;
+        $vence = (int) $request->query('expires', (string) Carbon::parse($turno->fecha_operacion)->endOfDay()->timestamp);
 
         return Inertia::render('Seguimiento/Turno', [
-            'turno' => [
-                'codigo' => $turno->codigo_completo,
-                'servicio' => $servicio->padre === null ? $servicio->nombre : "{$servicio->padre->nombre} · {$servicio->nombre}",
-                'estado' => $turno->estado->value,
-                'prioritario' => $turno->esPrioritario(),
-                'delante' => $delante,
-                'caja' => $turno->estado === EstadoTurno::Llamado ? $turno->caja?->numero_caja : null,
-            ],
+            'turno' => $estado->para($turno),
+            // Misma vigencia que el enlace del QR.
+            'consulta' => URL::temporarySignedRoute('seguimiento.estado', Carbon::createFromTimestamp($vence), ['turno' => $turno->id], absolute: false),
         ]);
+    }
+
+    /**
+     * Polling del celular: sin sesión ni cookies.
+     */
+    public function estado(Turno $turno, EstadoSeguimiento $estado): JsonResponse
+    {
+        return ApiResponse::success($estado->para($turno));
     }
 }

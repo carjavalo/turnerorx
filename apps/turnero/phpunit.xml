@@ -19,6 +19,11 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
+        <!-- Las pruebas no dependen de las banderas del .env local: arrancan apagadas. -->
+        <env name="TURNERO_FEATURE_TRANSFER" value="false" force="true"/>
+        <env name="TURNERO_FEATURE_RECALL" value="false" force="true"/>
+        <env name="TURNERO_FEATURE_GENERAL_QUEUE" value="false" force="true"/>
+        <env name="TURNERO_FEATURE_GMAIL_INBOX" value="false" force="true"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>

@@ -9,6 +9,9 @@ import { getCurrentScope, onScopeDispose, readonly, ref, shallowRef } from 'vue'
  *   y la cola espera; `activar()` (desde un clic) lo destraba y sigue. En el equipo de la TV,
  *   Chrome con `--autoplay-policy=no-user-gesture-required` evita ese paso.
  * - Si se acumulan demasiados anuncios (la TV estuvo sin red) se descartan los más viejos.
+ * - `detener()` calla de inmediato el clip que suena y vacía la cola; se llama sola al
+ *   desmontar y cuando la página se cierra o pasa a segundo plano (`pagehide`), para que
+ *   nunca siga sonando una TV que ya no está en pantalla.
  */
 export interface Anuncio {
     id: number;
@@ -38,6 +41,10 @@ export function useAudioQueue(opciones: OpcionesAudioQueue = {}) {
     let corriendo = false;
     let detenido = false;
     let reanudar: (() => void) | null = null;
+    let sonando: HTMLAudioElement | null = null;
+    let cortar: (() => void) | null = null;
+    // Cada detener() abre una generación nueva: lo que estaba en curso no continúa.
+    let generacion = 0;
 
     function encolar(anuncio: Anuncio): void {
         if (anuncio.audio.length === 0) {
@@ -57,38 +64,64 @@ export function useAudioQueue(opciones: OpcionesAudioQueue = {}) {
         reanudar = null;
     }
 
+    /** Calla ya el clip que suena y descarta lo pendiente. La cola sigue usable después. */
+    function detener(): void {
+        generacion++;
+        pendientes.length = 0;
+        actual.value = null;
+        bloqueado.value = false;
+        if (sonando) {
+            sonando.pause();
+            sonando = null;
+        }
+        cortar?.();
+        reanudar?.();
+        reanudar = null;
+    }
+
     async function procesar(): Promise<void> {
         if (corriendo) {
             return;
         }
         corriendo = true;
         while (pendientes.length > 0 && !detenido) {
+            const gen = generacion;
             const anuncio = pendientes.shift()!;
             actual.value = anuncio;
             for (const src of anuncio.audio) {
-                if (detenido) {
+                if (gen !== generacion || detenido) {
                     break;
                 }
-                await reproducir(src);
+                await reproducir(src, gen);
             }
-            actual.value = null;
-            await esperar(pausaMs);
+            if (gen === generacion) {
+                actual.value = null;
+                await esperar(pausaMs);
+            }
         }
         corriendo = false;
     }
 
-    async function reproducir(src: string): Promise<void> {
+    async function reproducir(src: string, gen: number): Promise<void> {
         const audio = crearAudio(src);
+        sonando = audio;
         try {
             await audio.play();
         } catch (e) {
-            if (e instanceof DOMException && e.name === 'NotAllowedError') {
+            sonando = null;
+            if (e instanceof DOMException && e.name === 'NotAllowedError' && gen === generacion) {
                 // Sin permiso de sonido: esperar al toque y reintentar este mismo clip.
                 bloqueado.value = true;
                 await new Promise<void>((resolve) => (reanudar = resolve));
-                return reproducir(src);
+                return gen === generacion && !detenido ? reproducir(src, gen) : undefined;
             }
             return; // archivo dañado o inexistente: se salta
+        }
+
+        if (gen !== generacion || detenido) {
+            // Se detuvo mientras arrancaba: no dejarlo sonar.
+            audio.pause();
+            return;
         }
 
         await new Promise<void>((resolve) => {
@@ -96,6 +129,10 @@ export function useAudioQueue(opciones: OpcionesAudioQueue = {}) {
                 clearTimeout(tope);
                 audio.removeEventListener('ended', fin);
                 audio.removeEventListener('error', fin);
+                cortar = null;
+                if (sonando === audio) {
+                    sonando = null;
+                }
                 resolve();
             };
             const tope = setTimeout(() => {
@@ -104,6 +141,7 @@ export function useAudioQueue(opciones: OpcionesAudioQueue = {}) {
             }, maxClipMs);
             audio.addEventListener('ended', fin);
             audio.addEventListener('error', fin);
+            cortar = fin;
         });
     }
 
@@ -111,13 +149,17 @@ export function useAudioQueue(opciones: OpcionesAudioQueue = {}) {
         return new Promise((resolve) => setTimeout(resolve, ms));
     }
 
+    // Cerrar la pestaña, recargar o salir del sitio: silencio inmediato.
+    const alOcultarPagina = (): void => detener();
+    window.addEventListener('pagehide', alOcultarPagina);
+
     if (getCurrentScope()) {
         onScopeDispose(() => {
             detenido = true;
-            pendientes.length = 0;
-            reanudar?.();
+            window.removeEventListener('pagehide', alOcultarPagina);
+            detener();
         });
     }
 
-    return { encolar, activar, actual: readonly(actual), bloqueado: readonly(bloqueado) };
+    return { encolar, activar, detener, actual: readonly(actual), bloqueado: readonly(bloqueado) };
 }

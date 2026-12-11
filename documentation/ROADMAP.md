@@ -58,19 +58,19 @@ Criterios de aceptación cumplidos; pruebas nuevas y anteriores en verde; `compo
 | 32 | F4-Q05 | `PriorityScheduler` puro | P0 | F0-03 | completada |
 | 33 | F4-Q06 | Llamar siguiente por servicio (backend y pantalla del asesor) | P0 | F4-Q03, F4-Q05, F4-C04, F4-C05 | completada |
 | 34 | F4-Q07 | Atender, aplazar y volver a llamar (backend y pantalla del asesor) | P0 | F4-Q06 | completada |
-| 35 | F4-Q08 | Llamar turno específico | P1 | F4-Q07 | en revisión |
+| 35 | F4-Q08 | Llamar turno específico | P1 | F4-Q07 | completada |
 | 36 | F4-Q09 | Cola general y vista previa (flag) | P1 | F4-Q07, F3-02 | pendiente |
-| 37 | F4-Q10 | Rellamar turno (flag) | P2 | F4-Q07, F3-02 | en revisión |
+| 37 | F4-Q10 | Rellamar turno (flag) | P2 | F4-Q07, F3-02 | completada |
 | 38 | F4-Q11 | Transferir turno (flag) | P1 | F4-Q07, F3-02 | pendiente |
 | 39 | F4-Q12 | Historial y estadísticas del asesor | P2 | F4-Q07 | pendiente |
-| 40 | F4-V01 | Secuencia de audios y validación de activos | P0 | F4-Q06 | en revisión |
-| 41 | F4-D01 | Endpoint público de estado para TV | P0 | F4-Q06, F4-V01, F1-03 | en revisión |
-| 42 | F4-D02 | Pantalla TV | P0 | F4-D01, F2-05 | en revisión |
-| 43 | F4-V02 | Composable `useAudioQueue` | P0 | F4-D02, F4-V01 | en revisión |
+| 40 | F4-V01 | Secuencia de audios y validación de activos | P0 | F4-Q06 | completada |
+| 41 | F4-D01 | Endpoint público de estado para TV | P0 | F4-Q06, F4-V01, F1-03 | completada |
+| 42 | F4-D02 | Pantalla TV | P0 | F4-D01, F2-05 | completada |
+| 43 | F4-V02 | Composable `useAudioQueue` | P0 | F4-D02, F4-V01 | completada |
 | 44 | F4-V03 | Panel de administración de voz | P2 | F4-V01, F1-08, F3-01 | pendiente |
-| 45 | F4-D03 | Configuración del ticker TV | P1 | F4-D02, F1-08 | pendiente |
-| 46 | F4-D04 | Gestión de multimedia | P1 | F4-D03 | pendiente |
-| 47 | F4-D05 | Seguimiento móvil por QR | P1 | F4-D01, F4-Q04, F2-05 | pendiente |
+| 45 | F4-D03 | Configuración del ticker TV | P1 | F4-D02, F1-08 | en revisión |
+| 46 | F4-D04 | Gestión de multimedia | P1 | F4-D03 | en revisión |
+| 47 | F4-D05 | Seguimiento móvil por QR | P1 | F4-D01, F4-Q04, F2-05 | en revisión |
 | 48 | F4-N01 | Sesiones no presenciales manuales | P1 | F4-Q07, F0-04 | pendiente |
 | 49 | F4-N02 | Conexión OAuth de Gmail (flag) | P2 | F4-N01, F1-08 | pendiente |
 | 50 | F4-N03 | Bandeja de correo del asesor (flag) | P2 | F4-N02 | pendiente |

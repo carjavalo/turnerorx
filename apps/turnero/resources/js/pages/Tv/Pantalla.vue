@@ -3,18 +3,20 @@ import { Head, usePage } from '@inertiajs/vue3';
 import { computed, onUnmounted, ref, watch } from 'vue';
 import Boton from '@/components/Boton.vue';
 import PanelLlamado from '@/components/PanelLlamado.vue';
+import RotadorMultimedia from '@/components/tv/RotadorMultimedia.vue';
 import { useAudioQueue } from '@/composables/useAudioQueue';
 import { usePolling } from '@/composables/usePolling';
 import { api } from '@/lib/api';
-import type { AnuncioTv, EstadoTv, LlamadoTv } from '@/types/tv';
+import type { AnuncioTv, EstadoTv, LlamadoTv, PantallaTv } from '@/types/tv';
 
 // TV de la sala de espera (F4-D02, DESIGN.md §7): turno llamado en el panel hundido,
-// últimos llamados debajo, espacio de multimedia a la derecha (F4-D04) y barra de avisos
-// (F4-D03). Consulta el estado sin sesión y anuncia por voz cada evento nuevo una sola vez.
+// últimos llamados debajo, multimedia a la derecha (F4-D04) y barra de avisos (F4-D03),
+// ambas configurables desde la administración sin recargar la TV. Consulta el estado sin sesión y anuncia por voz cada evento nuevo una sola vez.
 const props = defineProps<{ estado: EstadoTv; sede: string }>();
 
 const page = usePage();
 const llamados = ref<LlamadoTv[]>(props.estado.llamados);
+const pantalla = ref<PantallaTv>(props.estado.pantalla);
 let ultimoId = props.estado.ultimo_id;
 const anunciados = new Map<number, AnuncioTv>();
 
@@ -26,14 +28,28 @@ const polling = usePolling<EstadoTv>((signal) => api.get<EstadoTv>(`/tv/estado?d
     maxEsperaMs: 30_000,
 });
 
+// Una TV que no está en pantalla (pestaña oculta, ventana minimizada o cerrada) no habla:
+// calla al ocultarse y no acumula anuncios; al volver solo anuncia los nuevos.
+const visible = (): boolean => document.visibilityState === 'visible';
+const alCambiarVisibilidad = (): void => {
+    if (!visible()) {
+        voz.detener();
+    }
+};
+document.addEventListener('visibilitychange', alCambiarVisibilidad);
+onUnmounted(() => document.removeEventListener('visibilitychange', alCambiarVisibilidad));
+
 watch(polling.datos, (datos) => {
     if (!datos) {
         return;
     }
     llamados.value = datos.llamados;
+    pantalla.value = datos.pantalla;
     for (const anuncio of datos.anuncios) {
         anunciados.set(anuncio.id, anuncio);
-        voz.encolar(anuncio);
+        if (visible()) {
+            voz.encolar(anuncio);
+        }
     }
     // El servidor solo manda anuncios posteriores a `desde`; al cambiar el día los ids
     // siguen subiendo, así que basta con continuar desde el último que reporta.
@@ -57,8 +73,6 @@ onUnmounted(() => clearInterval(reloj));
 const hora = computed(() => ahora.value.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' }));
 const fecha = computed(() => ahora.value.toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' }));
 
-const aviso =
-    'Bienvenido al Hospital Universitario del Valle · Esté atento a la pantalla: cuando llamen su turno escuchará un aviso y verá la caja a la que debe dirigirse · Tenga a mano su documento de identidad';
 </script>
 
 <template>
@@ -95,16 +109,19 @@ const aviso =
                 </div>
             </section>
 
-            <!-- Espacio de multimedia (F4-D04). -->
-            <aside class="flex flex-col justify-center gap-6 rounded-[44px] bg-white/6 px-14 py-12">
+            <aside v-if="pantalla.multimedia.length" class="min-h-0" aria-hidden="true">
+                <RotadorMultimedia :archivos="pantalla.multimedia" />
+            </aside>
+            <aside v-else class="flex flex-col justify-center gap-6 rounded-[44px] bg-white/6 px-14 py-12">
                 <span class="font-display text-5xl leading-tight font-bold">Siga su turno desde el celular</span>
                 <span class="text-3xl leading-snug text-white/80">Escanee el código de su ticket para ver cuántos turnos faltan.</span>
             </aside>
         </main>
 
-        <!-- Barra de avisos (F4-D03 la hará configurable). -->
-        <footer class="overflow-hidden bg-naranja py-4 text-[#1b0d02]">
-            <p class="aviso-tv w-max text-3xl font-semibold whitespace-nowrap">{{ aviso }}</p>
+        <footer v-if="pantalla.aviso.activo && pantalla.aviso.mensaje" class="overflow-hidden bg-naranja py-4 text-[#1b0d02]">
+            <p :key="pantalla.aviso.mensaje" class="aviso-tv w-max text-3xl font-semibold whitespace-nowrap" :style="{ animationDuration: `${pantalla.aviso.velocidad}s` }">
+                {{ pantalla.aviso.mensaje }}
+            </p>
         </footer>
 
         <div v-if="voz.bloqueado.value" class="fixed inset-0 z-10 grid place-items-center bg-noche/85">

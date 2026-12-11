@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { effectScope } from 'vue';
 import { useAudioQueue } from '@/composables/useAudioQueue';
 
 type Falso = HTMLAudioElement & { terminar: () => void; src: string };
@@ -94,5 +95,49 @@ describe('useAudioQueue', () => {
         creados[0]!.terminar();
         await vi.advanceTimersByTimeAsync(0);
         expect(cola.actual.value?.id).toBe(3);
+    });
+});
+
+describe('useAudioQueue al salir de la TV', () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    it('detener() pausa el clip que suena y descarta lo pendiente', async () => {
+        const { creados, crearAudio } = fabrica();
+        const cola = useAudioQueue({ crearAudio, pausaMs: 0 });
+
+        cola.encolar({ id: 1, audio: ['a1', 'a2'] });
+        cola.encolar({ id: 2, audio: ['b1'] });
+        await vi.advanceTimersByTimeAsync(0);
+        cola.detener();
+        await vi.advanceTimersByTimeAsync(10_000);
+
+        expect(creados.map((a) => a.src)).toEqual(['a1']);
+        // eslint-disable-next-line @typescript-eslint/unbound-method -- es un vi.fn()
+        expect(creados[0]!.pause).toHaveBeenCalled();
+        expect(cola.actual.value).toBeNull();
+
+        // Sigue sirviendo para anuncios nuevos.
+        cola.encolar({ id: 3, audio: ['c1'] });
+        await vi.advanceTimersByTimeAsync(0);
+        expect(creados.map((a) => a.src)).toEqual(['a1', 'c1']);
+    });
+
+    it('al desmontar o cerrar la página se calla y no reintenta un clip bloqueado', async () => {
+        const { creados, crearAudio } = fabrica(() => 'bloqueado');
+        const scope = effectScope();
+        const cola = scope.run(() => useAudioQueue({ crearAudio }))!;
+
+        cola.encolar({ id: 1, audio: ['a1', 'a2'] });
+        await vi.advanceTimersByTimeAsync(0);
+        scope.stop();
+        await vi.advanceTimersByTimeAsync(10_000);
+        expect(creados.map((a) => a.src)).toEqual(['a1']);
+
+        const otra = useAudioQueue({ crearAudio: fabrica().crearAudio });
+        otra.encolar({ id: 2, audio: ['x'] });
+        await vi.advanceTimersByTimeAsync(0);
+        window.dispatchEvent(new Event('pagehide'));
+        expect(otra.actual.value).toBeNull();
     });
 });
