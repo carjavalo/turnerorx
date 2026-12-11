@@ -5,7 +5,8 @@ import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
 // Botón base (DESIGN.md §2, §4, §5). Mientras `cargando` queda deshabilitado y lo anuncia
-// con aria-busy. Con `href` es un enlace de Inertia con el mismo aspecto.
+// con aria-busy. Con `href` es un enlace de Inertia con el mismo aspecto; con `descarga`, un
+// enlace normal que baja el archivo (Inertia no sirve para descargas).
 //
 // Estilo estándar: en relieve (botón 3D con canto y sombra que se levanta al pasar y se
 // hunde al pulsar). `fantasma` es una acción de texto y siempre va plano; `:relieve="false"`
@@ -16,12 +17,13 @@ const props = withDefaults(
         tamano?: 'sm' | 'md' | 'lg' | 'xl' | 'kiosko';
         tipo?: 'button' | 'submit';
         href?: string;
+        descarga?: boolean;
         cargando?: boolean;
         deshabilitado?: boolean;
         ancho?: boolean;
         relieve?: boolean;
     }>(),
-    { variante: 'primario', tamano: 'md', tipo: 'button', href: undefined, cargando: false, deshabilitado: false, ancho: false, relieve: true },
+    { variante: 'primario', tamano: 'md', tipo: 'button', href: undefined, descarga: false, cargando: false, deshabilitado: false, ancho: false, relieve: true },
 );
 
 const variantes = {
@@ -57,13 +59,13 @@ const tamanos = {
 const radios = { sm: '8px', md: '10px', lg: '12px', xl: '24px', kiosko: '28px' } as const;
 
 const enRelieve = computed(() => props.relieve && props.variante !== 'fantasma');
-const etiqueta = computed(() => (props.href ? Link : 'button'));
+const etiqueta = computed(() => (props.href ? (props.descarga ? 'a' : Link) : 'button'));
 const inactivo = computed(() => props.deshabilitado || props.cargando);
 
 // Atributos que solo aplican a <button> (un enlace no tiene type ni disabled).
 const atributos = computed(() =>
     props.href
-        ? { href: props.href, 'aria-disabled': inactivo.value || undefined }
+        ? { href: props.href, download: props.descarga || undefined, 'aria-disabled': inactivo.value || undefined }
         : { type: props.tipo, disabled: inactivo.value },
 );
 

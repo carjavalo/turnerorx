@@ -1,3 +1,5 @@
+import type { SesionNoPresencial } from '@/types/noPresencial';
+
 /** Estación del asesor (F4-Q06, F4-Q07). Espejo de App\Modules\Queue\Services\EstadoEstacion. */
 export type TurnoEnCurso = {
     id: number;
@@ -46,6 +48,8 @@ export type Estacion = {
     aplazados: TurnoAplazado[];
     atendidos_hoy: number;
     cola_general: ColaGeneral | null;
+    /** Actividad no presencial en curso (F4-N01): mientras tanto no llama turnos. */
+    no_presencial: SesionNoPresencial | null;
 };
 
 /** Servicio al que se puede transferir (F4-Q11). */

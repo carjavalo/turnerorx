@@ -35,4 +35,13 @@ return [
         ],
     ],
 
+    // Buzón de Gmail del canal no presencial (F4-N02, bandera gmail_inbox). Mismas variables
+    // que Fisiatría. La URI de retorno debe estar registrada en Google Cloud tal cual.
+    'gmail' => [
+        'client_id' => env('GMAIL_CLIENT_ID'),
+        'client_secret' => env('GMAIL_CLIENT_SECRET'),
+        'redirect_uri' => env('GMAIL_REDIRECT_URI', rtrim((string) env('APP_URL', 'http://localhost'), '/').'/admin/gmail/callback'),
+        'scope' => env('GMAIL_SCOPE', 'https://www.googleapis.com/auth/gmail.readonly'),
+    ],
+
 ];

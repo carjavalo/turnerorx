@@ -1,11 +1,13 @@
 <?php
 
 use App\Http\Controllers\Admin\CajaController;
+use App\Http\Controllers\Admin\NoPresencialController as AdminNoPresencialController;
 use App\Http\Controllers\Admin\PantallaTvController;
 use App\Http\Controllers\Admin\ServicioController;
 use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\Asesor\EstacionController;
 use App\Http\Controllers\Asesor\HistorialController;
+use App\Http\Controllers\Asesor\NoPresencialController;
 use App\Http\Controllers\Asesor\TurnoController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\InicioController;
@@ -68,6 +70,14 @@ Route::middleware(['auth', 'sesion.unica'])->group(function () {
         Route::post('tv/multimedia/{multimedia}/orden', [PantallaTvController::class, 'ordenar'])->name('tv.multimedia.ordenar');
         Route::delete('tv/multimedia/{multimedia}', [PantallaTvController::class, 'destroy'])->name('tv.multimedia.eliminar');
         Route::get('tv/multimedia/{multimedia}', [PantallaTvController::class, 'ver'])->name('tv.multimedia.ver');
+
+        // Canal no presencial (F4-N01) y buzón de Gmail (F4-N02, bandera gmail_inbox).
+        Route::get('no-presencial', [AdminNoPresencialController::class, 'index'])->name('no-presencial.index');
+        Route::middleware('feature:gmail_inbox')->prefix('gmail')->name('gmail.')->group(function () {
+            Route::post('conectar', [AdminNoPresencialController::class, 'conectar'])->name('conectar');
+            Route::get('callback', [AdminNoPresencialController::class, 'callback'])->name('callback');
+            Route::post('desconectar', [AdminNoPresencialController::class, 'desconectar'])->name('desconectar');
+        });
     });
 
     Route::middleware('rol:Asesor')->prefix('asesor')->name('asesor.')->group(function () {
@@ -88,6 +98,16 @@ Route::middleware(['auth', 'sesion.unica'])->group(function () {
         // Historial y cifras del día (F4-Q12).
         Route::get('/historial', HistorialController::class)->name('historial');
         Route::post('/turnos/{turno}/rellamar', [TurnoController::class, 'rellamar'])->middleware('feature:recall')->name('turnos.rellamar');
+
+        // Canal no presencial (F4-N01) y bandeja de Gmail (F4-N03, bandera gmail_inbox).
+        Route::get('/no-presencial', [NoPresencialController::class, 'index'])->name('no-presencial.index');
+        Route::post('/no-presencial/iniciar', [NoPresencialController::class, 'iniciar'])->name('no-presencial.iniciar');
+        Route::post('/no-presencial/finalizar', [NoPresencialController::class, 'finalizar'])->name('no-presencial.finalizar');
+        Route::middleware(['feature:gmail_inbox', 'throttle:60,1'])->prefix('no-presencial/correos')->name('no-presencial.')->group(function () {
+            Route::get('/', [NoPresencialController::class, 'correos'])->name('correos');
+            Route::get('/{correo}', [NoPresencialController::class, 'correo'])->where('correo', '[A-Za-z0-9_-]+')->name('correo');
+            Route::get('/{correo}/adjuntos/{parte}', [NoPresencialController::class, 'adjunto'])->where(['correo' => '[A-Za-z0-9_-]+', 'parte' => '[0-9.]+'])->name('adjunto');
+        });
     });
 });
 

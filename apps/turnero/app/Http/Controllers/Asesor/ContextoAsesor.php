@@ -7,6 +7,7 @@ use App\Modules\Catalog\Enums\EstadoServicio;
 use App\Modules\Catalog\Models\Caja;
 use App\Modules\Catalog\Models\Servicio;
 use App\Modules\Catalog\Services\OcupacionCajas;
+use App\Modules\NonPresencial\Models\SesionNoPresencial;
 use App\Modules\Queue\Services\EstadoEstacion;
 use App\Shared\Exceptions\BusinessRuleException;
 use App\Shared\Features\Feature;
@@ -32,7 +33,11 @@ final class ContextoAsesor
      */
     public function estacion(User $asesor): array
     {
-        return $this->estado->para($asesor->id, $this->serviciosLlamables($asesor), $this->features->enabled(Feature::GeneralQueue));
+        return [
+            ...$this->estado->para($asesor->id, $this->serviciosLlamables($asesor), $this->features->enabled(Feature::GeneralQueue)),
+            // Fuera de la ventanilla (F4-N01): la estación lo muestra y no deja llamar.
+            'no_presencial' => SesionNoPresencial::abiertaDe($asesor->id)?->resumen(),
+        ];
     }
 
     /**
@@ -72,6 +77,20 @@ final class ContextoAsesor
     {
         return $this->caja($request)
             ?? throw new BusinessRuleException('Primero elija la caja donde va a atender.', 'sin_caja');
+    }
+
+    /**
+     * Para llamar un turno hace falta la caja y estar en la ventanilla: en canal no
+     * presencial no se llama (F0-04, como en el heredado).
+     */
+    public function exigirCajaParaLlamar(Request $request): Caja
+    {
+        $caja = $this->exigirCaja($request);
+        if (SesionNoPresencial::abiertaDe($this->asesor($request)->id) !== null) {
+            throw new BusinessRuleException('Está en una actividad no presencial. Finalícela para volver a llamar turnos.', 'en_no_presencial');
+        }
+
+        return $caja;
     }
 
     /**

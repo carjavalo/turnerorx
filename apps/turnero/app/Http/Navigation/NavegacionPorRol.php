@@ -24,6 +24,7 @@ final class NavegacionPorRol
             'admin.cajas.index' => ['Cajas', 'cajas'],
             'admin.usuarios.index' => ['Usuarios', 'usuarios'],
             'admin.tv.edit' => ['Pantalla TV', 'tv'],
+            'admin.no-presencial.index' => ['No presencial', 'bandeja'],
             'admin.reportes.index' => ['Reportes', 'reportes'],
         ],
         'Asesor' => [

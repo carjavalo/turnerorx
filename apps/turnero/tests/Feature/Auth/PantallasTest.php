@@ -100,8 +100,9 @@ class PantallasTest extends TestCase
             ->where('auth.usuario.nombre_completo', 'Laura Gómez')
             ->where('auth.usuario.rol', 'Administrador')
             ->missing('auth.usuario.password')
-            ->has('navegacion', 5)
+            ->has('navegacion', 6)
             ->where('navegacion.4.titulo', 'Pantalla TV')
+            ->where('navegacion.5.titulo', 'No presencial')
             ->where('navegacion.0.titulo', 'Panel')
             ->where('navegacion.0.activo', true)
             ->where('navegacion.1.titulo', 'Servicios')
@@ -117,22 +118,23 @@ class PantallasTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Asesor/Inicio')
                 ->where('auth.usuario.rol', 'Asesor')
-                ->has('navegacion', 2)
+                ->has('navegacion', 3)
                 ->where('navegacion.0.titulo', 'Estación')
-                ->where('navegacion.1.titulo', 'Historial'));
+                ->where('navegacion.1.titulo', 'Historial')
+                ->where('navegacion.2.titulo', 'No presencial'));
     }
 
     #[Test]
     public function el_menu_incluye_una_seccion_en_cuanto_su_ruta_existe(): void
     {
         $antes = (new NavegacionPorRol)->para(Rol::Administrador, Request::create('/admin'));
-        $this->assertSame(['Panel', 'Servicios', 'Cajas', 'Usuarios', 'Pantalla TV'], array_column($antes, 'titulo'));
+        $this->assertSame(['Panel', 'Servicios', 'Cajas', 'Usuarios', 'Pantalla TV', 'No presencial'], array_column($antes, 'titulo'));
 
         Route::get('/admin/reportes', fn () => 'ok')->name('admin.reportes.index');
         Route::getRoutes()->refreshNameLookups();
 
         $despues = (new NavegacionPorRol)->para(Rol::Administrador, Request::create('/admin'));
-        $this->assertSame(['Panel', 'Servicios', 'Cajas', 'Usuarios', 'Pantalla TV', 'Reportes'], array_column($despues, 'titulo'));
+        $this->assertSame(['Panel', 'Servicios', 'Cajas', 'Usuarios', 'Pantalla TV', 'No presencial', 'Reportes'], array_column($despues, 'titulo'));
     }
 
     #[Test]

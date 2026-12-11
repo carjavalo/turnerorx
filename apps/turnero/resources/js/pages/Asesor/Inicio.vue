@@ -7,6 +7,7 @@ import ColaEstacion from '@/components/estacion/ColaEstacion.vue';
 import ColaGeneral from '@/components/estacion/ColaGeneral.vue';
 import TransferirTurno from '@/components/estacion/TransferirTurno.vue';
 import TurnoEnCurso from '@/components/estacion/TurnoEnCurso.vue';
+import ActividadEnCurso from '@/components/noPresencial/ActividadEnCurso.vue';
 import Icono from '@/components/Icono.vue';
 import { useNotificaciones } from '@/composables/useNotificaciones';
 import { usePolling } from '@/composables/usePolling';
@@ -45,6 +46,8 @@ watch(
 const eligiendo = computed(() => props.caja === null || cambiando.value);
 // La caja propia llega sin ocupante pero no cuenta como libre.
 const libres = computed(() => props.cajas.filter((c) => c.ocupada_por === null && c.id !== props.caja?.id).length);
+// Con turno en curso o en una actividad no presencial no se llama otro.
+const fueraDeVentanilla = computed(() => estado.value?.turno_actual != null || estado.value?.no_presencial != null);
 const enEspera = computed(() => estado.value?.grupos.reduce((total, g) => total + g.pendientes, 0) ?? 0);
 
 const polling = usePolling<Estacion>((signal) => api.get<Estacion>('/asesor/estado', { signal }), {
@@ -107,6 +110,22 @@ function rellamar(): void {
     if (turno) {
         void ejecutar('rellamar', () => api.post<Estacion>(`/asesor/turnos/${turno.id}/rellamar`));
     }
+}
+
+// Volver de una actividad no presencial (F4-N01).
+async function volverAVentanilla(): Promise<void> {
+    if (accion.value !== null) {
+        return;
+    }
+    accion.value = 'no-presencial';
+    const fin = await api.post<unknown>('/asesor/no-presencial/finalizar');
+    accion.value = null;
+    if (fin.ok) {
+        exito(fin.message);
+    } else {
+        error(fin.message);
+    }
+    void polling.refrescar();
 }
 
 // Cola general (F4-Q09).
@@ -222,6 +241,13 @@ function liberar(): void {
             </template>
         </section>
 
+        <ActividadEnCurso
+            v-if="caja && !cambiando && estado?.no_presencial"
+            :sesion="estado.no_presencial"
+            :enviando="accion === 'no-presencial'"
+            @finalizar="volverAVentanilla"
+        />
+
         <!-- Turno actual y cola -->
         <div v-if="caja && !cambiando && estado" class="grid items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
             <TurnoEnCurso
@@ -238,7 +264,7 @@ function liberar(): void {
                 <ColaGeneral
                     v-if="estado.cola_general"
                     :cola="estado.cola_general"
-                    :ocupado="estado.turno_actual !== null"
+                    :ocupado="fueraDeVentanilla"
                     :enviando="accion"
                     @siguiente="siguienteGeneral"
                     @llamar="especifico"
@@ -247,7 +273,7 @@ function liberar(): void {
                     ref="cola"
                     :grupos="estado.grupos"
                     :aplazados="estado.aplazados"
-                    :ocupado="estado.turno_actual !== null"
+                    :ocupado="fueraDeVentanilla"
                     :enviando="accion"
                     @llamar="llamar"
                     @volver="volver"

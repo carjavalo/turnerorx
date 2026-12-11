@@ -47,7 +47,7 @@ final class TurnoController extends Controller
             throw new BusinessRuleException('Solo puede llamar turnos de los servicios que tiene asignados.', 'servicio_no_asignado');
         }
 
-        $turno = $llamar($asesor->id, $this->contexto->exigirCaja($request), $pedidos);
+        $turno = $llamar($asesor->id, $this->contexto->exigirCajaParaLlamar($request), $pedidos);
 
         return $this->responder($request, "Llamando el turno {$turno->codigo_completo}.");
     }
@@ -58,7 +58,7 @@ final class TurnoController extends Controller
     public function siguienteGeneral(Request $request, LlamarSiguiente $llamar): JsonResponse
     {
         $asesor = $this->contexto->asesor($request);
-        $turno = $llamar($asesor->id, $this->contexto->exigirCaja($request), $this->contexto->serviciosLlamables($asesor));
+        $turno = $llamar($asesor->id, $this->contexto->exigirCajaParaLlamar($request), $this->contexto->serviciosLlamables($asesor));
 
         return $this->responder($request, "Llamando el turno {$turno->codigo_completo}.");
     }
@@ -83,7 +83,7 @@ final class TurnoController extends Controller
     {
         $datos = $request->validate(['codigo' => ['required', 'string', 'max:20']]);
         $asesor = $this->contexto->asesor($request);
-        $turno = $llamar($asesor->id, $this->contexto->exigirCaja($request), $datos['codigo'], $this->contexto->serviciosLlamables($asesor));
+        $turno = $llamar($asesor->id, $this->contexto->exigirCajaParaLlamar($request), $datos['codigo'], $this->contexto->serviciosLlamables($asesor));
 
         return $this->responder($request, "Llamando el turno {$turno->codigo_completo}.");
     }
@@ -112,7 +112,7 @@ final class TurnoController extends Controller
     public function volverALlamar(Request $request, Turno $turno, VolverALlamar $volver): JsonResponse
     {
         $asesor = $this->contexto->asesor($request);
-        $volver($asesor->id, $this->contexto->exigirCaja($request), $turno, $this->contexto->serviciosLlamables($asesor));
+        $volver($asesor->id, $this->contexto->exigirCajaParaLlamar($request), $turno, $this->contexto->serviciosLlamables($asesor));
 
         return $this->responder($request, "Llamando de nuevo el turno {$turno->codigo_completo}.");
     }

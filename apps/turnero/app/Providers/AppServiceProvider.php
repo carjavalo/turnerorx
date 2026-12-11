@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Modules\Catalog\Listeners\LiberarCajasAlCerrarSesion;
+use App\Modules\NonPresencial\Listeners\FinalizarNoPresencialAlCerrarSesion;
 use App\Modules\Queue\Services\UsoEnTurnosRegistrados;
 use App\Shared\Contracts\UsoEnTurnos;
 use Illuminate\Auth\Events\Logout;
@@ -49,6 +50,7 @@ class AppServiceProvider extends ServiceProvider
     {
         // Al cerrar la sesión del asesor se liberan sus cajas (F4-C04).
         Event::listen(Logout::class, LiberarCajasAlCerrarSesion::class);
+        Event::listen(Logout::class, FinalizarNoPresencialAlCerrarSesion::class);
 
         Inertia::handleExceptionsUsing(function (ExceptionResponse $respuesta): ExceptionResponse|RedirectResponse|null {
             $estado = $respuesta->statusCode();
