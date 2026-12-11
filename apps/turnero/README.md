@@ -40,7 +40,7 @@ No se usan `baseline` ni comentarios `@phpstan-ignore`: los errores se corrigen 
    ```
 
 2. Poner host, usuario y contraseña en `.env` (`DB_*`). Con MariaDB, `DB_CONNECTION=mariadb`.
-3. `php artisan migrate`.
+3. `php artisan migrate --seed`. En entorno local el seeder crea dos usuarios de prueba, `admin` (Administrador) y `asesor` (Asesor), con contraseña `password`; en otros entornos no crea nada.
 
 ### Dos formas de correr las pruebas
 

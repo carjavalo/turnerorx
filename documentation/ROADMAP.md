@@ -31,14 +31,14 @@ Criterios de aceptación cumplidos; pruebas nuevas y anteriores en verde; `compo
 | 5 | F0-05 | Inicializar repositorio y proyecto Laravel | P0 | F0-02 | completada |
 | 6 | F0-06 | Configurar calidad de código | P0 | F0-05 | completada |
 | 7 | F0-07 | Crear estructura modular y prueba de dependencias | P0 | F0-06 | completada |
-| 8 | F1-01 | Configuración por sede y feature flags | P0 | F0-07 | en revisión |
-| 9 | F1-02 | Preparar base de datos y entorno de pruebas | P0 | F0-07 | en revisión |
-| 10 | F1-03 | Manejo de errores y contrato JSON | P0 | F0-07 | en revisión |
-| 11 | F1-04 | Línea base de CSRF y cookies | P0 | F0-07 | en revisión |
-| 12 | F1-05 | Modelo de usuarios y roles | P0 | F1-01, F1-02 | pendiente |
-| 13 | F1-06 | Login y logout | P0 | F1-03, F1-04, F1-05 | pendiente |
-| 14 | F1-07 | Sesión única por usuario | P0 | F1-06, F0-04 | pendiente |
-| 15 | F1-08 | Autorización por rol | P0 | F1-06 | pendiente |
+| 8 | F1-01 | Configuración por sede y feature flags | P0 | F0-07 | completada |
+| 9 | F1-02 | Preparar base de datos y entorno de pruebas | P0 | F0-07 | completada |
+| 10 | F1-03 | Manejo de errores y contrato JSON | P0 | F0-07 | completada |
+| 11 | F1-04 | Línea base de CSRF y cookies | P0 | F0-07 | completada |
+| 12 | F1-05 | Modelo de usuarios y roles | P0 | F1-01, F1-02 | en revisión |
+| 13 | F1-06 | Login y logout | P0 | F1-03, F1-04, F1-05 | en revisión |
+| 14 | F1-07 | Sesión única por usuario | P0 | F1-06, F0-04 | en revisión |
+| 15 | F1-08 | Autorización por rol | P0 | F1-06 | en revisión |
 | 16 | F2-01 | Inicializar Inertia, Vue, TypeScript y Tailwind | P0 | F0-07 | pendiente |
 | 17 | F2-02 | Layouts y navegación por rol | P0 | F2-01, F1-08 | pendiente |
 | 18 | F2-03 | Pantalla de login | P0 | F2-01, F1-06 | pendiente |
