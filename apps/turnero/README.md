@@ -10,14 +10,18 @@ La arquitectura, las decisiones y el backlog viven en la raíz del repositorio:
 
 ## Puesta en marcha local
 
-Requisitos: PHP 8.3 o superior con `pdo_mysql`, `pdo_sqlite`, `mbstring`, `openssl`, `zip`, `gd`, `curl`; Composer 2.
+Requisitos: PHP 8.3 o superior con `pdo_mysql`, `pdo_sqlite`, `mbstring`, `openssl`, `zip`, `gd`, `curl`; Composer 2; Node.js 20 o superior (solo para compilar el frontend: en producción se sube `public/build`).
 
 ```powershell
 composer install
 Copy-Item .env.example .env
 php artisan key:generate
+npm install
+npm run build
 composer check
 ```
+
+Para desarrollar el frontend con recarga en caliente: `npm run dev` junto a `php artisan serve`. El sistema visual se ve en `http://localhost:8000/_estilo` (solo en local; ver `documentation/DESIGN.md`).
 
 ## Calidad de código
 
@@ -27,6 +31,9 @@ composer check
 | `composer analyse` | Análisis estático con Larastan, nivel 6 (`phpstan.neon`). |
 | `composer test` | Ejecuta PHPUnit. |
 | `composer check` | Valida `composer.json`, verifica formato sin modificar, analiza y prueba. Debe pasar antes de cerrar cualquier tarea. |
+| `npm run typecheck` | Verifica tipos de TypeScript y Vue con `vue-tsc`. |
+| `npm run lint` | ESLint con reglas tipadas para Vue y TypeScript (`npm run lint:fix` corrige). |
+| `npm run check` | Tipos, lint y compilación. Debe pasar junto a `composer check`. |
 
 No se usan `baseline` ni comentarios `@phpstan-ignore`: los errores se corrigen en su causa.
 

@@ -35,11 +35,11 @@ Criterios de aceptación cumplidos; pruebas nuevas y anteriores en verde; `compo
 | 9 | F1-02 | Preparar base de datos y entorno de pruebas | P0 | F0-07 | completada |
 | 10 | F1-03 | Manejo de errores y contrato JSON | P0 | F0-07 | completada |
 | 11 | F1-04 | Línea base de CSRF y cookies | P0 | F0-07 | completada |
-| 12 | F1-05 | Modelo de usuarios y roles | P0 | F1-01, F1-02 | en revisión |
-| 13 | F1-06 | Login y logout | P0 | F1-03, F1-04, F1-05 | en revisión |
-| 14 | F1-07 | Sesión única por usuario | P0 | F1-06, F0-04 | en revisión |
-| 15 | F1-08 | Autorización por rol | P0 | F1-06 | en revisión |
-| 16 | F2-01 | Inicializar Inertia, Vue, TypeScript y Tailwind | P0 | F0-07 | pendiente |
+| 12 | F1-05 | Modelo de usuarios y roles | P0 | F1-01, F1-02 | completada |
+| 13 | F1-06 | Login y logout | P0 | F1-03, F1-04, F1-05 | completada |
+| 14 | F1-07 | Sesión única por usuario | P0 | F1-06, F0-04 | completada |
+| 15 | F1-08 | Autorización por rol | P0 | F1-06 | completada |
+| 16 | F2-01 | Inicializar Inertia, Vue, TypeScript y Tailwind | P0 | F0-07 | en revisión |
 | 17 | F2-02 | Layouts y navegación por rol | P0 | F2-01, F1-08 | pendiente |
 | 18 | F2-03 | Pantalla de login | P0 | F2-01, F1-06 | pendiente |
 | 19 | F2-04 | Cliente HTTP y tipos de contrato | P0 | F2-01, F1-03 | pendiente |

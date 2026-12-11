@@ -1,11 +1,83 @@
 @import 'tailwindcss';
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
-@source '../**/*.js';
+@source '../js/**/*.{vue,ts}';
 
+/*
+ * Sistema visual de TURNERORX (documentation/DESIGN.md).
+ * Paleta HUV heredada de UBA y Fisiatría; el naranja significa "ahora" (llamado y prioridad).
+ */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Atkinson Hyperlegible', 'Inter Variable', ui-sans-serif, sans-serif;
+
+    --color-huv: #064b9e;
+    --color-huv-oscuro: #053a7a;
+    --color-huv-suave: #e6eef8;
+    --color-noche: #04305f;
+    --color-naranja: #ff750f;
+    --color-naranja-texto: #b54708;
+    --color-naranja-suave: #fff1e6;
+    --color-naranja-tinta: #8a3505;
+    --color-tinta: #0f1b2d;
+    --color-tenue: #4a5568;
+    --color-fondo: #f5f7fa;
+    --color-borde: #d5dce6;
+    --color-exito: #17603a;
+    --color-exito-suave: #e7f4ec;
+    --color-pausa: #3d4757;
+    --color-pausa-suave: #eceff3;
+
+    /* Movimiento (skill emil-design-eng): solo transform y opacity, salida rápida. */
+    --ease-salida: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-cajon: cubic-bezier(0.32, 0.72, 0, 1);
+
+    /* Panel incrustado (neumórfico) de la TV. */
+    --shadow-incrustado: inset 10px 10px 20px rgb(4 48 95 / 0.3), inset -10px -10px 20px #ffffff;
+    --shadow-marco: -6px -6px 14px rgb(255 255 255 / 0.07), 8px 8px 18px rgb(0 0 0 / 0.45);
+
+    --animate-entra: entra 220ms var(--ease-salida) both;
+    --animate-aparece: aparece 260ms var(--ease-salida) both;
+
+    @keyframes entra {
+        from {
+            opacity: 0;
+            transform: translateY(-6px);
+        }
+    }
+
+    @keyframes aparece {
+        from {
+            opacity: 0;
+            transform: scale(0.96);
+        }
+    }
+}
+
+@layer base {
+    body {
+        @apply bg-fondo font-sans text-tinta antialiased;
+    }
+}
+
+/* Respuesta al pulsar: se hunde a 97 % en 160 ms. */
+@utility pulsable {
+    transition: transform 160ms var(--ease-salida);
+
+    &:active {
+        transform: scale(0.97);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+        animation-duration: 1ms !important;
+        animation-iteration-count: 1 !important;
+    }
+
+    .pulsable:active {
+        transform: none;
+    }
 }

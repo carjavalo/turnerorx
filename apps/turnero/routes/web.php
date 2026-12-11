@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\InicioController;
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
 
 /*
 | Las respuestas de texto de /login, /admin y /asesor son provisionales: las
@@ -27,3 +28,8 @@ Route::middleware(['auth', 'sesion.unica'])->group(function () {
         Route::get('/', fn () => response('Estación del asesor pendiente (F2-02).'))->name('inicio');
     });
 });
+
+// Referencia viva del sistema visual (F2-01): solo en local y pruebas, nunca en producción.
+if (app()->environment('local', 'testing')) {
+    Route::get('/_estilo', fn () => Inertia::render('Dev/Estilo'))->name('dev.estilo');
+}
