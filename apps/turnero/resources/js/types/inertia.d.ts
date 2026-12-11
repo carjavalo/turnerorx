@@ -16,6 +16,15 @@ export interface UsuarioActual {
     rol: Rol;
 }
 
+/** Banderas por sede (App\Shared\Features\Feature). */
+export type Feature = 'transfer' | 'recall' | 'general_queue' | 'gmail_inbox';
+
+export interface IntervalosPolling {
+    tv: number;
+    movil: number;
+    asesor: number;
+}
+
 export type IconoMenu = 'panel' | 'servicios' | 'cajas' | 'usuarios' | 'tv' | 'reportes' | 'estacion' | 'bandeja';
 
 export interface ItemMenu {
@@ -30,6 +39,8 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             sede: Sede;
             auth: { usuario: UsuarioActual | null };
+            features: Record<Feature, boolean>;
+            polling: IntervalosPolling;
             navegacion: ItemMenu[];
             aviso: string | null;
         };

@@ -3,6 +3,7 @@ import { Link, router, usePage } from '@inertiajs/vue3';
 import { onUnmounted, ref } from 'vue';
 import Aviso from '@/components/Aviso.vue';
 import Icono from '@/components/Icono.vue';
+import Notificaciones from '@/components/Notificaciones.vue';
 
 // Layout del administrador: menú lateral en escritorio, panel desplegable en celular.
 const page = usePage();
@@ -72,5 +73,7 @@ onUnmounted(quitarEscucha);
             <Aviso v-if="page.props.aviso">{{ page.props.aviso }}</Aviso>
             <slot />
         </main>
+
+        <Notificaciones />
     </div>
 </template>

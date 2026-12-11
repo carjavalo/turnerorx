@@ -2,6 +2,7 @@
 import { Link, usePage } from '@inertiajs/vue3';
 import Aviso from '@/components/Aviso.vue';
 import Icono from '@/components/Icono.vue';
+import Notificaciones from '@/components/Notificaciones.vue';
 
 // Layout del asesor: barra superior compacta para dejar la pantalla al turno y la cola (DESIGN.md §7).
 const page = usePage();
@@ -44,5 +45,7 @@ const page = usePage();
             <Aviso v-if="page.props.aviso">{{ page.props.aviso }}</Aviso>
             <slot />
         </main>
+
+        <Notificaciones />
     </div>
 </template>

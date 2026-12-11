@@ -79,3 +79,27 @@ Sigue la skill `emil-design-eng` de Emil Kowalski.
 - **Login:** panel de marca a la izquierda (se oculta en celular) y formulario con `CampoTexto`. Tiene botón para mostrar la contraseña, estado "Ingresando…" y avisos para sesión vencida y para cuenta abierta en otro equipo (`session_active`).
 - **Errores:** 403, 404, 429 y 500 (este último solo sin depuración) se muestran con la página `Error`. Un 419 en un formulario Inertia vuelve al formulario con aviso. Sin base de datos se usa la vista estática `errors.database`.
 - **Accesibilidad:** cada layout tiene un enlace "Saltar al contenido", marca la página actual con `aria-current` y usa objetivos táctiles de 44 px o más.
+
+## 9. Componentes base (F3-01)
+
+Están en `resources/js/components/` y se ven funcionando en `/_estilo`.
+
+| Componente | Para qué |
+|---|---|
+| `Boton` | Variantes `primario`, `secundario`, `exito`, `suave`, `fantasma` y `peligro`; tamaños `md` (48 px), `lg` (64 px) y `xl` (120 px, kiosko). Con `cargando` se deshabilita y marca `aria-busy`. Por defecto es `type="button"`, para no enviar formularios por accidente. |
+| `CampoTexto` | Campo con etiqueta flotante, error y opción de mostrar la contraseña. |
+| `EstadoTurno` | Insignia de estado: en espera, llamado, en atención, atendido, aplazado, transferido y prioritario. Lleva símbolo además de color. |
+| `Tarjeta` | Panel blanco con título, detalle y espacio para acciones. |
+| `Tabla` | Tabla genérica con `caption`, encabezados con `scope`, scroll horizontal, estado vacío y slots `celda-<clave>`. |
+| `EstadoVacio` | Mensaje para listas vacías que dice qué pasa y qué hacer. |
+| `Modal` | Usa el `<dialog>` nativo: atrapa el foco, cierra con Esc o con clic en el fondo, entra en 220 ms y sale en 140 ms. |
+| `Notificaciones` + `useNotificaciones()` | Avisos breves en la esquina (máximo 3); los de éxito e info duran 4 s y los de error 6 s. Se anuncian con `aria-live`, y los errores con `role="alert"`. Ya están incluidos en los dos layouts. |
+| `Aviso`, `Icono` | Aviso en línea e iconos de trazo. |
+
+El ticket con QR queda para F4-Q04, que define su contenido.
+
+## 10. Banderas en el frontend (F3-02)
+
+- **Datos compartidos:** `features` (transfer, recall, general_queue, gmail_inbox) y `polling` (segundos para tv, movil y asesor) llegan a todas las páginas.
+- **En los componentes:** `useFeature('transfer')` decide qué se muestra. Solo oculta: cada ruta sigue protegida en el backend con `feature:`.
+- **Coherencia:** una prueba verifica que el tipo `Feature` del frontend coincide con el enum de PHP.

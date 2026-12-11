@@ -4,18 +4,23 @@ namespace App\Http\Middleware;
 
 use App\Http\Navigation\NavegacionPorRol;
 use App\Modules\Auth\Models\User;
+use App\Shared\Features\FeatureFlags;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
 /**
  * Datos compartidos con todas las páginas Inertia (F2-01, F2-02).
- * Los feature flags se comparten en F3-02.
+ * Incluye las banderas de la sede (F3-02): no son secretas y la UI oculta lo que esté apagado;
+ * el backend igual las exige con el middleware `feature:` (la UI no es la protección).
  */
 class HandleInertiaRequests extends Middleware
 {
     protected $rootView = 'app';
 
-    public function __construct(private readonly NavegacionPorRol $navegacion) {}
+    public function __construct(
+        private readonly NavegacionPorRol $navegacion,
+        private readonly FeatureFlags $features,
+    ) {}
 
     /**
      * @return array<string, mixed>
@@ -38,6 +43,13 @@ class HandleInertiaRequests extends Middleware
                     'nombre_usuario' => $user->nombre_usuario,
                     'rol' => $user->rol->value,
                 ],
+            ],
+            'features' => $this->features->all(),
+            // Segundos entre consultas de cada pantalla (config/turnero.php, usePolling).
+            'polling' => [
+                'tv' => (int) config('turnero.polling.tv_seconds'),
+                'movil' => (int) config('turnero.polling.movil_seconds'),
+                'asesor' => (int) config('turnero.polling.asesor_seconds'),
             ],
             'navegacion' => $user === null ? [] : $this->navegacion->para($user->rol, $request),
             // Aviso de una sola vez (p. ej. "Su sesión expiró por inactividad").

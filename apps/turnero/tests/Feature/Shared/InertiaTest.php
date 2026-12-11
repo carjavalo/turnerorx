@@ -3,6 +3,7 @@
 namespace Tests\Feature\Shared;
 
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Shared\Features\Feature;
 use Illuminate\Routing\RouteCollection;
 use Illuminate\Support\Facades\Route;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -49,5 +50,34 @@ class InertiaTest extends TestCase
 
         $this->assertTrue(Route::has('login'));
         $this->assertFalse(Route::has('dev.estilo'));
+    }
+
+    #[Test]
+    public function las_banderas_y_los_intervalos_de_polling_llegan_a_todas_las_paginas(): void
+    {
+        config([
+            'turnero.features.transfer' => true,
+            'turnero.features.general_queue' => false,
+            'turnero.polling.tv_seconds' => 3,
+        ]);
+
+        $this->get('/login')->assertInertia(fn (Assert $page) => $page
+            ->where('features.transfer', true)
+            ->where('features.general_queue', false)
+            ->where('features.recall', false)
+            ->where('features.gmail_inbox', false)
+            ->where('polling.tv', 3));
+    }
+
+    #[Test]
+    public function el_tipo_feature_del_frontend_coincide_con_el_enum(): void
+    {
+        $tipos = (string) file_get_contents(resource_path('js/types/inertia.d.ts'));
+        preg_match('/export type Feature = ([^;]+);/', $tipos, $m);
+        preg_match_all("/'([a-z_]+)'/", $m[1] ?? '', $valores);
+
+        $enum = array_map(fn (Feature $f) => $f->value, Feature::cases());
+
+        $this->assertEqualsCanonicalizing($enum, $valores[1]);
     }
 }

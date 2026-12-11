@@ -42,10 +42,10 @@ Criterios de aceptación cumplidos; pruebas nuevas y anteriores en verde; `compo
 | 16 | F2-01 | Inicializar Inertia, Vue, TypeScript y Tailwind | P0 | F0-07 | completada |
 | 17 | F2-02 | Layouts y navegación por rol | P0 | F2-01, F1-08 | completada |
 | 18 | F2-03 | Pantalla de login | P0 | F2-01, F1-06 | completada |
-| 19 | F2-04 | Cliente HTTP y tipos de contrato | P0 | F2-01, F1-03 | en revisión |
-| 20 | F2-05 | Composable `usePolling` | P0 | F2-04 | en revisión |
-| 21 | F3-01 | Componentes base | P0 | F2-02 | pendiente |
-| 22 | F3-02 | Exponer feature flags al frontend | P1 | F1-01, F2-01 | pendiente |
+| 19 | F2-04 | Cliente HTTP y tipos de contrato | P0 | F2-01, F1-03 | completada |
+| 20 | F2-05 | Composable `usePolling` | P0 | F2-04 | completada |
+| 21 | F3-01 | Componentes base | P0 | F2-02 | en revisión |
+| 22 | F3-02 | Exponer feature flags al frontend | P1 | F1-01, F2-01 | en revisión |
 | 23 | F4-C01 | CRUD de servicios y subservicios | P0 | F1-08, F3-01 | pendiente |
 | 24 | F4-C02 | CRUD de usuarios | P0 | F1-07, F3-01 | pendiente |
 | 25 | F4-C03 | CRUD de cajas | P0 | F1-08, F3-01 | pendiente |
