@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\Asesor\EstacionController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\InicioController;
+use App\Http\Controllers\KioskoController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -13,6 +14,10 @@ Route::middleware('guest')->group(function () {
     Route::get('/login', fn () => Inertia::render('Auth/Login'))->name('login');
     Route::post('/login', [LoginController::class, 'store'])->name('login.store');
 });
+
+// Kiosko público (F4-Q03): sin sesión, como el atril del heredado. La emisión se limita por IP.
+Route::get('/kiosko', [KioskoController::class, 'index'])->name('kiosko');
+Route::post('/kiosko/turnos', [KioskoController::class, 'store'])->middleware('throttle:30,1')->name('kiosko.turnos');
 
 Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
 

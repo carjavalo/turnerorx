@@ -28,11 +28,7 @@ class TurnoFactory extends Factory
         return [
             'servicio_id' => Servicio::factory(),
             'numero' => $numero,
-            'codigo' => fn (array $a): string => sprintf(
-                '%s-%03d',
-                Servicio::query()->find($a['servicio_id'])->codigo ?? 'T',
-                $a['numero'],
-            ),
+            'codigo' => fn (array $a): string => Servicio::query()->find($a['servicio_id'])->codigo ?? 'T',
             'estado' => EstadoTurno::Pendiente,
             'prioridad' => Prioridad::Normal->value,
         ];

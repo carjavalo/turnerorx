@@ -13,7 +13,7 @@ import { computed } from 'vue';
 const props = withDefaults(
     defineProps<{
         variante?: 'primario' | 'secundario' | 'exito' | 'suave' | 'fantasma' | 'peligro';
-        tamano?: 'sm' | 'md' | 'lg' | 'xl';
+        tamano?: 'sm' | 'md' | 'lg' | 'xl' | 'kiosko';
         tipo?: 'button' | 'submit';
         href?: string;
         cargando?: boolean;
@@ -50,9 +50,11 @@ const tamanos = {
     md: 'min-h-12 rounded-[10px] px-5 text-base',
     lg: 'min-h-14 rounded-xl px-6 text-lg',
     xl: 'min-h-[120px] rounded-3xl px-10 text-3xl',
+    // Kiosko (DESIGN.md §4): 156 px de alto, a lo ancho, texto de 44 px.
+    kiosko: 'min-h-[156px] rounded-[28px] px-10 text-[44px] leading-tight',
 } as const;
 
-const radios = { sm: '8px', md: '10px', lg: '12px', xl: '24px' } as const;
+const radios = { sm: '8px', md: '10px', lg: '12px', xl: '24px', kiosko: '28px' } as const;
 
 const enRelieve = computed(() => props.relieve && props.variante !== 'fantasma');
 const etiqueta = computed(() => (props.href ? Link : 'button'));

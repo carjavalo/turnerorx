@@ -11,6 +11,9 @@ use Illuminate\Support\Facades\Schema;
  * - orden_cola: posición en la cola del servicio actual; al emitir es igual al número y
  *   al transferir permite ponerlo primero o último (P-02).
  *
+ * codigo es el código del servicio al emitir ("AC", como el heredado); el ticket muestra
+ * codigo-numero ("AC-007", Turno::codigo_completo).
+ *
  * Cada ticket es una sola fila: código y número son inmutables y únicos por servicio de
  * origen y día. Al transferir (F4-Q11) se mueve el mismo turno; la atención en el
  * servicio de origen queda en turno_historial.
@@ -24,7 +27,7 @@ return new class extends Migration
     {
         Schema::create('turnos', function (Blueprint $table) {
             $table->id();
-            $table->string('codigo', 20);
+            $table->string('codigo', 20); // código del servicio al emitir
             $table->unsignedInteger('numero');
             $table->foreignId('servicio_id')->constrained('servicios')->restrictOnDelete();
             $table->foreignId('servicio_origen_id')->constrained('servicios')->restrictOnDelete();

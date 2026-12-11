@@ -11,6 +11,7 @@ use Database\Factories\TurnoFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -27,7 +28,8 @@ use Illuminate\Support\Carbon;
  * asesor_id es un id de users sin relación: Queue no depende de Auth (ARCHITECTURE §4.3).
  *
  * @property int $id
- * @property string $codigo
+ * @property string $codigo código del servicio al emitir ("AC")
+ * @property-read string $codigo_completo lo que se ve en el ticket y la TV ("AC-007")
  * @property int $numero
  * @property int $servicio_id
  * @property int $servicio_origen_id
@@ -124,6 +126,22 @@ class Turno extends Model
     public function historial(): HasMany
     {
         return $this->hasMany(TurnoHistorial::class, 'turno_original_id')->orderBy('id');
+    }
+
+    /**
+     * Formato del ticket: {codigo}-{numero con 3 cifras}, p. ej. AC-007 (F0-03).
+     */
+    public static function formatearCodigo(string $codigo, int $numero): string
+    {
+        return sprintf('%s-%03d', $codigo, $numero);
+    }
+
+    /**
+     * @return Attribute<string, never>
+     */
+    protected function codigoCompleto(): Attribute
+    {
+        return Attribute::get(fn (): string => self::formatearCodigo($this->codigo, $this->numero));
     }
 
     public function esPrioritario(): bool

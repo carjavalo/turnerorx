@@ -27,11 +27,12 @@ class TurnosEsquemaTest extends TestCase
         $this->travelTo(Carbon::parse('2026-12-11 09:15:00'));
         $servicio = Servicio::factory()->create(['codigo' => 'AC']);
 
-        $turno = Turno::query()->create(['codigo' => 'AC-007', 'numero' => 7, 'servicio_id' => $servicio->id])->refresh();
+        $turno = Turno::query()->create(['codigo' => 'AC', 'numero' => 7, 'servicio_id' => $servicio->id])->refresh();
 
         $this->assertSame('2026-12-11', $turno->fecha_operacion);
         $this->assertSame($servicio->id, $turno->servicio_origen_id);
         $this->assertSame(7, $turno->orden_cola);
+        $this->assertSame('AC-007', $turno->codigo_completo);
         $this->assertSame(EstadoTurno::Pendiente, $turno->estado);
         $this->assertSame(Prioridad::Normal->value, $turno->prioridad);
         $this->assertSame('2026-12-11 09:15:00', $turno->fecha_creacion->format('Y-m-d H:i:s'));
