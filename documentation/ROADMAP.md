@@ -30,8 +30,8 @@ Criterios de aceptación cumplidos; pruebas nuevas y anteriores en verde; `compo
 | 4 | F0-04 | Especificar reglas de sesión, cajas, no presencial y administración | P0 | — | completada |
 | 5 | F0-05 | Inicializar repositorio y proyecto Laravel | P0 | F0-02 | completada |
 | 6 | F0-06 | Configurar calidad de código | P0 | F0-05 | completada |
-| 7 | F0-07 | Crear estructura modular y prueba de dependencias | P0 | F0-06 | en revisión |
-| 8 | F1-01 | Configuración por sede y feature flags | P0 | F0-07 | pendiente |
+| 7 | F0-07 | Crear estructura modular y prueba de dependencias | P0 | F0-06 | completada |
+| 8 | F1-01 | Configuración por sede y feature flags | P0 | F0-07 | en revisión |
 | 9 | F1-02 | Preparar base de datos y entorno de pruebas | P0 | F0-07 | pendiente |
 | 10 | F1-03 | Manejo de errores y contrato JSON | P0 | F0-07 | pendiente |
 | 11 | F1-04 | Línea base de CSRF y cookies | P0 | F0-07 | pendiente |
@@ -56,8 +56,8 @@ Criterios de aceptación cumplidos; pruebas nuevas y anteriores en verde; `compo
 | 30 | F4-Q03 | Emisión de turnos en kiosko | P0 | F4-Q02, F2-04, F3-01 | pendiente |
 | 31 | F4-Q04 | Ticket térmico y QR | P0 | F4-Q03 | pendiente |
 | 32 | F4-Q05 | `PriorityScheduler` puro | P0 | F0-03 | pendiente |
-| 33 | F4-Q06 | Llamar siguiente por servicio | P0 | F4-Q03, F4-Q05, F4-C04, F4-C05 | pendiente |
-| 34 | F4-Q07 | Atender, aplazar y volver a llamar | P0 | F4-Q06 | pendiente |
+| 33 | F4-Q06 | Llamar siguiente por servicio (backend y pantalla del asesor) | P0 | F4-Q03, F4-Q05, F4-C04, F4-C05 | pendiente |
+| 34 | F4-Q07 | Atender, aplazar y volver a llamar (backend y pantalla del asesor) | P0 | F4-Q06 | pendiente |
 | 35 | F4-Q08 | Llamar turno específico | P1 | F4-Q07 | pendiente |
 | 36 | F4-Q09 | Cola general y vista previa (flag) | P1 | F4-Q07, F3-02 | pendiente |
 | 37 | F4-Q10 | Rellamar turno (flag) | P2 | F4-Q07, F3-02 | pendiente |
@@ -81,7 +81,7 @@ Criterios de aceptación cumplidos; pruebas nuevas y anteriores en verde; `compo
 | 55 | F4-A01 | Gestión de sesiones activas | P1 | F1-07, F4-C04, F4-C02 | pendiente |
 | 56 | F4-A02 | Turnos del día y reinicio de emergencia | P1 | F4-Q07, F0-04 | pendiente |
 | 57 | F4-A03 | Soporte persistido en base de datos | P2 | F1-08, F3-01 | pendiente |
-| 58 | F5-01 | Flujo extremo a extremo presencial | P0 | F4-Q07, F4-Q04, F4-V02 | pendiente |
+| 58 | F5-01 | Flujo extremo a extremo presencial | P0 | F4-Q07, F4-Q04, F4-V02, F2-03 | pendiente |
 | 59 | F5-02 | Flujo extremo a extremo no presencial | P1 | F4-N01, F4-R01 | pendiente |
 | 60 | F5-03 | Matriz de configuración por sede | P0 | F5-01, F4-Q09, F4-Q10, F4-Q11, F4-N03 | pendiente |
 | 61 | F5-04 | Migración de datos heredados | P1 | F4-Q01, F4-C05, F4-N01 | pendiente |
