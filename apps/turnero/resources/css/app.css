@@ -42,6 +42,13 @@
      */
     --shadow-elevado: 15px 15px 30px #021c38, -15px -15px 30px #0a4a8c;
     --shadow-elevado-claro: 15px 15px 30px #c5cfdc, -15px -15px 30px #ffffff;
+    /*
+     * From Uiverse.io by adamgiebl - https://uiverse.io/adamgiebl/serious-penguin-95
+     * MIT License, Copyright (c) adamgiebl (Adam Giebl)
+     *
+     * Sombra interior de dos capas; los tonos pasan del gris/violeta original al azul HUV.
+     */
+    --shadow-hundido: rgb(6 75 158 / 0.28) 0px 30px 50px -12px inset, rgb(4 30 64 / 0.35) 0px 18px 26px -18px inset;
 
     --animate-entra: entra 220ms var(--ease-salida) both;
     --animate-aparece: aparece 260ms var(--ease-salida) both;

@@ -1,12 +1,12 @@
 <script setup lang="ts">
+// Variante `relieve`: From Uiverse.io by cssbuttons-io - https://uiverse.io/cssbuttons-io/evil-monkey-41
+// MIT License, Copyright (c) cssbuttons-io (cssbuttons.io)
 import { computed } from 'vue';
 
 // Botón base (DESIGN.md §2, §4, §5). Se hunde al pulsar; mientras `cargando` queda
 // deshabilitado y lo anuncia con aria-busy. Para navegar, usar <Link> de Inertia.
 //
 // `relieve`: botón 3D con canto y sombra que se levanta al pasar y se hunde al pulsar.
-// Adaptado de Uiverse.io by cssbuttons-io (MIT) a los colores HUV y a las reglas de
-// movimiento del proyecto (hover solo con puntero fino, sin animación si se reduce).
 const props = withDefaults(
     defineProps<{
         variante?: 'primario' | 'secundario' | 'exito' | 'suave' | 'fantasma' | 'peligro';
@@ -88,8 +88,13 @@ const estiloRelieve = computed(() => ({
 </template>
 
 <style scoped>
-/* From Uiverse.io by cssbuttons-io (MIT) — adaptado: colores por variable, hover solo con
-   puntero fino y sin movimiento con prefers-reduced-motion. */
+/*
+ * From Uiverse.io by cssbuttons-io - https://uiverse.io/cssbuttons-io/evil-monkey-41
+ * MIT License, Copyright (c) cssbuttons-io (cssbuttons.io)
+ *
+ * Adaptado: clases con prefijo `relieve-`, colores HUV por variable (--cara), hover solo con
+ * puntero fino y sin movimiento con prefers-reduced-motion. Tiempos y curvas, iguales.
+ */
 .relieve {
     transition: filter 250ms;
 }

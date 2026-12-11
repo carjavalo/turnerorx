@@ -25,6 +25,7 @@ const acabados: { valor: Acabado; texto: string }[] = [
     { valor: 'incrustado', texto: 'Incrustado (actual)' },
     { valor: 'elevado', texto: 'Elevado blanco' },
     { valor: 'relieve', texto: 'Relieve azul' },
+    { valor: 'hundido', texto: 'Hundido gris' },
 ];
 const tablaCargando = ref(false);
 const tablaVacia = ref(false);
