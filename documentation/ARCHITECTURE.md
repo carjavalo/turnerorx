@@ -107,8 +107,10 @@ turnerorx/
 | Entorno | PHP | Composer / Node / npm | Base de datos | Servidor web / HTTPS |
 |---|---|---|---|---|
 | **Desarrollo local** | `8.5.13` (`C:\xampp\php\php.exe`; el `php` del `PATH` es `herd-lite` 8.5.13, usado para crear `apps/turnero`; `pdo_mysql`, `pdo_sqlite`, `gd`, `zip`, `openssl`, `mbstring`, `curl`; sin `intl` ni `imagick`) | Composer `2.11.3`, Node `v26.14.0`, npm `11.21.3` (`npm.cmd`) | `MariaDB 10.11.19` | `Apache/2.4.71 (Win64)`; HTTPS local **DESCONOCIDO** |
-| **UBA (destino)** | **DESCONOCIDO** (código exige `^8.2`) | N/A en producción | **DESCONOCIDO** | **DESCONOCIDO** |
-| **Fisiatría (destino)** | **DESCONOCIDO** (código exige `^8.2`) | N/A en producción | **DESCONOCIDO** | **DESCONOCIDO** |
+| **UBA (destino, cPanel)** | **DESCONOCIDO** (código exige `^8.2`; confirmar en MultiPHP Manager) | N/A en producción | `MariaDB 10.4.32` según `turnero_huv_final.sql` (**sin confirmar** que sea el servidor de producción) | cPanel; `https://turnero.huv.gov.co` (`switch-env.sh`), `.htaccess` raíz hacia `public/` |
+| **Fisiatría (destino, cPanel)** | **DESCONOCIDO** (código exige `^8.2`; confirmar en MultiPHP Manager) | N/A en producción | Misma exportación que UBA (**sin confirmar**) | cPanel; URL **DESCONOCIDA** |
+
+Restricciones de despliegue en cPanel y su mitigación: ADR-09.
 
 ### 5.1 Reglas de cola, numeración y estados (F0-03)
 

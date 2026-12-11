@@ -50,4 +50,39 @@ Registro conciso de las decisiones clave derivadas de la auditoría de UBA y Fis
 - **Contexto:** Existen datos en producción en UBA y Fisiatría, además de módulos auxiliares (`SoporteController`, panel TTS).
 - **Decisión:** Mantener activa la migración idempotente de usuarios, catálogo, cajas e historial (`F5-04`), unificar el timeout de sesión/caja en 15 min sin renovación por polling, mantener `PriorityScheduler` con comparación por `numero` y `getColaTurnos` con prioritarios arriba, e incluir Soporte persistido en BD y panel/validación de voz.
 - **Alternativas descartadas:** Arrancar con catálogo vacío; excluir Soporte/TTS.
-- **Consecuencias:** Requiere planificar `F5-04` con muestra anonimizada antes del piloto.
+- **Consecuencias:** Requiere planificar `F5-04` con muestra anonimizada antes del piloto. Soporte y el panel de voz tienen tareas propias (`F4-A03`, `F4-V03`); el panel de voz vive en `Voice` y el módulo dueño de Soporte se decide al iniciar `F4-A03` (requiere actualizar la matriz de dependencias si es un módulo nuevo).
+
+## ADR-09: Despliegue en cPanel con los mismos supuestos que UBA y Fisiatría
+- **Contexto:** UBA y Fisiatría están desplegados en cPanel (UBA en `https://turnero.huv.gov.co`, según `switch-env.sh`). El repositorio de UBA muestra cómo: `.htaccess` en la raíz que redirige a `public/` porque el dominio no apunta a esa carpeta, ajustes de subida por `php_value` (solo válidos con `mod_php`), una ruta propia para servir multimedia "cuando el symlink no funciona" (`routes/web.php:250`, `Multimedia.php:45-58`) y limpieza de cajas vencidas por middleware (`CleanExpiredBoxes`), sin tareas programadas. Las exportaciones `turnero_huv_final.sql` indican `MariaDB 10.4.32`; la versión de PHP del hosting no está confirmada.
+- **Decisión:**
+  1. **PHP:** antes de F6-04, confirmar en *cPanel > MultiPHP Manager* que el dominio puede usar PHP 8.3 o superior. Si el hosting solo ofrece 8.2, pedir la versión al proveedor; volver a Laravel 12 es el último recurso (ADR-01).
+  2. **Base de datos:** confirmar la versión de MariaDB/MySQL del hosting y repetir las pruebas de concurrencia (P-03) contra esa misma versión.
+  3. **Sin dependencias de consola en producción:** `vendor/` y los assets de Vite se construyen fuera del servidor y se suben listos; no se asume SSH, Composer, Node ni `storage:link`.
+  4. **Sin procesos permanentes:** nada depende de `queue:work` ni de WebSockets. Los vencimientos (sesión, caja) se calculan por marca de tiempo al consultar, como hoy. Si se usa `schedule:run`, es solo para limpieza y vía cron de cPanel, nunca para la regla de negocio.
+  5. **Multimedia sin symlink:** los archivos subidos se sirven por una ruta controlada (F4-D04), no por `public/storage`.
+  6. **Límites de PHP** (subidas de video, memoria) se documentan para *MultiPHP INI Editor* o `.user.ini`, no solo con `php_value`.
+  7. **Raíz del dominio:** se sube solo `apps/turnero/`. Lo ideal es apuntar el dominio a `public/`; si no se puede, se usa un `.htaccess` raíz equivalente al de UBA, con bloqueo de `.env`, `vendor/`, `storage/` y demás carpetas internas.
+  8. **Carga por polling:** los intervalos de TV y móvil son configurables y las respuestas son ligeras, para no agotar los límites de procesos del hosting compartido.
+- **Alternativas descartadas:** Asumir un VPS con SSH y supervisor; WebSockets (Reverb) en cPanel.
+- **Consecuencias:** Laravel 13 es viable en cPanel si el hosting ofrece PHP 8.3+; el único dato bloqueante es esa versión (P-01). F6-04 incluye una lista de verificación de cPanel con estos 8 puntos.
+
+## ADR-10: Esquema compatible con el heredado y unificación de lo mejor de cada sede
+- **Contexto:** Las dos sedes comparten el mismo esquema base (16 tablas idénticas en `turnero_huv_final.sql`) pero divergen en detalles.
+- **Decisión:**
+  - **Nombres:** conservar los nombres de tablas y columnas heredados (`turnos`, `servicios`, `cajas`, `turno_historial`, `user_servicio`, `users`, `tv_configs`, `multimedia`) y añadir solo los campos nuevos (`fecha_operacion`, `servicio_origen_id`, `orden_cola`, eventos de llamado), para que F5-04 sea una copia casi directa.
+  - **Zona horaria:** `America/Bogota`, como en ambos sistemas (`config/app.php:68`); define la fecha operativa de la numeración diaria. Se aplica en F1-01.
+  - **De UBA:** columna `fecha_finalizacion`, estilos de ticket EPSON TM-T20III, transferencia y rellamado (activables por sede).
+  - **De Fisiatría:** cola general multiservicio con vista previa, integración Gmail (`GmailService` + `GmailConnection`), parseo de código con `strrpos` (admite guiones) y compatibilidad PHP 8.5 en `config/database.php` (`Pdo\Mysql::ATTR_SSL_CA`).
+- **Alternativas descartadas:** Esquema nuevo con nombres en inglés (complica la migración); elegir una sede como base y descartar la otra.
+- **Consecuencias:** Cada tarea que toque una de estas piezas parte de la versión indicada y la reescribe con las reglas de calidad de TURNERORX.
+
+## ADR-11: Fuentes heredadas como referencia externa de solo lectura
+- **Contexto:** `Turnerouba` y `Turnerofisiatria` están en la carpeta hermana de `turnerorx` y contienen archivos sensibles (`.env`, `cookies.txt`, exportaciones `turnero_huv_final.sql` versionadas en git).
+- **Decisión:** Se consultan en su ubicación original, sin copiarlos ni enlazarlos dentro de `turnerorx`. No se copian `.env`, cookies, exportaciones ni datos reales; F5-04 usa una muestra anonimizada.
+- **Consecuencias:** `sources/*/README.md` documentan la ruta y estas reglas.
+
+## ADR-12: Calidad verificada por herramienta (Pint, Larastan nivel 6, ArchitectureTest)
+- **Contexto:** La auditoría encontró controladores de ~1,800 líneas y ninguna prueba útil; las reglas solo documentales no se cumplieron.
+- **Decisión:** `composer check` (validación, Pint en modo verificación, Larastan nivel 6 y PHPUnit, incluido `ArchitectureTest`) debe pasar para cerrar cualquier tarea. Sin `baseline` ni `@phpstan-ignore`. El nivel de Larastan se reevalúa al terminar F1.
+- **Alternativas descartadas:** Solo Pint y PHPUnit; revisión manual de dependencias.
+- **Consecuencias:** Los errores de tipo y de acoplamiento se detectan antes de revisar el código.

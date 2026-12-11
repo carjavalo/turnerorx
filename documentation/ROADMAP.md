@@ -11,7 +11,7 @@ Criterios de aceptación cumplidos; pruebas nuevas y anteriores en verde; `compo
 
 | ID | Propuesta | Estado |
 |---|---|---|
-| P-01 | Laravel 13, PHP 8.3 o superior (preferible 8.4), Inertia 3 | Aprobada (pendiente confirmar versiones de servidores destino) |
+| P-01 | Laravel 13, PHP 8.3 o superior (preferible 8.4), Inertia 3 | Aprobada (pendiente confirmar PHP 8.3+ en cPanel antes de F6-04; ver ADR-09) |
 | P-02 | Secuencia por servicio y día; número y código inmutables; unicidad por servicio de origen + `orden_cola` | Aprobada |
 | P-03 | Concurrencia probada en MySQL/MariaDB; SQLite solo para pruebas rápidas | Aprobada |
 | P-04 | Matriz de dependencias entre módulos y contrato de disponibilidad del asesor | Aprobada |
@@ -67,26 +67,28 @@ Criterios de aceptación cumplidos; pruebas nuevas y anteriores en verde; `compo
 | 41 | F4-D01 | Endpoint público de estado para TV | P0 | F4-Q06, F4-V01, F1-03 | pendiente |
 | 42 | F4-D02 | Pantalla TV | P0 | F4-D01, F2-05 | pendiente |
 | 43 | F4-V02 | Composable `useAudioQueue` | P0 | F4-D02, F4-V01 | pendiente |
-| 44 | F4-D03 | Configuración del ticker TV | P1 | F4-D02, F1-08 | pendiente |
-| 45 | F4-D04 | Gestión de multimedia | P1 | F4-D03 | pendiente |
-| 46 | F4-D05 | Seguimiento móvil por QR | P1 | F4-D01, F4-Q04, F2-05 | pendiente |
-| 47 | F4-N01 | Sesiones no presenciales manuales | P1 | F4-Q07, F0-04 | pendiente |
-| 48 | F4-N02 | Conexión OAuth de Gmail (flag) | P2 | F4-N01, F1-08 | pendiente |
-| 49 | F4-N03 | Bandeja de correo del asesor (flag) | P2 | F4-N02 | pendiente |
-| 50 | F4-R01 | Consultas de métricas | P1 | F4-Q07, F4-N01 | pendiente |
-| 51 | F4-R02 | Dashboard en vivo e histórico | P1 | F4-R01, F2-05, F3-01 | pendiente |
-| 52 | F4-R03 | Exportación PDF | P2 | F4-R01 | pendiente |
-| 53 | F4-R04 | Exportación Excel | P2 | F4-R01 | pendiente |
-| 54 | F4-A01 | Gestión de sesiones activas | P1 | F1-07, F4-C04, F4-C02 | pendiente |
-| 55 | F4-A02 | Turnos del día y reinicio de emergencia | P1 | F4-Q07, F0-04 | pendiente |
-| 56 | F5-01 | Flujo extremo a extremo presencial | P0 | F4-Q07, F4-Q04, F4-V02 | pendiente |
-| 57 | F5-02 | Flujo extremo a extremo no presencial | P1 | F4-N01, F4-R01 | pendiente |
-| 58 | F5-03 | Matriz de configuración por sede | P0 | F5-01, F4-Q09, F4-Q10, F4-Q11, F4-N03 | pendiente |
-| 59 | F5-04 | Migración de datos heredados | P1 | F4-Q01, F4-C05, F4-N01 | pendiente |
-| 60 | F6-01 | Rendimiento y concurrencia | P0 | F5-01 | pendiente |
-| 61 | F6-02 | Revisión de seguridad | P0 | F5-03 | pendiente |
-| 62 | F6-03 | Regresión y estabilidad 24/7 | P0 | F5-02, F5-03, F6-01 | pendiente |
-| 63 | F6-04 | Despliegue y reversión por sede | P0 | F6-02, F6-03 | pendiente |
-| 64 | F6-05 | Piloto en una sede | P0 | F6-04 | pendiente |
+| 44 | F4-V03 | Panel de administración de voz | P2 | F4-V01, F1-08, F3-01 | pendiente |
+| 45 | F4-D03 | Configuración del ticker TV | P1 | F4-D02, F1-08 | pendiente |
+| 46 | F4-D04 | Gestión de multimedia | P1 | F4-D03 | pendiente |
+| 47 | F4-D05 | Seguimiento móvil por QR | P1 | F4-D01, F4-Q04, F2-05 | pendiente |
+| 48 | F4-N01 | Sesiones no presenciales manuales | P1 | F4-Q07, F0-04 | pendiente |
+| 49 | F4-N02 | Conexión OAuth de Gmail (flag) | P2 | F4-N01, F1-08 | pendiente |
+| 50 | F4-N03 | Bandeja de correo del asesor (flag) | P2 | F4-N02 | pendiente |
+| 51 | F4-R01 | Consultas de métricas | P1 | F4-Q07, F4-N01 | pendiente |
+| 52 | F4-R02 | Dashboard en vivo e histórico | P1 | F4-R01, F2-05, F3-01 | pendiente |
+| 53 | F4-R03 | Exportación PDF | P2 | F4-R01 | pendiente |
+| 54 | F4-R04 | Exportación Excel | P2 | F4-R01 | pendiente |
+| 55 | F4-A01 | Gestión de sesiones activas | P1 | F1-07, F4-C04, F4-C02 | pendiente |
+| 56 | F4-A02 | Turnos del día y reinicio de emergencia | P1 | F4-Q07, F0-04 | pendiente |
+| 57 | F4-A03 | Soporte persistido en base de datos | P2 | F1-08, F3-01 | pendiente |
+| 58 | F5-01 | Flujo extremo a extremo presencial | P0 | F4-Q07, F4-Q04, F4-V02 | pendiente |
+| 59 | F5-02 | Flujo extremo a extremo no presencial | P1 | F4-N01, F4-R01 | pendiente |
+| 60 | F5-03 | Matriz de configuración por sede | P0 | F5-01, F4-Q09, F4-Q10, F4-Q11, F4-N03 | pendiente |
+| 61 | F5-04 | Migración de datos heredados | P1 | F4-Q01, F4-C05, F4-N01 | pendiente |
+| 62 | F6-01 | Rendimiento y concurrencia | P0 | F5-01 | pendiente |
+| 63 | F6-02 | Revisión de seguridad | P0 | F5-03 | pendiente |
+| 64 | F6-03 | Regresión y estabilidad 24/7 | P0 | F5-02, F5-03, F6-01 | pendiente |
+| 65 | F6-04 | Despliegue y reversión por sede | P0 | F6-02, F6-03 | pendiente |
+| 66 | F6-05 | Piloto en una sede | P0 | F6-04 | pendiente |
 
 Estado, prioridad y dependencias de cada tarea se mantienen solo en la tabla del backlog.
