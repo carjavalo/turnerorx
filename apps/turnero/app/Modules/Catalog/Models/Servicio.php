@@ -2,6 +2,7 @@
 
 namespace App\Modules\Catalog\Models;
 
+use App\Modules\Auth\Models\User;
 use App\Modules\Catalog\Enums\EstadoServicio;
 use App\Modules\Catalog\Enums\NivelServicio;
 use Database\Factories\ServicioFactory;
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
@@ -57,6 +59,28 @@ class Servicio extends Model
     public function subservicios(): HasMany
     {
         return $this->hasMany(self::class, 'servicio_padre_id')->orderBy('orden')->orderBy('nombre');
+    }
+
+    /**
+     * Asesores que atienden este servicio (F4-C05). La relación vive aquí y no en User para
+     * que Auth no dependa de Catalog (ARCHITECTURE §4.3).
+     *
+     * @return BelongsToMany<User, $this>
+     */
+    public function asesores(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'user_servicio', 'servicio_id', 'user_id')->withTimestamps();
+    }
+
+    /**
+     * Servicios asignados a un asesor.
+     *
+     * @param  Builder<Servicio>  $query
+     */
+    public function scopeAsignadosA(Builder $query, User|int $asesor): void
+    {
+        $id = $asesor instanceof User ? $asesor->id : $asesor;
+        $query->whereHas('asesores', fn (Builder $q) => $q->whereKey($id));
     }
 
     /**

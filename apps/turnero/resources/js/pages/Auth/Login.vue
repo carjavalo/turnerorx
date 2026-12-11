@@ -2,6 +2,7 @@
 import { Head, useForm, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import Aviso from '@/components/Aviso.vue';
+import Boton from '@/components/Boton.vue';
 import CampoTexto from '@/components/CampoTexto.vue';
 
 // Login (F2-03). Los errores llegan del backend: credenciales (nombre_usuario),
@@ -75,14 +76,9 @@ function ingresar(): void {
                     />
                 </div>
 
-                <button
-                    type="submit"
-                    class="pulsable flex min-h-13 items-center justify-center gap-3 rounded-xl bg-huv text-lg font-semibold text-white transition-colors hover:bg-huv-oscuro disabled:cursor-wait disabled:opacity-80"
-                    :disabled="form.processing"
-                >
-                    <span v-if="form.processing" aria-hidden="true" class="size-5 animate-spin rounded-full border-2 border-white/40 border-t-white"></span>
+                <Boton tipo="submit" tamano="lg" ancho :cargando="form.processing">
                     {{ form.processing ? 'Ingresando…' : 'Ingresar' }}
-                </button>
+                </Boton>
 
                 <p class="text-sm text-tenue">¿Olvidó su contraseña? Pídale al administrador que la cambie.</p>
             </form>

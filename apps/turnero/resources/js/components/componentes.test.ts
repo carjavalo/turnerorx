@@ -31,6 +31,26 @@ describe('Boton', () => {
         expect(el.querySelector('button')!.type).toBe('button');
         expect(el.querySelector('button')!.hasAttribute('aria-busy')).toBe(false);
     });
+
+    it('va en relieve por defecto; fantasma y relieve=false van planos', async () => {
+        const { el: estandar } = await montar(Boton, {}, { default: () => 'A' });
+        const { el: fantasma } = await montar(Boton, { variante: 'fantasma' }, { default: () => 'B' });
+        const { el: plano } = await montar(Boton, { relieve: false }, { default: () => 'C' });
+
+        expect(estandar.querySelector('button')!.classList.contains('relieve')).toBe(true);
+        expect(fantasma.querySelector('button')!.classList.contains('relieve')).toBe(false);
+        expect(plano.querySelector('button')!.classList.contains('relieve')).toBe(false);
+    });
+
+    it('con href es un enlace con el mismo aspecto, sin type ni disabled', async () => {
+        const { el } = await montar(Boton, { href: '/admin' }, { default: () => 'Volver' });
+        const enlace = el.querySelector('a')!;
+
+        expect(el.querySelector('button')).toBeNull();
+        expect(enlace.getAttribute('href')).toBe('/admin');
+        expect(enlace.classList.contains('relieve')).toBe(true);
+        expect(enlace.hasAttribute('type')).toBe(false);
+    });
 });
 
 describe('Boton en relieve', () => {

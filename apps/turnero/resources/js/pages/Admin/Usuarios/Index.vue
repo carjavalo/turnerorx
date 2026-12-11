@@ -1,23 +1,25 @@
 <script setup lang="ts">
-import { Head, useForm } from '@inertiajs/vue3';
+import { Head, router, useForm } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import Boton from '@/components/Boton.vue';
 import CampoSelect from '@/components/CampoSelect.vue';
 import CampoTexto from '@/components/CampoTexto.vue';
+import Casilla from '@/components/Casilla.vue';
 import ConfirmarEliminacion from '@/components/ConfirmarEliminacion.vue';
+import EstadoVacio from '@/components/EstadoVacio.vue';
 import Icono from '@/components/Icono.vue';
 import Modal from '@/components/Modal.vue';
 import Tabla from '@/components/Tabla.vue';
 import { avisarErroresSueltos, useEliminar } from '@/composables/useEliminar';
 import AdminLayout from '@/layouts/AdminLayout.vue';
-import type { UsuarioAdmin } from '@/types/catalogo';
+import type { ServicioAsignable, UsuarioAdmin } from '@/types/catalogo';
 import type { Rol } from '@/types/inertia';
 
 // Usuarios de la sede (F4-C02): administradores y asesores. La asignación de servicios a
-// cada asesor llega con F4-C05.
+// cada asesor (F4-C05) se hace desde la acción «Servicios» de cada asesor.
 defineOptions({ layout: AdminLayout });
 
-const props = defineProps<{ usuarios: UsuarioAdmin[] }>();
+const props = defineProps<{ usuarios: UsuarioAdmin[]; catalogo: ServicioAsignable[] }>();
 
 const busqueda = ref('');
 const filtrados = computed(() => {
@@ -33,6 +35,7 @@ const columnas = [
     { clave: 'nombre_completo', titulo: 'Nombre' },
     { clave: 'nombre_usuario', titulo: 'Usuario' },
     { clave: 'rol', titulo: 'Rol' },
+    { clave: 'servicios', titulo: 'Servicios' },
     { clave: 'en_linea', titulo: 'Sesión' },
 ];
 const roles: { valor: Rol; texto: string }[] = [
@@ -107,6 +110,62 @@ function hace(iso: string | null): string {
 }
 
 const eliminacion = useEliminar('/admin/usuarios');
+
+// Asignación de servicios (F4-C05). Se eligen servicios sin subservicios o subservicios;
+// la casilla de un servicio que agrupa marca o desmarca todos sus subservicios.
+const codigos = computed(() => {
+    const mapa = new Map<number, string>();
+    for (const s of props.catalogo) {
+        mapa.set(s.id, s.codigo ?? s.nombre);
+        for (const sub of s.subservicios) {
+            mapa.set(sub.id, sub.codigo ?? sub.nombre);
+        }
+    }
+    return mapa;
+});
+const asignando = ref<UsuarioAdmin | null>(null);
+const asignacionAbierta = ref(false);
+const seleccion = ref(new Set<number>());
+const guardandoServicios = ref(false);
+
+function abrirServicios(usuario: UsuarioAdmin): void {
+    asignando.value = usuario;
+    seleccion.value = new Set(usuario.servicios);
+    asignacionAbierta.value = true;
+}
+
+function marcar(ids: number[], valor: boolean): void {
+    const nueva = new Set(seleccion.value);
+    for (const id of ids) {
+        if (valor) {
+            nueva.add(id);
+        } else {
+            nueva.delete(id);
+        }
+    }
+    seleccion.value = nueva;
+}
+
+function cuantos(servicio: ServicioAsignable): number {
+    return servicio.subservicios.filter((sub) => seleccion.value.has(sub.id)).length;
+}
+
+function guardarServicios(): void {
+    if (!asignando.value) {
+        return;
+    }
+    router.put(
+        `/admin/usuarios/${asignando.value.id}/servicios`,
+        { servicios: [...seleccion.value] },
+        {
+            preserveScroll: true,
+            onStart: () => (guardandoServicios.value = true),
+            onFinish: () => (guardandoServicios.value = false),
+            onSuccess: () => (asignacionAbierta.value = false),
+            onError: (e) => avisarErroresSueltos(e, []),
+        },
+    );
+}
 </script>
 
 <template>
@@ -143,6 +202,16 @@ const eliminacion = useEliminar('/admin/usuarios');
         <template #celda-rol="{ fila }">
             <span class="rounded-full px-3 py-1 text-sm font-semibold" :class="fila.rol === 'Administrador' ? 'bg-huv text-white' : 'bg-huv-suave text-huv'">{{ fila.rol }}</span>
         </template>
+        <template #celda-servicios="{ fila }">
+            <span v-if="fila.rol !== 'Asesor'" class="text-tenue">—</span>
+            <span v-else-if="fila.servicios.length === 0" class="text-sm font-semibold text-pausa">Sin asignar</span>
+            <span v-else class="flex flex-wrap gap-1">
+                <code v-for="id in fila.servicios.slice(0, 4)" :key="id" class="rounded-md bg-fondo px-1.5 py-0.5 font-mono text-[13px] font-semibold text-huv">
+                    {{ codigos.get(id) ?? '?' }}
+                </code>
+                <span v-if="fila.servicios.length > 4" class="text-sm text-tenue">+{{ fila.servicios.length - 4 }}</span>
+            </span>
+        </template>
         <template #celda-en_linea="{ fila }">
             <span class="inline-flex items-center gap-1.5 text-sm" :class="fila.en_linea ? 'font-semibold text-exito' : 'text-tenue'">
                 <span aria-hidden="true">{{ fila.en_linea ? '●' : '○' }}</span>
@@ -150,6 +219,9 @@ const eliminacion = useEliminar('/admin/usuarios');
             </span>
         </template>
         <template #fila-acciones="{ fila }">
+            <Boton v-if="fila.rol === 'Asesor'" variante="fantasma" tamano="sm" :aria-label="`Servicios de ${fila.nombre_completo}`" @click="abrirServicios(fila)">
+                Servicios
+            </Boton>
             <Boton variante="fantasma" tamano="sm" :aria-label="`Editar ${fila.nombre_completo}`" @click="abrir(fila)">Editar</Boton>
             <Boton v-if="!fila.es_actual" variante="fantasma" tamano="sm" :aria-label="`Eliminar ${fila.nombre_completo}`" @click="eliminacion.pedir(fila.id, fila.nombre_completo)">
                 Eliminar
@@ -182,6 +254,50 @@ const eliminacion = useEliminar('/admin/usuarios');
         <template #acciones>
             <Boton variante="fantasma" @click="abierto = false">Cancelar</Boton>
             <Boton tipo="submit" form="form-usuario" :cargando="form.processing">{{ editando ? 'Guardar cambios' : 'Crear usuario' }}</Boton>
+        </template>
+    </Modal>
+
+    <Modal
+        v-model="asignacionAbierta"
+        ancho="lg"
+        :titulo="`Servicios de ${asignando?.nombre_completo ?? ''}`"
+        descripcion="Los turnos de los servicios marcados podrán llegar a su caja."
+    >
+        <EstadoVacio v-if="catalogo.length === 0" compacto icono="servicios" titulo="No hay servicios activos" detalle="Créelos primero en Servicios." />
+        <div v-else class="flex max-h-[55vh] flex-col gap-1 overflow-y-auto pr-1">
+            <div v-for="s in catalogo" :key="s.id" class="flex flex-col border-b border-[#e6ebf1] py-1 last:border-0">
+                <Casilla
+                    v-if="s.subservicios.length === 0"
+                    :model-value="seleccion.has(s.id)"
+                    :etiqueta="s.nombre"
+                    :detalle="s.codigo ?? undefined"
+                    @update:model-value="marcar([s.id], $event)"
+                />
+                <template v-else>
+                    <Casilla
+                        :model-value="cuantos(s) === s.subservicios.length"
+                        :parcial="cuantos(s) > 0"
+                        :etiqueta="s.nombre"
+                        :detalle="`${cuantos(s)} de ${s.subservicios.length}`"
+                        @update:model-value="marcar(s.subservicios.map((sub) => sub.id), $event)"
+                    />
+                    <div class="ml-7 border-l-2 border-borde pl-2">
+                        <Casilla
+                            v-for="sub in s.subservicios"
+                            :key="sub.id"
+                            :model-value="seleccion.has(sub.id)"
+                            :etiqueta="sub.nombre"
+                            :detalle="sub.codigo ?? undefined"
+                            @update:model-value="marcar([sub.id], $event)"
+                        />
+                    </div>
+                </template>
+            </div>
+        </div>
+        <template #acciones>
+            <span class="mr-auto self-center text-sm text-tenue">{{ seleccion.size }} {{ seleccion.size === 1 ? 'servicio' : 'servicios' }}</span>
+            <Boton variante="fantasma" @click="asignacionAbierta = false">Cancelar</Boton>
+            <Boton :cargando="guardandoServicios" @click="guardarServicios">Guardar</Boton>
         </template>
     </Modal>
 

@@ -84,8 +84,8 @@ function simularCarga(): void {
         </section>
 
         <section class="grid gap-6 lg:grid-cols-2">
-            <Tarjeta titulo="Botones" detalle="Boton.vue · variantes y estado de carga">
-                <div class="flex flex-wrap gap-3">
+            <Tarjeta titulo="Botones" detalle="Boton.vue · en relieve por defecto (Uiverse · cssbuttons-io, MIT)">
+                <div class="flex flex-wrap gap-4 pb-1">
                     <Boton :cargando="cargando" @click="simularCarga">{{ cargando ? 'Llamando…' : 'Llamar siguiente' }}</Boton>
                     <Boton variante="secundario">Rellamar</Boton>
                     <Boton variante="exito">Atendido</Boton>
@@ -94,13 +94,17 @@ function simularCarga(): void {
                     <Boton variante="fantasma">Cancelar</Boton>
                     <Boton deshabilitado>Deshabilitado</Boton>
                 </div>
-                <p class="text-sm text-tenue">En relieve (prueba, Uiverse · cssbuttons-io):</p>
-                <div class="flex flex-wrap gap-4 pb-1">
-                    <Boton relieve>Llamar siguiente</Boton>
-                    <Boton relieve variante="exito">Atendido</Boton>
-                    <Boton relieve variante="peligro">Prioritario</Boton>
-                    <Boton relieve variante="secundario">Rellamar</Boton>
-                    <Boton relieve deshabilitado>Deshabilitado</Boton>
+                <div class="flex flex-wrap items-end gap-4 pb-1">
+                    <Boton tamano="sm">Pequeño</Boton>
+                    <Boton>Mediano</Boton>
+                    <Boton tamano="lg">Grande</Boton>
+                    <Boton href="/_estilo" variante="secundario">Enlace</Boton>
+                </div>
+                <p class="text-sm text-tenue">Plano, con <code>:relieve="false"</code> (para casos puntuales):</p>
+                <div class="flex flex-wrap gap-3">
+                    <Boton :relieve="false">Llamar siguiente</Boton>
+                    <Boton :relieve="false" variante="secundario">Rellamar</Boton>
+                    <Boton :relieve="false" variante="peligro">Liberar caja</Boton>
                 </div>
             </Tarjeta>
 

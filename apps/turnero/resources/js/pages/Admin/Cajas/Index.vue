@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, useForm } from '@inertiajs/vue3';
+import { Head, router, useForm } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import Boton from '@/components/Boton.vue';
 import CampoSelect from '@/components/CampoSelect.vue';
@@ -22,6 +22,7 @@ const columnas = [
     { clave: 'nombre', titulo: 'Nombre' },
     { clave: 'ubicacion', titulo: 'Ubicación' },
     { clave: 'estado', titulo: 'Estado' },
+    { clave: 'ocupada_por', titulo: 'En uso por' },
 ];
 
 const estados: { valor: EstadoCaja; texto: string }[] = [
@@ -73,6 +74,20 @@ function guardar(): void {
 }
 
 const eliminacion = useEliminar('/admin/cajas');
+const enUso = computed(() => props.cajas.filter((c) => c.ocupada_por !== null).length);
+const liberando = ref<number | null>(null);
+
+function liberar(caja: Caja): void {
+    router.post(`/admin/cajas/${caja.id}/liberar`, {}, {
+        preserveScroll: true,
+        onStart: () => (liberando.value = caja.id),
+        onFinish: () => (liberando.value = null),
+    });
+}
+
+function hora(iso: string | null): string {
+    return iso ? new Date(iso).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' }) : '';
+}
 </script>
 
 <template>
@@ -91,7 +106,7 @@ const eliminacion = useEliminar('/admin/cajas');
         :filas="cajas"
         clave-fila="id"
         titulo="Todas las cajas"
-        :detalle="`${activas} activas de ${cajas.length}`"
+        :detalle="`${activas} activas de ${cajas.length} · ${enUso} en uso`"
         descripcion="Cajas de la sede"
         texto-vacio="Aún no hay cajas"
         detalle-vacio="Cree la primera para que los asesores puedan atender."
@@ -111,7 +126,24 @@ const eliminacion = useEliminar('/admin/cajas');
                 <span aria-hidden="true">{{ fila.estado === 'activa' ? '●' : '‖' }}</span>{{ fila.estado === 'activa' ? 'Activa' : 'Inactiva' }}
             </span>
         </template>
+        <template #celda-ocupada_por="{ fila }">
+            <span v-if="fila.ocupada_por" class="inline-flex flex-col">
+                <span class="font-medium">{{ fila.ocupada_por }}</span>
+                <span class="text-sm text-tenue">desde las {{ hora(fila.ocupada_desde) }}</span>
+            </span>
+            <span v-else class="text-tenue">Libre</span>
+        </template>
         <template #fila-acciones="{ fila }">
+            <Boton
+                v-if="fila.ocupada_por"
+                variante="suave"
+                tamano="sm"
+                :cargando="liberando === fila.id"
+                :aria-label="`Liberar ${fila.nombre}`"
+                @click="liberar(fila)"
+            >
+                Liberar
+            </Boton>
             <Boton variante="fantasma" tamano="sm" :aria-label="`Editar ${fila.nombre}`" @click="editar(fila)">Editar</Boton>
             <Boton variante="fantasma" tamano="sm" :aria-label="`Eliminar ${fila.nombre}`" @click="eliminacion.pedir(fila.id, fila.nombre)">Eliminar</Boton>
         </template>

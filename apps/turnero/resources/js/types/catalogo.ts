@@ -30,6 +30,8 @@ export type Caja = {
     ubicacion: string | null;
     numero_caja: number;
     estado: EstadoCaja;
+    ocupada_por: string | null;
+    ocupada_desde: string | null;
 };
 
 export type UsuarioAdmin = {
@@ -42,4 +44,37 @@ export type UsuarioAdmin = {
     en_linea: boolean;
     ultima_actividad: string | null;
     es_actual: boolean;
+    servicios: number[];
+};
+
+/** Servicios activos que se pueden asignar a un asesor (F4-C05). */
+export type ServicioAsignable = {
+    id: number;
+    nombre: string;
+    codigo: string | null;
+    subservicios: { id: number; nombre: string; codigo: string | null }[];
+};
+
+/** Estación del asesor (F4-C04). */
+export type CajaPropia = {
+    id: number;
+    numero_caja: number;
+    nombre: string;
+    ubicacion: string | null;
+    desde: string | null;
+};
+
+export type CajaElegible = {
+    id: number;
+    numero_caja: number;
+    nombre: string;
+    ubicacion: string | null;
+    ocupada_por: string | null;
+};
+
+export type ServicioDelAsesor = {
+    id: number;
+    nombre: string;
+    codigo: string | null;
+    grupo: string | null;
 };

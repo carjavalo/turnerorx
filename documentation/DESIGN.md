@@ -86,7 +86,7 @@ Están en `resources/js/components/` y se ven funcionando en `/_estilo`.
 
 | Componente | Para qué |
 |---|---|
-| `Boton` | Variantes `primario`, `secundario`, `exito`, `suave`, `fantasma` y `peligro`; tamaños `sm` (36 px, acciones en tablas de administración), `md` (48 px), `lg` (64 px) y `xl` (120 px, kiosko). Con `cargando` se deshabilita y marca `aria-busy`. Por defecto es `type="button"`, para no enviar formularios por accidente. Con `relieve` se ve en 3D, con canto y sombra (adaptado de Uiverse/cssbuttons-io evil-monkey-41, MIT). Está **en prueba**. |
+| `Boton` | Variantes `primario`, `secundario`, `exito`, `suave`, `fantasma` y `peligro`; tamaños `sm` (36 px, acciones en tablas de administración), `md` (48 px), `lg` (64 px) y `xl` (120 px, kiosko). Con `cargando` se deshabilita y marca `aria-busy`. Por defecto es `type="button"`, para no enviar formularios por accidente. Es el **estilo estándar**: en relieve (3D, con canto y sombra que se levanta al pasar el puntero y se hunde al pulsar; adaptado de Uiverse/cssbuttons-io evil-monkey-41, MIT). `fantasma` es una acción de texto y va siempre plano; `:relieve="false"` deja plano cualquier otro en casos puntuales. Con `href` es un enlace de Inertia con el mismo aspecto. |
 | `CampoTexto` | Campo con etiqueta flotante, error y opción de mostrar la contraseña. |
 | `EstadoTurno` | Insignia de estado: en espera, llamado, en atención, atendido, aplazado, transferido y prioritario. Lleva símbolo además de color. |
 | `Tarjeta` | Panel blanco con título, detalle y espacio para acciones. |
@@ -98,6 +98,7 @@ Están en `resources/js/components/` y se ven funcionando en `/_estilo`.
 | `Aviso`, `Icono` | Aviso en línea e iconos de trazo. |
 | `CampoSelect` | `<select>` nativo con el mismo aspecto que `CampoTexto`. En `CampoTexto` y `CampoSelect`, `class` va al contenedor (para el ancho y la grilla) y los demás atributos van al control. |
 | `Interruptor` | Interruptor sí/no (`role="switch"`) con etiqueta y detalle. |
+| `Casilla` | Casilla de verificación grande (toda la fila es clicable) con etiqueta y detalle; `parcial` la muestra a medias (un grupo con solo algunos subservicios elegidos). |
 | `ConfirmarEliminacion` + `useEliminar()` | Diálogo que confirma una eliminación y envía el DELETE; si una regla lo impide, muestra el motivo como notificación. |
 
 El ticket con QR queda para F4-Q04, que define su contenido.

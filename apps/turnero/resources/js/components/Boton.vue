@@ -1,23 +1,27 @@
 <script setup lang="ts">
-// Variante `relieve`: From Uiverse.io by cssbuttons-io - https://uiverse.io/cssbuttons-io/evil-monkey-41
+// Relieve: From Uiverse.io by cssbuttons-io - https://uiverse.io/cssbuttons-io/evil-monkey-41
 // MIT License, Copyright (c) cssbuttons-io (cssbuttons.io)
+import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
-// Botón base (DESIGN.md §2, §4, §5). Se hunde al pulsar; mientras `cargando` queda
-// deshabilitado y lo anuncia con aria-busy. Para navegar, usar <Link> de Inertia.
+// Botón base (DESIGN.md §2, §4, §5). Mientras `cargando` queda deshabilitado y lo anuncia
+// con aria-busy. Con `href` es un enlace de Inertia con el mismo aspecto.
 //
-// `relieve`: botón 3D con canto y sombra que se levanta al pasar y se hunde al pulsar.
+// Estilo estándar: en relieve (botón 3D con canto y sombra que se levanta al pasar y se
+// hunde al pulsar). `fantasma` es una acción de texto y siempre va plano; `:relieve="false"`
+// deja plano cualquier otro.
 const props = withDefaults(
     defineProps<{
         variante?: 'primario' | 'secundario' | 'exito' | 'suave' | 'fantasma' | 'peligro';
         tamano?: 'sm' | 'md' | 'lg' | 'xl';
         tipo?: 'button' | 'submit';
+        href?: string;
         cargando?: boolean;
         deshabilitado?: boolean;
         ancho?: boolean;
         relieve?: boolean;
     }>(),
-    { variante: 'primario', tamano: 'md', tipo: 'button', cargando: false, deshabilitado: false, ancho: false, relieve: false },
+    { variante: 'primario', tamano: 'md', tipo: 'button', href: undefined, cargando: false, deshabilitado: false, ancho: false, relieve: true },
 );
 
 const variantes = {
@@ -30,24 +34,36 @@ const variantes = {
 } as const;
 
 // Color de la cara del botón en relieve; canto y sombra se derivan de él en el CSS.
+// Peligro usa el naranja oscuro: el naranja vivo queda para "ahora" (llamado, prioridad).
 const carasRelieve = {
     primario: { cara: 'var(--color-huv)', texto: '#ffffff' },
     secundario: { cara: 'var(--color-huv-suave)', texto: 'var(--color-huv)' },
     exito: { cara: 'var(--color-exito)', texto: '#ffffff' },
     suave: { cara: 'var(--color-pausa-suave)', texto: 'var(--color-pausa)' },
     fantasma: { cara: 'var(--color-fondo)', texto: 'var(--color-tinta)' },
-    peligro: { cara: 'var(--color-naranja)', texto: '#1b0d02' },
+    peligro: { cara: 'var(--color-naranja-texto)', texto: '#ffffff' },
 } as const;
 
 const tamanos = {
     // sm: acciones dentro de tablas (escritorio de administración); el resto, táctil.
     sm: 'min-h-9 rounded-lg px-2.5 text-sm',
     md: 'min-h-12 rounded-[10px] px-5 text-base',
-    lg: 'min-h-16 rounded-xl px-6 text-lg',
+    lg: 'min-h-14 rounded-xl px-6 text-lg',
     xl: 'min-h-[120px] rounded-3xl px-10 text-3xl',
 } as const;
 
 const radios = { sm: '8px', md: '10px', lg: '12px', xl: '24px' } as const;
+
+const enRelieve = computed(() => props.relieve && props.variante !== 'fantasma');
+const etiqueta = computed(() => (props.href ? Link : 'button'));
+const inactivo = computed(() => props.deshabilitado || props.cargando);
+
+// Atributos que solo aplican a <button> (un enlace no tiene type ni disabled).
+const atributos = computed(() =>
+    props.href
+        ? { href: props.href, 'aria-disabled': inactivo.value || undefined }
+        : { type: props.tipo, disabled: inactivo.value },
+);
 
 const clases = computed(() => [variantes[props.variante], tamanos[props.tamano], props.ancho ? 'w-full' : '']);
 
@@ -59,12 +75,12 @@ const estiloRelieve = computed(() => ({
 </script>
 
 <template>
-    <button
-        v-if="relieve"
-        :type="tipo"
-        :disabled="deshabilitado || cargando"
+    <component
+        :is="etiqueta"
+        v-if="enRelieve"
+        v-bind="atributos"
         :aria-busy="cargando || undefined"
-        class="relieve relative inline-block cursor-pointer touch-manipulation border-0 bg-transparent p-0 font-semibold select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-huv disabled:cursor-not-allowed disabled:opacity-60"
+        class="relieve relative inline-block cursor-pointer touch-manipulation border-0 bg-transparent p-0 align-middle font-semibold no-underline select-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-huv disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:pointer-events-none aria-disabled:opacity-60"
         :class="{ 'w-full': ancho }"
         :style="estiloRelieve"
     >
@@ -74,19 +90,19 @@ const estiloRelieve = computed(() => ({
             <span v-if="cargando" aria-hidden="true" class="size-5 animate-spin rounded-full border-2 border-current/30 border-t-current"></span>
             <slot />
         </span>
-    </button>
+    </component>
 
-    <button
+    <component
+        :is="etiqueta"
         v-else
-        :type="tipo"
-        :disabled="deshabilitado || cargando"
+        v-bind="atributos"
         :aria-busy="cargando || undefined"
-        class="pulsable inline-flex items-center justify-center gap-2.5 font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-huv/40 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+        class="pulsable inline-flex items-center justify-center gap-2.5 font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-huv/40 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:pointer-events-none aria-disabled:opacity-60"
         :class="clases"
     >
         <span v-if="cargando" aria-hidden="true" class="size-5 animate-spin rounded-full border-2 border-current/30 border-t-current"></span>
         <slot />
-    </button>
+    </component>
 </template>
 
 <style scoped>
@@ -126,23 +142,23 @@ const estiloRelieve = computed(() => ({
 }
 
 @media (hover: hover) and (pointer: fine) {
-    .relieve:not(:disabled):hover {
+    .relieve:not(:disabled, [aria-disabled='true']):hover {
         filter: brightness(110%);
     }
-    .relieve:not(:disabled):hover .relieve-cara {
+    .relieve:not(:disabled, [aria-disabled='true']):hover .relieve-cara {
         transform: translateY(-6px);
         transition: transform 250ms cubic-bezier(0.3, 0.7, 0.4, 1.5);
     }
-    .relieve:not(:disabled):hover .relieve-sombra {
+    .relieve:not(:disabled, [aria-disabled='true']):hover .relieve-sombra {
         transform: translateY(4px);
         transition: transform 250ms cubic-bezier(0.3, 0.7, 0.4, 1.5);
     }
 }
-.relieve:not(:disabled):active .relieve-cara {
+.relieve:not(:disabled, [aria-disabled='true']):active .relieve-cara {
     transform: translateY(-2px);
     transition: transform 34ms;
 }
-.relieve:not(:disabled):active .relieve-sombra {
+.relieve:not(:disabled, [aria-disabled='true']):active .relieve-sombra {
     transform: translateY(1px);
     transition: transform 34ms;
 }

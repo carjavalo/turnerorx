@@ -2,11 +2,14 @@
 
 namespace App\Providers;
 
+use App\Modules\Catalog\Listeners\LiberarCajasAlCerrarSesion;
+use Illuminate\Auth\Events\Logout;
 use Illuminate\Auth\SessionGuard;
 use Illuminate\Contracts\Auth\Factory as AuthFactory;
 use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Inertia\ExceptionResponse;
 use Inertia\Inertia;
@@ -39,6 +42,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Al cerrar la sesión del asesor se liberan sus cajas (F4-C04).
+        Event::listen(Logout::class, LiberarCajasAlCerrarSesion::class);
+
         Inertia::handleExceptionsUsing(function (ExceptionResponse $respuesta): ExceptionResponse|RedirectResponse|null {
             $estado = $respuesta->statusCode();
 

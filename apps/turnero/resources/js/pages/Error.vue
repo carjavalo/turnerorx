@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Head, Link, usePage } from '@inertiajs/vue3';
+import { Head, usePage } from '@inertiajs/vue3';
+import Boton from '@/components/Boton.vue';
 import { computed } from 'vue';
 
 // Página de error (AppServiceProvider: Inertia::handleExceptionsUsing). Sin detalles técnicos.
@@ -26,9 +27,9 @@ const destino = computed(() => (page.props.auth.usuario ? '/' : '/login'));
             <span class="font-display text-7xl font-bold text-huv tabular-nums">{{ estado }}</span>
             <h1 class="text-2xl font-semibold">{{ texto.titulo }}</h1>
             <p class="text-[15px] leading-relaxed text-tenue">{{ texto.detalle }}</p>
-            <Link :href="destino" class="pulsable mt-2 inline-flex min-h-12 items-center rounded-[10px] bg-huv px-6 font-semibold text-white hover:bg-huv-oscuro">
+            <Boton :href="destino" class="mt-2">
                 Volver al inicio
-            </Link>
+            </Boton>
         </div>
     </main>
 </template>

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\CajaController;
 use App\Http\Controllers\Admin\ServicioController;
 use App\Http\Controllers\Admin\UsuarioController;
+use App\Http\Controllers\Asesor\EstacionController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\InicioController;
 use Illuminate\Support\Facades\Route;
@@ -25,10 +26,15 @@ Route::middleware(['auth', 'sesion.unica'])->group(function () {
         Route::resource('servicios', ServicioController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::resource('cajas', CajaController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::resource('usuarios', UsuarioController::class)->only(['index', 'store', 'update', 'destroy']);
+        Route::post('cajas/{caja}/liberar', [CajaController::class, 'liberar'])->name('cajas.liberar');
+        Route::put('usuarios/{usuario}/servicios', [UsuarioController::class, 'servicios'])->name('usuarios.servicios');
     });
 
     Route::middleware('rol:Asesor')->prefix('asesor')->name('asesor.')->group(function () {
-        Route::get('/', fn () => Inertia::render('Asesor/Inicio'))->name('inicio');
+        // Estación (F4-C04): elegir y soltar caja.
+        Route::get('/', [EstacionController::class, 'index'])->name('inicio');
+        Route::post('/caja', [EstacionController::class, 'ocupar'])->name('caja.ocupar');
+        Route::delete('/caja', [EstacionController::class, 'liberar'])->name('caja.liberar');
     });
 });
 
