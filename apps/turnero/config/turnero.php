@@ -44,6 +44,11 @@ return [
         'caja_minutes' => max(1, (int) env('TURNERO_CAJA_TIMEOUT', 15)),
     ],
 
+    // Instalación limpia (php artisan turnero:instalar): clave del único administrador que crea.
+    'instalacion' => [
+        'clave' => env('TURNERO_CLAVE_INICIAL') ?: 'Turnero2026',
+    ],
+
     // Segundos entre consultas de las pantallas. El heredado usaba 1 s en TV;
     // se sube a 2 s por la carga en hosting compartido (ADR-09).
     'polling' => [

@@ -49,6 +49,7 @@ No se usan `baseline` ni comentarios `@phpstan-ignore`: los errores se corrigen 
 
 2. Poner host, usuario y contraseña en `.env` (`DB_*`). Con MariaDB, `DB_CONNECTION=mariadb`.
 3. `php artisan migrate --seed`. En entorno local el seeder crea dos usuarios de prueba, `admin` (Administrador) y `asesor` (Asesor), con contraseña `password`; en otros entornos no crea nada.
+4. Instalación limpia (opcional): `php artisan turnero:instalar` borra todos los datos, crea las tablas desde las migraciones y deja solo el administrador `admin` con clave `Turnero2026` (o `TURNERO_CLAVE_INICIAL`). Pide confirmación; en producción exige `--force`. No hay un `.sql` de inicialización: las migraciones son la única fuente del esquema.
 
 ### Dos formas de correr las pruebas
 

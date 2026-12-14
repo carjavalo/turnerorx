@@ -138,6 +138,14 @@ composer check
 
 > En entorno `local`, el seeder crea los usuarios de prueba `admin` (`Administrador`) y `asesor` (`Asesor`) con contraseña `password`.
 
+Para dejar una base **limpia** (sin catálogo, cajas ni turnos), con un único administrador `admin`:
+
+```powershell
+php artisan turnero:instalar
+```
+
+> Borra **todos** los datos de la base configurada en `.env` y pide confirmación antes. La clave es `Turnero2026`, o la de `TURNERO_CLAVE_INICIAL` si está definida. En producción exige `--force`. Cambie la clave al entrar por primera vez.
+
 Para desarrollo con recarga en caliente:
 
 ```powershell

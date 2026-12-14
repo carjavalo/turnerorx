@@ -93,5 +93,6 @@ Criterios de aceptación cumplidos; pruebas nuevas y anteriores en verde; `compo
 | 67 | F4-N04 | Tiempos del correo: espera en la bandeja, atención y llegada a atendido | P1 | F4-N03, F4-R01 | en revisión |
 | 68 | F4-R05 | Gráficos del reporte en el PDF | P2 | F4-R03 | en revisión |
 | 69 | F4-A04 | Borrado lógico y Papelera: quién y cuándo eliminó, y restaurar | P1 | F4-C01, F4-C02, F4-A02 | en revisión |
+| 70 | F5-05 | Instalación limpia: `turnero:instalar` deja solo el administrador inicial | P2 | F0-04 | en revisión |
 
 Estado, prioridad y dependencias de cada tarea se mantienen solo en la tabla del backlog.
