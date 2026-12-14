@@ -230,6 +230,22 @@ class LlamadoAsesorTest extends TestCase
     }
 
     #[Test]
+    public function cada_servicio_trae_sus_turnos_en_espera_prioritarios_arriba(): void
+    {
+        $this->turno(1);
+        $this->turno(2, prioritario: true);
+        $this->turno(3)->update(['estado' => EstadoTurno::Aplazado]);
+
+        $this->getJson('/asesor/estado')
+            ->assertOk()
+            ->assertJsonCount(2, 'data.grupos.0.turnos')
+            ->assertJsonPath('data.grupos.0.turnos.0.codigo', 'AC-002')
+            ->assertJsonPath('data.grupos.0.turnos.0.prioritario', true)
+            ->assertJsonPath('data.grupos.0.turnos.1.codigo', 'AC-001')
+            ->assertJsonPath('data.grupos.0.turnos.1.transferido', false);
+    }
+
+    #[Test]
     public function llama_un_turno_especifico_por_su_codigo_sin_esperar_la_regla(): void
     {
         $this->turno(1);

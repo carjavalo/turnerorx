@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
-import { ref, useTemplateRef, watch } from 'vue';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 import Boton from '@/components/Boton.vue';
+import CampoArea from '@/components/CampoArea.vue';
+import ConfirmarSalida from '@/components/ConfirmarSalida.vue';
 import EstadoVacio from '@/components/EstadoVacio.vue';
 import ActividadEnCurso from '@/components/noPresencial/ActividadEnCurso.vue';
 import BandejaCorreos from '@/components/noPresencial/BandejaCorreos.vue';
 import Tarjeta from '@/components/Tarjeta.vue';
+import { useCambiosSinGuardar } from '@/composables/useCambiosSinGuardar';
 import { useNotificaciones } from '@/composables/useNotificaciones';
 import AsesorLayout from '@/layouts/AsesorLayout.vue';
 import { api } from '@/lib/api';
@@ -23,6 +26,8 @@ const props = defineProps<{ tieneCaja: boolean; estado: EstadoNoPresencial; band
 const { error, exito } = useNotificaciones();
 const estado = ref<EstadoNoPresencial>(props.estado);
 const actividad = ref('');
+// Si escribió la actividad y se va a otra pantalla sin iniciarla, se le pregunta.
+const salida = useCambiosSinGuardar(computed(() => actividad.value.trim() !== ''));
 const enviando = ref<'iniciar' | 'finalizar' | null>(null);
 const bandejaRef = useTemplateRef<{ recargar: () => void; cerrar: () => void }>('bandejaRef');
 
@@ -88,18 +93,15 @@ async function finalizar(): Promise<void> {
             <BandejaCorreos v-if="bandeja" ref="bandejaRef" :puede-atender="estado.actual === null" :enviando="enviando === 'iniciar'" @atender="atenderCorreo" />
 
             <Tarjeta v-else-if="!estado.actual" titulo="Nueva actividad">
-                <form class="flex flex-col gap-4" @submit.prevent="iniciarManual">
-                    <label class="flex flex-col gap-1.5 text-sm font-semibold">
-                        ¿Qué va a atender?
-                        <textarea
-                            v-model="actividad"
-                            rows="3"
-                            maxlength="500"
-                            required
-                            placeholder="Por ejemplo: llamada de un paciente para reprogramar su cita"
-                            class="rounded-xl border border-borde bg-white px-4 py-3 text-[17px] leading-snug font-normal outline-none focus-visible:border-huv focus-visible:ring-4 focus-visible:ring-huv/15"
-                        ></textarea>
-                    </label>
+                <form id="form-actividad" class="flex flex-col gap-4" @submit.prevent="iniciarManual">
+                    <CampoArea
+                        v-model="actividad"
+                        etiqueta="¿Qué va a atender?"
+                        :filas="3"
+                        maxlength="500"
+                        required
+                        placeholder="Por ejemplo: llamada de un paciente para reprogramar su cita"
+                    />
                     <div>
                         <Boton tipo="submit" tamano="lg" :cargando="enviando === 'iniciar'" :deshabilitado="actividad.trim() === ''">Salir de la ventanilla</Boton>
                     </div>
@@ -118,4 +120,6 @@ async function finalizar(): Promise<void> {
             </ul>
         </Tarjeta>
     </div>
+
+    <ConfirmarSalida v-model="salida.preguntando.value" formulario="form-actividad" @descartar="salida.descartar" @seguir="salida.seguir" />
 </template>

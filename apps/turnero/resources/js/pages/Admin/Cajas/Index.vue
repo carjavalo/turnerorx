@@ -155,7 +155,7 @@ function hora(iso: string | null): string {
         </template>
     </Tabla>
 
-    <Modal v-model="abierto" :titulo="editando ? `Editar ${editando.nombre}` : 'Nueva caja'">
+    <Modal v-model="abierto" :titulo="editando ? `Editar ${editando.nombre}` : 'Nueva caja'" :sucio="form.isDirty" formulario="form-caja">
         <form id="form-caja" class="grid gap-4 sm:grid-cols-[8rem_1fr]" novalidate @submit.prevent="guardar">
             <CampoTexto v-model="form.numero_caja" etiqueta="Número" tipo="number" inputmode="numeric" min="1" :error="form.errors.numero_caja" required />
             <CampoTexto v-model="form.nombre" etiqueta="Nombre" :error="form.errors.nombre" required />
@@ -163,8 +163,8 @@ function hora(iso: string | null): string {
             <CampoTexto v-model="form.descripcion" etiqueta="Descripción (opcional)" :error="form.errors.descripcion" class="sm:col-span-2" />
             <CampoSelect v-model="form.estado" etiqueta="Estado" :opciones="estados" :error="form.errors.estado" class="sm:col-span-2" />
         </form>
-        <template #acciones>
-            <Boton variante="fantasma" @click="abierto = false">Cancelar</Boton>
+        <template #acciones="{ cerrar }">
+            <Boton variante="fantasma" @click="cerrar">Cancelar</Boton>
             <Boton tipo="submit" form="form-caja" :cargando="form.processing">{{ editando ? 'Guardar cambios' : 'Crear caja' }}</Boton>
         </template>
     </Modal>

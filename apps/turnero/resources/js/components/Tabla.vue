@@ -39,7 +39,7 @@ const alineacion = { izquierda: 'text-left', derecha: 'text-right', centro: 'tex
 <template>
     <section
         class="flex min-w-0 flex-col"
-        :class="marco ? 'overflow-hidden rounded-2xl border border-borde bg-white' : ''"
+        :class="marco ? 'superficie overflow-hidden rounded-2xl' : ''"
         :aria-busy="cargando || undefined"
     >
         <header v-if="titulo || $slots.acciones" class="flex flex-wrap items-center justify-between gap-3 px-6 pt-5 pb-4" :class="{ 'px-0': !marco }">
@@ -72,7 +72,7 @@ const alineacion = { izquierda: 'text-left', derecha: 'text-right', centro: 'tex
                 </thead>
 
                 <tbody v-if="cargando">
-                    <tr v-for="n in filasCarga" :key="n" class="border-t border-[#e6ebf1]">
+                    <tr v-for="n in filasCarga" :key="n" class="border-t border-[#edf0f4]">
                         <td v-for="c in columnas" :key="c.clave" class="px-4 py-3.5 first:pl-6 last:pr-6">
                             <span class="block h-3.5 animate-pulse rounded bg-[#e6ebf1]" :style="{ width: `${45 + ((n * 17 + c.clave.length * 11) % 45)}%` }"></span>
                         </td>
@@ -81,7 +81,7 @@ const alineacion = { izquierda: 'text-left', derecha: 'text-right', centro: 'tex
                 </tbody>
 
                 <tbody v-else>
-                    <tr v-for="fila in filas" :key="String(fila[claveFila])" class="fila animate-entra border-t border-[#e6ebf1]">
+                    <tr v-for="fila in filas" :key="String(fila[claveFila])" class="fila animate-entra border-t border-[#edf0f4]">
                         <td v-for="c in columnas" :key="c.clave" class="px-4 py-3 first:pl-6 last:pr-6" :class="alineacion[c.alinear ?? 'izquierda']">
                             <slot :name="`celda-${c.clave}`" :fila="fila" :valor="fila[c.clave]">{{ fila[c.clave] }}</slot>
                         </td>
@@ -90,7 +90,7 @@ const alineacion = { izquierda: 'text-left', derecha: 'text-right', centro: 'tex
                         </td>
                     </tr>
                     <tr v-if="filas.length === 0">
-                        <td :colspan="columnas.length + ($slots['fila-acciones'] ? 1 : 0)" class="border-t border-[#e6ebf1]">
+                        <td :colspan="columnas.length + ($slots['fila-acciones'] ? 1 : 0)" class="border-t border-[#edf0f4]">
                             <slot name="vacio">
                                 <EstadoVacio :titulo="textoVacio ?? 'No hay registros.'" :detalle="detalleVacio" :icono="iconoVacio" compacto />
                             </slot>
@@ -100,7 +100,7 @@ const alineacion = { izquierda: 'text-left', derecha: 'text-right', centro: 'tex
             </table>
         </div>
 
-        <footer v-if="$slots.pie" class="flex flex-wrap items-center justify-between gap-3 border-t border-[#e6ebf1] px-6 py-3.5 text-sm text-tenue" :class="{ 'px-0': !marco }">
+        <footer v-if="$slots.pie" class="flex flex-wrap items-center justify-between gap-3 border-t border-[#edf0f4] px-6 py-3.5 text-sm text-tenue" :class="{ 'px-0': !marco }">
             <slot name="pie" />
         </footer>
     </section>

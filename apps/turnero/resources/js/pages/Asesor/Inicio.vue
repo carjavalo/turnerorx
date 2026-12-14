@@ -17,8 +17,8 @@ import type { CajaElegible, CajaPropia, ServicioDelAsesor } from '@/types/catalo
 import type { DestinoTransferencia, Estacion, GrupoCola, TurnoAplazado } from '@/types/estacion';
 import type { ResultadoApi } from '@/types/api';
 
-// Estación del asesor (F4-C04, F4-Q06, F4-Q07). Sin caja se elige una; con caja, el turno
-// actual a la izquierda y la cola en vivo a la derecha (DESIGN.md §7). La cola se consulta
+// Estación del asesor (F4-C04, F4-Q06, F4-Q07). Sin caja se elige una; con caja, la cola en
+// vivo a la izquierda y el turno actual en un panel azul a la derecha (DESIGN.md §7). La cola se consulta
 // por polling (no renueva la sesión) y las acciones van por JSON (P-05).
 defineOptions({ layout: AsesorLayout });
 
@@ -48,7 +48,28 @@ const eligiendo = computed(() => props.caja === null || cambiando.value);
 const libres = computed(() => props.cajas.filter((c) => c.ocupada_por === null && c.id !== props.caja?.id).length);
 // Con turno en curso o en una actividad no presencial no se llama otro.
 const fueraDeVentanilla = computed(() => estado.value?.turno_actual != null || estado.value?.no_presencial != null);
-const enEspera = computed(() => estado.value?.grupos.reduce((total, g) => total + g.pendientes, 0) ?? 0);
+const enEspera = computed(() => estado.value?.cola_general?.total ?? estado.value?.grupos.reduce((total, g) => total + g.pendientes, 0) ?? 0);
+// Llamado rápido desde el panel azul cuando hay una sola forma de llamar: la cola general
+// (Fisiatría) o un único servicio. Con varios servicios se elige en la lista.
+const rapido = computed(() => {
+    const e = estado.value;
+    if (!e) {
+        return null;
+    }
+    if (e.cola_general) {
+        return { clave: 'general', texto: e.cola_general.sugerido ? `Llamar siguiente · ${e.cola_general.sugerido.codigo}` : 'Llamar siguiente', disponible: e.cola_general.sugerido !== null };
+    }
+    const unico = e.grupos.length === 1 ? e.grupos[0] : undefined;
+    return unico ? { clave: `grupo-${unico.clave}`, texto: 'Llamar siguiente', disponible: unico.pendientes > 0 } : null;
+});
+function llamarRapido(): void {
+    const e = estado.value;
+    if (e?.cola_general) {
+        siguienteGeneral();
+    } else if (e?.grupos.length === 1 && e.grupos[0]) {
+        llamar(e.grupos[0]);
+    }
+}
 
 const polling = usePolling<Estacion>((signal) => api.get<Estacion>('/asesor/estado', { signal }), {
     intervaloMs: page.props.polling.asesor * 1000,
@@ -177,21 +198,7 @@ function liberar(): void {
 <template>
     <Head :title="caja ? `Caja ${caja.numero_caja}` : 'Elegir caja'" />
 
-    <div class="mx-auto flex w-full flex-col gap-6" :class="eligiendo ? 'max-w-3xl' : 'max-w-6xl'">
-        <!-- Caja actual -->
-        <section v-if="caja && !cambiando" class="flex animate-aparece flex-wrap items-center justify-between gap-4 rounded-2xl bg-huv px-6 py-4 text-white">
-            <p class="flex items-baseline gap-3">
-                <span class="font-display text-3xl font-bold tabular-nums">Caja {{ caja.numero_caja }}</span>
-                <span class="text-[15px] text-white/80">{{ estado?.atendidos_hoy ?? 0 }} atendidos hoy · {{ enEspera }} en espera</span>
-            </p>
-            <div class="flex flex-wrap gap-3">
-                <Boton variante="secundario" tamano="sm" :deshabilitado="Boolean(estado?.turno_actual)" @click="cambiando = true">Cambiar caja</Boton>
-                <Boton variante="peligro" tamano="sm" :cargando="enviando === 'liberar'" :deshabilitado="Boolean(estado?.turno_actual)" @click="liberar">
-                    Liberar caja
-                </Boton>
-            </div>
-        </section>
-
+    <div class="mx-auto flex w-full flex-col gap-6" :class="eligiendo ? 'max-w-3xl' : 'max-w-[1400px]'">
         <!-- Elegir caja -->
         <section v-if="eligiendo" class="flex flex-col gap-5" aria-labelledby="t-elegir">
             <header class="flex flex-wrap items-end justify-between gap-3">
@@ -248,19 +255,9 @@ function liberar(): void {
             @finalizar="volverAVentanilla"
         />
 
-        <!-- Turno actual y cola -->
-        <div v-if="caja && !cambiando && estado" class="grid items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-            <TurnoEnCurso
-                :turno="estado.turno_actual"
-                :enviando="accion"
-                :numero-caja="caja.numero_caja"
-                :puede-transferir="destinos.length > 0"
-                @atender="atender"
-                @aplazar="aplazar"
-                @rellamar="rellamar"
-                @transferir="transfiriendo = true"
-            />
-            <div class="flex flex-col gap-6">
+        <!-- Estación: la cola a la izquierda y el turno en el panel azul a la derecha (como en Fisiatría) -->
+        <div v-if="caja && !cambiando && estado" class="grid gap-6 lg:h-[calc(100dvh-7.75rem)] lg:min-h-[36rem] lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+            <div class="order-2 flex min-h-0 min-w-0 flex-col gap-6 lg:order-1">
                 <ColaGeneral
                     v-if="estado.cola_general"
                     :cola="estado.cola_general"
@@ -278,6 +275,26 @@ function liberar(): void {
                     @llamar="llamar"
                     @volver="volver"
                     @especifico="especifico"
+                />
+            </div>
+            <div class="order-1 flex min-h-0 flex-col lg:order-2">
+                <TurnoEnCurso
+                    :turno="estado.turno_actual"
+                    :enviando="accion"
+                    :numero-caja="caja.numero_caja"
+                    :puede-transferir="destinos.length > 0"
+                    :atendidos-hoy="estado.atendidos_hoy"
+                    :en-espera="enEspera"
+                    :rapido="rapido"
+                    :bloqueado="estado.no_presencial !== null"
+                    :liberando="enviando === 'liberar'"
+                    @atender="atender"
+                    @aplazar="aplazar"
+                    @rellamar="rellamar"
+                    @transferir="transfiriendo = true"
+                    @rapido="llamarRapido"
+                    @cambiar="cambiando = true"
+                    @liberar="liberar"
                 />
             </div>
         </div>

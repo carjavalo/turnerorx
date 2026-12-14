@@ -2,6 +2,7 @@
 import { Head, useForm } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import Boton from '@/components/Boton.vue';
+import CampoArea from '@/components/CampoArea.vue';
 import CampoSelect from '@/components/CampoSelect.vue';
 import CampoTexto from '@/components/CampoTexto.vue';
 import EstadoVacio from '@/components/EstadoVacio.vue';
@@ -43,9 +44,6 @@ const vista = ref<'pendientes' | 'resueltas'>('pendientes');
 const visibles = computed(() =>
     props.solicitudes.filter((s) => (vista.value === 'resueltas' ? s.estado === 'resuelta' : s.estado !== 'resuelta')),
 );
-
-const clasesArea =
-    'rounded-xl border border-borde bg-white px-4 py-3 text-[17px] leading-snug font-normal outline-none focus-visible:border-huv focus-visible:ring-4 focus-visible:ring-huv/15';
 
 // Nueva solicitud.
 const nuevaAbierta = ref(false);
@@ -111,7 +109,7 @@ function guardarSeguimiento(): void {
 
     <ul v-else class="flex flex-col gap-4">
         <li v-for="s in visibles" :key="s.id">
-            <article class="flex flex-col gap-3 rounded-2xl border border-borde bg-white p-6">
+            <article class="flex flex-col gap-3 superficie rounded-2xl p-6">
                 <header class="flex flex-wrap items-start justify-between gap-3">
                     <div class="flex min-w-0 flex-col gap-1">
                         <h2 class="text-lg font-semibold break-words">
@@ -156,44 +154,37 @@ function guardarSeguimiento(): void {
         </li>
     </ul>
 
-    <Modal v-model="nuevaAbierta" titulo="Nueva solicitud" ancho="lg">
+    <Modal v-model="nuevaAbierta" titulo="Nueva solicitud" ancho="lg" :sucio="nueva.isDirty" formulario="form-soporte">
         <form id="form-soporte" class="grid gap-4 sm:grid-cols-2" novalidate @submit.prevent="enviar">
             <CampoSelect v-model="nueva.tipo" etiqueta="¿Qué necesita?" :opciones="tipos" :error="nueva.errors.tipo" />
             <CampoSelect v-model="nueva.prioridad" etiqueta="Prioridad" :opciones="prioridades" :error="nueva.errors.prioridad" />
             <CampoTexto v-model="nueva.asunto" etiqueta="Asunto" maxlength="255" :error="nueva.errors.asunto" class="sm:col-span-2" required />
-            <label class="flex flex-col gap-1.5 text-sm font-semibold sm:col-span-2">
-                Descripción
-                <textarea v-model="nueva.descripcion" rows="4" maxlength="2000" required :class="clasesArea" :aria-invalid="!!nueva.errors.descripcion"></textarea>
-                <span v-if="nueva.errors.descripcion" class="font-normal text-naranja-texto">{{ nueva.errors.descripcion }}</span>
-            </label>
+            <CampoArea v-model="nueva.descripcion" etiqueta="Descripción" :filas="4" maxlength="2000" required :error="nueva.errors.descripcion" class="sm:col-span-2" />
             <template v-if="nueva.tipo === 'error'">
-                <label class="flex flex-col gap-1.5 text-sm font-semibold">
-                    Cómo pasa (opcional)
-                    <textarea v-model="nueva.pasos_reproducir" rows="3" maxlength="1000" placeholder="1. Entré a… 2. Oprimí…" :class="clasesArea"></textarea>
-                </label>
-                <label class="flex flex-col gap-1.5 text-sm font-semibold">
-                    Qué debería pasar (opcional)
-                    <textarea v-model="nueva.comportamiento_esperado" rows="3" maxlength="1000" :class="clasesArea"></textarea>
-                </label>
+                <CampoArea
+                    v-model="nueva.pasos_reproducir"
+                    etiqueta="Cómo pasa (opcional)"
+                    :filas="3"
+                    maxlength="1000"
+                    placeholder="1. Entré a… 2. Oprimí…"
+                    :error="nueva.errors.pasos_reproducir"
+                />
+                <CampoArea v-model="nueva.comportamiento_esperado" etiqueta="Qué debería pasar (opcional)" :filas="3" maxlength="1000" :error="nueva.errors.comportamiento_esperado" />
             </template>
         </form>
-        <template #acciones>
-            <Boton variante="fantasma" @click="nuevaAbierta = false">Cancelar</Boton>
+        <template #acciones="{ cerrar }">
+            <Boton variante="fantasma" @click="cerrar">Cancelar</Boton>
             <Boton tipo="submit" form="form-soporte" :cargando="nueva.processing">Enviar solicitud</Boton>
         </template>
     </Modal>
 
-    <Modal v-model="seguimientoAbierto" :titulo="editando ? `Solicitud n.º ${editando.id}` : ''" :descripcion="editando?.asunto">
+    <Modal v-model="seguimientoAbierto" :sucio="seguimiento.isDirty" formulario="form-seguimiento" :titulo="editando ? `Solicitud n.º ${editando.id}` : ''" :descripcion="editando?.asunto">
         <form id="form-seguimiento" class="flex flex-col gap-4" novalidate @submit.prevent="guardarSeguimiento">
             <CampoSelect v-model="seguimiento.estado" etiqueta="Estado" :opciones="estados" :error="seguimiento.errors.estado" />
-            <label class="flex flex-col gap-1.5 text-sm font-semibold">
-                Respuesta o nota (opcional)
-                <textarea v-model="seguimiento.respuesta" rows="4" maxlength="2000" :class="clasesArea"></textarea>
-                <span v-if="seguimiento.errors.respuesta" class="font-normal text-naranja-texto">{{ seguimiento.errors.respuesta }}</span>
-            </label>
+            <CampoArea v-model="seguimiento.respuesta" etiqueta="Respuesta o nota (opcional)" :filas="4" maxlength="2000" :error="seguimiento.errors.respuesta" />
         </form>
-        <template #acciones>
-            <Boton variante="fantasma" @click="seguimientoAbierto = false">Cancelar</Boton>
+        <template #acciones="{ cerrar }">
+            <Boton variante="fantasma" @click="cerrar">Cancelar</Boton>
             <Boton tipo="submit" form="form-seguimiento" :cargando="seguimiento.processing">Guardar</Boton>
         </template>
     </Modal>

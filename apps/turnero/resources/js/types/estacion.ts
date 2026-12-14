@@ -16,6 +16,8 @@ export type GrupoCola = {
     pendientes: number;
     prioritarios: number;
     detalle: { id: number; nombre: string; codigo: string | null; pendientes: number }[];
+    /** Los que esperan en este grupo, en el orden de la cola (hasta 25), para el desplegable. */
+    turnos: TurnoEnCola[];
 };
 
 export type TurnoAplazado = {

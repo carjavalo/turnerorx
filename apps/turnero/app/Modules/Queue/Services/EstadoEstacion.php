@@ -18,8 +18,11 @@ use Illuminate\Support\Facades\DB;
  */
 final class EstadoEstacion
 {
-    /** Turnos que se listan en la cola general (como en Fisiatría). */
+    /** Turnos que se listan en la cola general y en el desplegable de cada servicio. */
     public const MAX_COLA = 25;
+
+    /** Tope de pendientes que se leen para los desplegables (la cola de un día cabe de sobra). */
+    private const MAX_PENDIENTES = 500;
 
     public function __construct(private readonly LlamarSiguiente $llamar) {}
 
@@ -43,16 +46,44 @@ final class EstadoEstacion
             ->get()
             ->keyBy('servicio_id');
 
+        // Turnos en espera para el desplegable de cada servicio (como en Fisiatría): una sola
+        // consulta, en el orden de la cola, prioritarios arriba.
+        $enEspera = Turno::query()
+            ->delDia($dia)
+            ->whereIn('servicio_id', $servicioIds)
+            ->where('estado', EstadoTurno::Pendiente->value)
+            ->orderByDesc('prioridad')
+            ->orderBy('orden_cola')
+            ->orderBy('id')
+            ->limit(self::MAX_PENDIENTES)
+            ->get();
+
         $grupos = [];
         foreach ($servicios as $s) {
             $clave = $s->servicio_padre_id ?? $s->id;
-            $grupos[$clave] ??= ['clave' => $clave, 'nombre' => $s->padre->nombre ?? $s->nombre, 'servicios' => [], 'pendientes' => 0, 'prioritarios' => 0, 'detalle' => []];
+            $grupos[$clave] ??= ['clave' => $clave, 'nombre' => $s->padre->nombre ?? $s->nombre, 'servicios' => [], 'pendientes' => 0, 'prioritarios' => 0, 'detalle' => [], 'turnos' => []];
             $total = (int) ($conteos[$s->id]->total ?? 0);
             $prioritarios = (int) ($conteos[$s->id]->prioritarios ?? 0);
             $grupos[$clave]['servicios'][] = $s->id;
             $grupos[$clave]['pendientes'] += $total;
             $grupos[$clave]['prioritarios'] += $prioritarios;
             $grupos[$clave]['detalle'][] = ['id' => $s->id, 'nombre' => $s->nombre, 'codigo' => $s->codigo, 'pendientes' => $total];
+        }
+
+        foreach ($enEspera as $t) {
+            $s = $servicios->firstWhere('id', $t->servicio_id);
+            $clave = $s->servicio_padre_id ?? $t->servicio_id;
+            if (! isset($grupos[$clave]) || count($grupos[$clave]['turnos']) >= self::MAX_COLA) {
+                continue;
+            }
+            $grupos[$clave]['turnos'][] = [
+                'id' => $t->id,
+                'codigo' => $t->codigo_completo,
+                'servicio' => $s->nombre ?? '',
+                'prioritario' => $t->esPrioritario(),
+                'transferido' => $t->servicio_id !== $t->servicio_origen_id,
+                'desde' => $t->fecha_creacion->toIso8601String(),
+            ];
         }
 
         $actual = ReglasDeLlamado::turnoEnCurso($asesorId);

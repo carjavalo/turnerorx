@@ -19,7 +19,7 @@ const attrsControl = computed(() => Object.fromEntries(Object.entries(attrs).fil
 const props = withDefaults(
     defineProps<{
         etiqueta: string;
-        tipo?: 'text' | 'password' | 'search' | 'email' | 'tel' | 'number';
+        tipo?: 'text' | 'password' | 'search' | 'email' | 'tel' | 'number' | 'date';
         error?: string;
         autocompletar?: string;
     }>(),
@@ -51,15 +51,15 @@ const tipoReal = computed(() => (esClave.value && visible.value ? 'text' : props
                 :aria-invalid="props.error ? 'true' : undefined"
                 :aria-describedby="props.error ? idError : undefined"
                 placeholder=" "
-                class="peer w-full rounded-lg border bg-white pt-6 pb-2 pl-6 text-[15px] text-tinta shadow-md transition-all delay-200 duration-300 placeholder:text-transparent focus:border-transparent focus:ring-2 focus:outline-none"
+                class="peer w-full rounded-lg border bg-white pt-6 pb-2 pl-6 text-[15px] text-tinta shadow-superficie transition-[box-shadow,border-color] duration-150 placeholder:text-transparent focus:border-transparent focus:ring-2 focus:outline-none"
                 :class="[
-                    props.error ? 'border-naranja-texto focus:ring-naranja/50' : 'border-borde focus:ring-[#9dbde6]',
+                    props.error ? 'border-naranja-texto focus:ring-naranja/50' : 'border-transparent focus:ring-[#9dbde6]',
                     esClave ? 'pr-14' : 'pr-4',
                 ]"
             />
             <label
                 :for="id"
-                class="absolute top-1 left-6 cursor-text text-[13px] font-semibold text-huv transition-all duration-200 ease-in-out peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-base peer-placeholder-shown:font-normal peer-placeholder-shown:text-tenue peer-focus:top-1 peer-focus:text-[13px] peer-focus:font-semibold peer-focus:text-huv"
+                class="absolute top-1 left-6 cursor-text text-[13px] font-semibold text-huv transition-all duration-150 ease-(--ease-salida) peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-base peer-placeholder-shown:font-normal peer-placeholder-shown:text-tenue peer-focus:top-1 peer-focus:text-[13px] peer-focus:font-semibold peer-focus:text-huv"
             >
                 {{ props.etiqueta }}
             </label>

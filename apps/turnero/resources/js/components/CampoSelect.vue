@@ -38,8 +38,8 @@ const idError = `${id}-error`;
                 v-model="valor"
                 :aria-invalid="props.error ? 'true' : undefined"
                 :aria-describedby="props.error ? idError : undefined"
-                class="w-full cursor-pointer appearance-none rounded-lg border bg-white pt-6 pr-10 pb-2 pl-6 text-[15px] text-tinta shadow-md focus:border-transparent focus:ring-2 focus:outline-none"
-                :class="props.error ? 'border-naranja-texto focus:ring-naranja/50' : 'border-borde focus:ring-[#9dbde6]'"
+                class="w-full cursor-pointer appearance-none rounded-lg border bg-white pt-6 pr-10 pb-2 pl-6 text-[15px] text-tinta shadow-superficie focus:border-transparent focus:ring-2 focus:outline-none"
+                :class="props.error ? 'border-naranja-texto focus:ring-naranja/50' : 'border-transparent focus:ring-[#9dbde6]'"
             >
                 <option v-if="props.vacio !== undefined" :value="null" disabled>{{ props.vacio }}</option>
                 <option v-for="o in props.opciones" :key="String(o.valor)" :value="o.valor">{{ o.texto }}</option>

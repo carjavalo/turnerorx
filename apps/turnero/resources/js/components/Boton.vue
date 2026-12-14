@@ -90,7 +90,7 @@ const estiloRelieve = computed(() => ({
     >
         <span aria-hidden="true" class="relieve-sombra"></span>
         <span aria-hidden="true" class="relieve-canto"></span>
-        <span class="relieve-cara flex items-center justify-center gap-2.5" :class="tamanos[tamano]">
+        <span class="relieve-cara flex items-center justify-center gap-2.5 whitespace-nowrap" :class="tamanos[tamano]">
             <span v-if="cargando" aria-hidden="true" class="size-5 animate-spin rounded-full border-2 border-current/30 border-t-current"></span>
             <slot />
         </span>
@@ -115,11 +115,10 @@ const estiloRelieve = computed(() => ({
  * MIT License, Copyright (c) cssbuttons-io (cssbuttons.io)
  *
  * Adaptado: clases con prefijo `relieve-`, colores HUV por variable (--cara), hover solo con
- * puntero fino y sin movimiento con prefers-reduced-motion. Tiempos y curvas, iguales.
+ * puntero fino y sin movimiento con prefers-reduced-motion. Tiempos y curvas, iguales. El
+ * hover original aclaraba todo con brightness(110%); aquí la cara se oscurece levemente.
  */
-.relieve {
-    transition: filter 250ms;
-}
+
 .relieve-sombra,
 .relieve-canto {
     position: absolute;
@@ -142,16 +141,21 @@ const estiloRelieve = computed(() => ({
     background: var(--cara);
     color: var(--texto);
     transform: translateY(-4px);
-    transition: transform 600ms cubic-bezier(0.3, 0.7, 0.4, 1);
+    transition:
+        transform 600ms cubic-bezier(0.3, 0.7, 0.4, 1),
+        background-color 200ms var(--ease-salida);
 }
 
 @media (hover: hover) and (pointer: fine) {
-    .relieve:not(:disabled, [aria-disabled='true']):hover {
-        filter: brightness(110%);
+    /* Al pasar, la cara se oscurece un poco hacia el tono del canto (no se aclara a blanco). */
+    .relieve:not(:disabled, [aria-disabled='true']):hover .relieve-cara {
+        background: color-mix(in oklab, var(--cara) 90%, black);
     }
     .relieve:not(:disabled, [aria-disabled='true']):hover .relieve-cara {
         transform: translateY(-6px);
-        transition: transform 250ms cubic-bezier(0.3, 0.7, 0.4, 1.5);
+        transition:
+            transform 250ms cubic-bezier(0.3, 0.7, 0.4, 1.5),
+            background-color 200ms var(--ease-salida);
     }
     .relieve:not(:disabled, [aria-disabled='true']):hover .relieve-sombra {
         transform: translateY(4px);

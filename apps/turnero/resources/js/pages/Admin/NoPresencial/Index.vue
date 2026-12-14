@@ -77,16 +77,16 @@ function desconectar(): void {
                 <dt class="text-sm font-semibold tracking-wide text-white/80 uppercase">Fuera ahora</dt>
                 <dd class="font-display text-5xl font-bold tabular-nums">{{ activas.length }}</dd>
             </div>
-            <div class="flex flex-col gap-1 rounded-2xl border border-borde bg-white px-6 py-5">
+            <div class="flex flex-col gap-1 superficie rounded-2xl px-6 py-5">
                 <dt class="text-sm font-semibold tracking-wide text-tenue uppercase">Actividades hoy</dt>
                 <dd class="font-display text-5xl font-bold text-huv tabular-nums">{{ cifras.sesiones }}</dd>
                 <dd class="text-sm text-tenue">{{ cifras.correos }} por correo</dd>
             </div>
-            <div class="flex flex-col gap-1 rounded-2xl border border-borde bg-white px-6 py-5">
+            <div class="flex flex-col gap-1 superficie rounded-2xl px-6 py-5">
                 <dt class="text-sm font-semibold tracking-wide text-tenue uppercase">Tiempo total</dt>
                 <dd class="font-display text-4xl leading-tight font-bold whitespace-nowrap text-huv tabular-nums">{{ totalEnPalabras(cifras.total_segundos) }}</dd>
             </div>
-            <div class="flex flex-col gap-1 rounded-2xl border border-borde bg-white px-6 py-5">
+            <div class="flex flex-col gap-1 superficie rounded-2xl px-6 py-5">
                 <dt class="text-sm font-semibold tracking-wide text-tenue uppercase">Asesores</dt>
                 <dd class="font-display text-5xl font-bold text-huv tabular-nums">{{ cifras.asesores }}</dd>
             </div>

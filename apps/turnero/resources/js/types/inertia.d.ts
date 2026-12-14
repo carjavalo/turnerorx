@@ -31,6 +31,8 @@ export interface ItemMenu {
     titulo: string;
     url: string;
     icono: IconoMenu;
+    grupo: string;
+    descripcion: string;
     activo: boolean;
 }
 

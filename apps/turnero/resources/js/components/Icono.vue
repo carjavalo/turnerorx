@@ -2,7 +2,7 @@
 import type { IconoMenu } from '@/types/inertia';
 
 // Iconos de trazo (24×24, currentColor) para el menú y las acciones. Decorativos: el texto va al lado.
-export type NombreIcono = IconoMenu | 'salir' | 'menu' | 'cerrar' | 'ojo' | 'ojo-tachado' | 'alerta' | 'reloj' | 'buscar' | 'ticket' | 'check' | 'mas';
+export type NombreIcono = IconoMenu | 'salir' | 'menu' | 'cerrar' | 'ojo' | 'ojo-tachado' | 'alerta' | 'reloj' | 'buscar' | 'ticket' | 'check' | 'mas' | 'plegar' | 'desplegar' | 'sube' | 'baja';
 type Nombre = NombreIcono;
 
 defineProps<{ nombre: Nombre; tamano?: number }>();
@@ -30,6 +30,10 @@ const trazos: Record<Nombre, string[]> = {
     voz: ['M4 10v4h4l5 4V6l-5 4z', 'M16 9a4 4 0 0 1 0 6', 'M19 6.5a8 8 0 0 1 0 11'],
     llave: ['M8 15a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', 'M11 11h10', 'M17 11v3', 'M21 11v4'],
     mas: ['M12 5v14', 'M5 12h14'],
+    plegar: ['M3 4h18v16H3z', 'M9 4v16', 'M16 9l-3 3 3 3'],
+    desplegar: ['M3 4h18v16H3z', 'M9 4v16', 'M13 9l3 3-3 3'],
+    sube: ['M7 17L17 7', 'M9 7h8v8'],
+    baja: ['M7 7l10 10', 'M17 9v8H9'],
 };
 </script>
 

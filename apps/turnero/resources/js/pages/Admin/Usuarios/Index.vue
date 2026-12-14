@@ -146,6 +146,12 @@ function marcar(ids: number[], valor: boolean): void {
     seleccion.value = nueva;
 }
 
+// Hay cambios si la selección no es la que el usuario ya tenía (para avisar antes de cerrar).
+const seleccionCambiada = computed(() => {
+    const antes = new Set(asignando.value?.servicios ?? []);
+    return antes.size !== seleccion.value.size || [...seleccion.value].some((id) => !antes.has(id));
+});
+
 function cuantos(servicio: ServicioAsignable): number {
     return servicio.subservicios.filter((sub) => seleccion.value.has(sub.id)).length;
 }
@@ -231,6 +237,8 @@ function guardarServicios(): void {
 
     <Modal
         v-model="abierto"
+        :sucio="form.isDirty"
+        formulario="form-usuario"
         :titulo="editando ? `Editar ${editando.nombre_completo}` : 'Nuevo usuario'"
         ancho="lg"
         :descripcion="editando?.en_linea && !editando.es_actual ? 'Si cambia el usuario, el rol o la contraseña, su sesión abierta se cerrará.' : undefined"
@@ -251,14 +259,16 @@ function guardarServicios(): void {
             <CampoTexto v-model="form.password_confirmation" etiqueta="Repita la contraseña" tipo="password" autocompletar="new-password" />
             <p class="text-sm text-tenue sm:col-span-2">Mínimo 8 caracteres.{{ editando ? ' Déjela vacía para no cambiarla.' : '' }}</p>
         </form>
-        <template #acciones>
-            <Boton variante="fantasma" @click="abierto = false">Cancelar</Boton>
+        <template #acciones="{ cerrar }">
+            <Boton variante="fantasma" @click="cerrar">Cancelar</Boton>
             <Boton tipo="submit" form="form-usuario" :cargando="form.processing">{{ editando ? 'Guardar cambios' : 'Crear usuario' }}</Boton>
         </template>
     </Modal>
 
     <Modal
         v-model="asignacionAbierta"
+        :sucio="seleccionCambiada"
+        :guardar="guardarServicios"
         ancho="lg"
         :titulo="`Servicios de ${asignando?.nombre_completo ?? ''}`"
         descripcion="Los turnos de los servicios marcados podrán llegar a su caja."
@@ -294,9 +304,9 @@ function guardarServicios(): void {
                 </template>
             </div>
         </div>
-        <template #acciones>
+        <template #acciones="{ cerrar }">
             <span class="mr-auto self-center text-sm text-tenue">{{ seleccion.size }} {{ seleccion.size === 1 ? 'servicio' : 'servicios' }}</span>
-            <Boton variante="fantasma" @click="asignacionAbierta = false">Cancelar</Boton>
+            <Boton variante="fantasma" @click="cerrar">Cancelar</Boton>
             <Boton :cargando="guardandoServicios" @click="guardarServicios">Guardar</Boton>
         </template>
     </Modal>

@@ -90,7 +90,8 @@ const fecha = computed(() => ahora.value.toLocaleDateString('es-CO', { weekday: 
             </p>
         </header>
 
-        <main class="grid min-h-0 flex-1 grid-cols-[minmax(0,7fr)_minmax(0,5fr)] gap-10 px-14 pb-8">
+        <!-- Turnos 40 % · fotos y videos 60 % -->
+        <main class="grid min-h-0 flex-1 grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-10 px-14 pb-8">
             <section class="flex min-h-0 flex-col gap-8" aria-live="polite">
                 <PanelLlamado v-if="destacado" :key="destacado.clave" tv :codigo="destacado.codigo" :destino="`Caja ${destacado.caja ?? ''}`" />
                 <div v-else class="flex flex-col gap-3 rounded-[44px] bg-white/8 px-16 py-20">
@@ -100,10 +101,10 @@ const fecha = computed(() => ahora.value.toLocaleDateString('es-CO', { weekday: 
 
                 <div v-if="anteriores.length" class="flex flex-col gap-4">
                     <h2 class="text-xl font-semibold tracking-widest text-white/70 uppercase">Últimos llamados</h2>
-                    <ul class="grid grid-cols-2 gap-4">
-                        <li v-for="l in anteriores" :key="l.id" class="flex items-baseline justify-between rounded-3xl bg-white/10 px-8 py-5">
-                            <span class="font-display text-6xl font-bold tabular-nums">{{ l.codigo }}</span>
-                            <span class="font-display text-4xl font-semibold text-white/85">Caja {{ l.caja }}</span>
+                    <ul class="flex flex-col gap-3">
+                        <li v-for="l in anteriores" :key="l.id" class="flex items-baseline justify-between gap-6 rounded-3xl bg-white/10 px-8 py-4">
+                            <span class="font-display text-5xl font-bold whitespace-nowrap tabular-nums">{{ l.codigo }}</span>
+                            <span class="font-display text-4xl font-semibold whitespace-nowrap text-white/85">Caja {{ l.caja }}</span>
                         </li>
                     </ul>
                 </div>
@@ -112,7 +113,7 @@ const fecha = computed(() => ahora.value.toLocaleDateString('es-CO', { weekday: 
             <aside v-if="pantalla.multimedia.length" class="min-h-0" aria-hidden="true">
                 <RotadorMultimedia :archivos="pantalla.multimedia" />
             </aside>
-            <aside v-else class="flex flex-col justify-center gap-6 rounded-[44px] bg-white/6 px-14 py-12">
+            <aside v-else class="flex flex-col justify-center gap-6 rounded-[44px] bg-white/6 px-20 py-12">
                 <span class="font-display text-5xl leading-tight font-bold">Siga su turno desde el celular</span>
                 <span class="text-3xl leading-snug text-white/80">Escanee el código de su ticket para ver cuántos turnos faltan.</span>
             </aside>

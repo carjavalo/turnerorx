@@ -2,9 +2,13 @@
 import { Head, router } from '@inertiajs/vue3';
 import { computed, reactive, ref } from 'vue';
 import Boton from '@/components/Boton.vue';
+import CampoTexto from '@/components/CampoTexto.vue';
+import FiltroMultiple from '@/components/FiltroMultiple.vue';
 import BarrasHorizontales from '@/components/graficos/BarrasHorizontales.vue';
 import BarrasVerticales from '@/components/graficos/BarrasVerticales.vue';
 import Cifra from '@/components/graficos/Cifra.vue';
+import Dona from '@/components/graficos/Dona.vue';
+import Linea from '@/components/graficos/Linea.vue';
 import Tarjeta from '@/components/Tarjeta.vue';
 import AdminLayout from '@/layouts/AdminLayout.vue';
 import { duracion, duracionEnPalabras, totalEnPalabras } from '@/lib/tiempo';
@@ -36,6 +40,20 @@ const atajos: { texto: string; desde: () => Date }[] = [
     { texto: '30 días', desde: () => new Date(Date.now() - 29 * 86400000) },
     { texto: 'Este mes', desde: () => new Date(new Date().getFullYear(), new Date().getMonth(), 1) },
 ];
+// El atajo que coincide con el rango consultado se marca como elegido.
+const atajoActivo = computed(() => atajos.find((a) => iso(a.desde()) === props.filtro.desde && iso(new Date()) === props.filtro.hasta)?.texto ?? null);
+// Hay algo editado que todavía no se consultó.
+const pendiente = computed(
+    () =>
+        form.desde !== props.filtro.desde ||
+        form.hasta !== props.filtro.hasta ||
+        [...form.servicios].sort().join() !== [...props.filtro.servicios].sort().join() ||
+        [...form.asesores].sort().join() !== [...props.filtro.asesores].sort().join(),
+);
+function rango(): string {
+    const f = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' });
+    return props.filtro.desde === props.filtro.hasta ? f(props.filtro.desde) : `${f(props.filtro.desde)} – ${f(props.filtro.hasta)}`;
+}
 function atajo(desde: Date): void {
     form.desde = iso(desde);
     form.hasta = iso(new Date());
@@ -56,19 +74,53 @@ const consulta = computed(() => {
     return q.toString();
 });
 const filtrosActivos = computed(() => props.filtro.servicios.length + props.filtro.asesores.length);
-const dias = computed(() =>
-    props.metricas.por_dia.map((d) => {
-        const fecha = new Date(`${d.dia}T12:00:00`);
-        return { etiqueta: `${fecha.getDate()}`, valor: d.total, detalle: `${fecha.toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric', month: 'short' })} · ${d.atendidos} atendidos` };
-    }),
-);
-const horas = computed(() => props.metricas.por_hora.map((h) => ({ etiqueta: `${h.hora}`, valor: h.total, detalle: `de ${h.hora}:00 a ${h.hora}:59` })));
+const fechaDia = (d: string) => new Date(`${d}T12:00:00`);
+const lineaDias = computed(() => ({
+    etiquetas: props.metricas.por_dia.map((d) => `${fechaDia(d.dia).getDate()}`),
+    detalles: props.metricas.por_dia.map((d) => fechaDia(d.dia).toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'short' })),
+    series: [
+        { nombre: 'Sacados', valores: props.metricas.por_dia.map((d) => d.total) },
+        { nombre: 'Atendidos', valores: props.metricas.por_dia.map((d) => d.atendidos) },
+    ],
+}));
+// Con pocas horas con turnos, se agrega una hora vacía a cada lado para que se lea la forma.
+const lineaHoras = computed(() => {
+    const conteo = new Map(props.metricas.por_hora.map((h) => [h.hora, h.total]));
+    const horas = [...conteo.keys()];
+    if (horas.length === 0) {
+        return { etiquetas: [], detalles: [], series: [{ nombre: 'Turnos', valores: [] }] };
+    }
+    const corto = horas.length < 3;
+    const desde = Math.max(0, Math.min(...horas) - (corto ? 1 : 0));
+    const hasta = Math.min(23, Math.max(...horas) + (corto ? 1 : 0));
+    const rango = Array.from({ length: hasta - desde + 1 }, (_, i) => desde + i);
+    return {
+        etiquetas: rango.map((h) => `${h}h`),
+        detalles: rango.map((h) => `de ${h}:00 a ${h}:59`),
+        series: [{ nombre: 'Turnos', valores: rango.map((h) => conteo.get(h) ?? 0) }],
+    };
+});
+const horaPico = computed(() => {
+    const h = [...props.metricas.por_hora].sort((a, b) => b.total - a.total)[0];
+    return h && h.total > 0 ? `La hora con más turnos fue de ${h.hora}:00 a ${h.hora}:59 (${h.total}).` : 'Turnos sacados por hora del día';
+});
+const resultado = computed(() => {
+    const x = props.metricas.resumen;
+    const otros = Math.max(0, x.total - x.atendidos - x.cancelados - x.en_espera - x.en_atencion);
+    return [
+        { clave: 'atendidos', etiqueta: 'Atendidos', valor: x.atendidos },
+        { clave: 'cancelados', etiqueta: 'Cancelados', valor: x.cancelados },
+        { clave: 'espera', etiqueta: 'Quedaron sin atender', valor: x.en_espera },
+        { clave: 'atencion', etiqueta: 'En atención', valor: x.en_atencion },
+        { clave: 'otros', etiqueta: 'Aplazados u otros', valor: otros },
+    ];
+});
+const porServicio = computed(() => props.metricas.por_servicio.map((s) => ({ clave: s.id, etiqueta: s.nombre, valor: s.total })));
 const nombresDia = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
 const semana = computed(() => props.metricas.por_dia_semana.map((d) => ({ etiqueta: nombresDia[d.dia - 1] ?? '', valor: d.total })));
 const noPresencial = computed(() =>
     props.metricas.no_presencial.por_asesor.map((a) => ({ clave: a.id, etiqueta: a.nombre, valor: a.total_segundos, texto: `${totalEnPalabras(a.total_segundos)} · ${a.sesiones}` })),
 );
-const campo = 'min-h-12 rounded-xl border border-borde bg-white px-4 text-[17px] font-normal outline-none focus-visible:border-huv focus-visible:ring-4 focus-visible:ring-huv/15';
 </script>
 
 <template>
@@ -86,41 +138,37 @@ const campo = 'min-h-12 rounded-xl border border-borde bg-white px-4 text-[17px]
             </div>
         </header>
 
-        <form class="flex flex-col gap-4 rounded-2xl border border-borde bg-white p-5" @submit.prevent="aplicar">
-            <div class="flex flex-wrap items-end gap-3">
-                <label class="flex flex-col gap-1.5 text-sm font-semibold">Desde <input v-model="form.desde" type="date" :max="form.hasta" :class="campo" /></label>
-                <label class="flex flex-col gap-1.5 text-sm font-semibold">Hasta <input v-model="form.hasta" type="date" :min="form.desde" :class="campo" /></label>
-                <Boton tipo="submit" :cargando="cargando">Consultar</Boton>
-                <span class="mx-1 hidden h-8 w-px bg-borde sm:block" aria-hidden="true"></span>
-                <Boton v-for="a in atajos" :key="a.texto" variante="suave" tamano="sm" @click="atajo(a.desde())">{{ a.texto }}</Boton>
+        <form class="superficie flex flex-col gap-4 rounded-2xl p-5" @submit.prevent="aplicar">
+            <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-[repeat(4,minmax(0,1fr))_auto] xl:items-start">
+                <CampoTexto v-model="form.desde" etiqueta="Desde" tipo="date" :max="form.hasta" />
+                <CampoTexto v-model="form.hasta" etiqueta="Hasta" tipo="date" :min="form.desde" />
+                <FiltroMultiple v-model="form.servicios" etiqueta="Servicios" todos="Todos los servicios" :opciones="opciones.servicios" />
+                <FiltroMultiple v-model="form.asesores" etiqueta="Asesores" todos="Todos los asesores" :opciones="opciones.asesores" />
+                <Boton tipo="submit" :cargando="cargando" :variante="pendiente ? 'primario' : 'secundario'" class="sm:col-span-2 xl:col-span-1">Consultar</Boton>
             </div>
-            <details class="group" :open="filtrosActivos > 0">
-                <summary class="cursor-pointer text-[15px] font-semibold text-huv select-none">
-                    Filtrar por servicio o asesor<span v-if="filtrosActivos"> · {{ filtrosActivos }} elegido{{ filtrosActivos === 1 ? '' : 's' }}</span>
-                </summary>
-                <div class="mt-4 grid gap-6 md:grid-cols-2">
-                    <fieldset class="flex flex-col gap-2">
-                        <legend class="pb-2 text-sm font-semibold">Servicios</legend>
-                        <div class="flex max-h-56 flex-col gap-1 overflow-y-auto">
-                            <label v-for="s in opciones.servicios" :key="s.id" class="flex items-center gap-3 rounded-lg px-2 py-1.5 text-[15px] hover:bg-huv-suave">
-                                <input v-model="form.servicios" type="checkbox" :value="s.id" class="size-5 accent-huv" />{{ s.nombre }}
-                            </label>
-                        </div>
-                    </fieldset>
-                    <fieldset class="flex flex-col gap-2">
-                        <legend class="pb-2 text-sm font-semibold">Asesores</legend>
-                        <div class="flex max-h-56 flex-col gap-1 overflow-y-auto">
-                            <label v-for="a in opciones.asesores" :key="a.id" class="flex items-center gap-3 rounded-lg px-2 py-1.5 text-[15px] hover:bg-huv-suave">
-                                <input v-model="form.asesores" type="checkbox" :value="a.id" class="size-5 accent-huv" />{{ a.nombre }}
-                            </label>
-                        </div>
-                    </fieldset>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-1 rounded-xl bg-fondo p-1" role="group" aria-label="Rangos rápidos">
+                    <button
+                        v-for="a in atajos"
+                        :key="a.texto"
+                        type="button"
+                        class="pulsable min-h-9 rounded-lg px-3.5 text-sm transition-colors duration-150"
+                        :class="atajoActivo === a.texto ? 'bg-white font-semibold text-huv shadow-superficie' : 'font-medium text-tenue hover:text-tinta'"
+                        :aria-pressed="atajoActivo === a.texto"
+                        @click="atajo(a.desde())"
+                    >
+                        {{ a.texto }}
+                    </button>
                 </div>
-                <div class="mt-4 flex gap-3">
-                    <Boton tipo="submit" variante="secundario" :cargando="cargando">Aplicar filtros</Boton>
-                    <Boton v-if="filtrosActivos" variante="fantasma" @click="limpiarFiltros">Quitar filtros</Boton>
-                </div>
-            </details>
+                <p class="flex flex-wrap items-center gap-2 text-sm text-tenue" aria-live="polite">
+                    <span v-if="pendiente" class="rounded-full bg-naranja-suave px-2.5 py-0.5 font-semibold text-naranja-tinta">Cambios sin consultar</span>
+                    <span>Mostrando <strong class="text-tinta">{{ rango() }}</strong></span>
+                    <template v-if="filtrosActivos">
+                        <span>· {{ filtrosActivos }} filtro{{ filtrosActivos === 1 ? '' : 's' }}</span>
+                        <button type="button" class="pulsable rounded-md px-2 py-1 font-semibold text-huv hover:bg-huv-suave" @click="limpiarFiltros">Quitar filtros</button>
+                    </template>
+                </p>
+            </div>
         </form>
 
         <dl class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
@@ -131,20 +179,29 @@ const campo = 'min-h-12 rounded-xl border border-borde bg-white px-4 text-[17px]
             <Cifra rotulo="Transferidos" :valor="r.transferidos" :detalle="`${r.cancelados} cancelados · ${r.en_espera} sin atender`" />
         </dl>
 
-        <Tarjeta titulo="Turnos por día" :detalle="`${metricas.por_dia.length} días`">
-            <BarrasVerticales titulo="Turnos sacados por día" :datos="dias" />
+        <Tarjeta titulo="Turnos por día" :detalle="`Sacados frente a atendidos · ${metricas.por_dia.length} días`">
+            <Linea titulo="Turnos sacados y atendidos por día" :etiquetas="lineaDias.etiquetas" :detalles="lineaDias.detalles" :series="lineaDias.series" :marcar-maximo="false" />
         </Tarjeta>
 
         <div class="grid items-start gap-6 lg:grid-cols-2">
-            <Tarjeta titulo="Horas pico" detalle="Turnos sacados por hora del día">
-                <BarrasVerticales titulo="Turnos por hora del día" :datos="horas" :cada-etiqueta="1" />
+            <Tarjeta titulo="¿Qué pasó con los turnos?" detalle="Cómo terminó cada turno del periodo">
+                <Dona titulo="Turnos por resultado" :datos="resultado" />
+            </Tarjeta>
+            <Tarjeta titulo="Turnos por servicio" detalle="Parte de cada servicio en el total">
+                <Dona titulo="Turnos por servicio" :datos="porServicio" />
+            </Tarjeta>
+        </div>
+
+        <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+            <Tarjeta titulo="Horas pico" :detalle="horaPico">
+                <Linea titulo="Turnos sacados por hora del día" :etiquetas="lineaHoras.etiquetas" :detalles="lineaHoras.detalles" :series="lineaHoras.series" :cada-etiqueta="2" />
             </Tarjeta>
             <Tarjeta titulo="Por día de la semana" detalle="Turnos sacados">
                 <BarrasVerticales titulo="Turnos por día de la semana" :datos="semana" :cada-etiqueta="1" />
             </Tarjeta>
         </div>
 
-        <Tarjeta titulo="Por servicio">
+        <Tarjeta titulo="Detalle por servicio">
             <p v-if="metricas.por_servicio.length === 0" class="text-[15px] text-tenue">Sin turnos en este periodo.</p>
             <div v-else class="overflow-x-auto">
                 <table class="w-full text-left text-[15px]">

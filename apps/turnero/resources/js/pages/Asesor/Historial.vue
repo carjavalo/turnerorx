@@ -76,17 +76,17 @@ const etiquetas: Record<FilaHistorial['estado'], { texto: string; clase: string 
                 <dd class="font-display text-5xl font-bold tabular-nums">{{ cifras.atendidos }}</dd>
                 <dd class="text-sm text-white/80">{{ cifras.prioritarios }} prioritario{{ cifras.prioritarios === 1 ? '' : 's' }}</dd>
             </div>
-            <div class="flex flex-col gap-1 rounded-2xl border border-borde bg-white px-6 py-5">
+            <div class="flex flex-col gap-1 superficie rounded-2xl px-6 py-5">
                 <dt class="text-sm font-semibold tracking-wide text-tenue uppercase">Tiempo promedio</dt>
                 <dd class="font-display text-5xl font-bold text-huv tabular-nums">{{ duracion(cifras.promedio_segundos) }}</dd>
                 <dd class="text-sm text-tenue">minutos por atención</dd>
             </div>
-            <div class="flex flex-col gap-1 rounded-2xl border border-borde bg-white px-6 py-5">
+            <div class="flex flex-col gap-1 superficie rounded-2xl px-6 py-5">
                 <dt class="text-sm font-semibold tracking-wide text-tenue uppercase">Aplazados</dt>
                 <dd class="font-display text-5xl font-bold text-huv tabular-nums">{{ cifras.aplazados }}</dd>
                 <dd class="text-sm text-tenue">siguen aplazados</dd>
             </div>
-            <div class="flex flex-col gap-1 rounded-2xl border border-borde bg-white px-6 py-5">
+            <div class="flex flex-col gap-1 superficie rounded-2xl px-6 py-5">
                 <dt class="text-sm font-semibold tracking-wide text-tenue uppercase">Transferidos</dt>
                 <dd class="font-display text-5xl font-bold text-huv tabular-nums">{{ cifras.transferidos }}</dd>
                 <dd class="text-sm text-tenue">a otro servicio</dd>

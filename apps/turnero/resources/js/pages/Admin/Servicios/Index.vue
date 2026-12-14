@@ -170,7 +170,7 @@ const eliminacion = useEliminar('/admin/servicios');
         </template>
     </Tabla>
 
-    <Modal v-model="abierto" ancho="lg" :titulo="editando ? `Editar ${editando.nombre}` : form.nivel === 'subservicio' ? 'Nuevo subservicio' : 'Nuevo servicio'">
+    <Modal v-model="abierto" ancho="lg" :sucio="form.isDirty" formulario="form-servicio" :titulo="editando ? `Editar ${editando.nombre}` : form.nivel === 'subservicio' ? 'Nuevo subservicio' : 'Nuevo servicio'">
         <form id="form-servicio" class="grid gap-4 sm:grid-cols-[1fr_9rem]" novalidate @submit.prevent="guardar">
             <CampoTexto v-model="form.nombre" etiqueta="Nombre" :error="form.errors.nombre" required />
             <CampoTexto v-model="form.codigo" etiqueta="Código" :error="form.errors.codigo" maxlength="10" autocapitalize="characters" class="uppercase" />
@@ -198,8 +198,8 @@ const eliminacion = useEliminar('/admin/servicios');
             </div>
         </form>
         <p v-if="agrupa" class="text-sm text-tenue">Este servicio agrupa subservicios: no puede convertirse en subservicio.</p>
-        <template #acciones>
-            <Boton variante="fantasma" @click="abierto = false">Cancelar</Boton>
+        <template #acciones="{ cerrar }">
+            <Boton variante="fantasma" @click="cerrar">Cancelar</Boton>
             <Boton tipo="submit" form="form-servicio" :cargando="form.processing">{{ editando ? 'Guardar cambios' : 'Crear' }}</Boton>
         </template>
     </Modal>
