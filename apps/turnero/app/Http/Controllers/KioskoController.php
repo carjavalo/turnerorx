@@ -33,7 +33,7 @@ final class KioskoController extends Controller
     public function store(Request $request, EmitirTurno $emitir): JsonResponse
     {
         $datos = $request->validate([
-            'servicio_id' => ['required', 'integer', Rule::exists('servicios', 'id')],
+            'servicio_id' => ['required', 'integer', Rule::exists('servicios', 'id')->withoutTrashed()],
             'prioridad' => ['nullable', Rule::in(['normal', 'prioritaria'])],
         ], [], ['servicio_id' => 'servicio', 'prioridad' => 'tipo de atención']);
 

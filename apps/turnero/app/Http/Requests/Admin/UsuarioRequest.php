@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use App\Modules\Auth\Enums\Rol;
 use App\Modules\Auth\Models\User;
+use App\Shared\Validation\UnicoConPapelera;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -20,10 +21,10 @@ class UsuarioRequest extends FormRequest
 
         return [
             'nombre_completo' => ['required', 'string', 'max:255'],
-            'nombre_usuario' => ['required', 'string', 'max:50', 'regex:/^[A-Za-z0-9._-]+$/', Rule::unique('users', 'nombre_usuario')->ignore($id)],
+            'nombre_usuario' => ['required', 'string', 'max:50', 'regex:/^[A-Za-z0-9._-]+$/', new UnicoConPapelera('users', 'nombre_usuario', $id)],
             'rol' => ['required', Rule::enum(Rol::class)],
-            'cedula' => ['nullable', 'string', 'max:20', 'regex:/^[0-9A-Za-z.\- ]+$/', Rule::unique('users', 'cedula')->ignore($id)],
-            'correo_electronico' => ['nullable', 'email', 'max:255', Rule::unique('users', 'correo_electronico')->ignore($id)],
+            'cedula' => ['nullable', 'string', 'max:20', 'regex:/^[0-9A-Za-z.\- ]+$/', new UnicoConPapelera('users', 'cedula', $id)],
+            'correo_electronico' => ['nullable', 'email', 'max:255', new UnicoConPapelera('users', 'correo_electronico', $id)],
             // Obligatoria al crear; al editar, vacía = no cambia.
             'password' => [$id === null ? 'required' : 'nullable', 'string', 'confirmed', Password::min(8)],
         ];

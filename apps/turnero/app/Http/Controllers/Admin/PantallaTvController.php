@@ -112,7 +112,7 @@ final class PantallaTvController extends Controller
     public function destroy(Multimedia $multimedia, EliminarMultimedia $eliminar): RedirectResponse
     {
         $eliminar($multimedia);
-        Inertia::flash('exito', "«{$multimedia->nombre}» eliminado.");
+        Inertia::flash('exito', "«{$multimedia->nombre}» eliminado. Si fue un error, restáurelo desde la Papelera.");
 
         return back();
     }

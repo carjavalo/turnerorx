@@ -9,6 +9,7 @@ import BarrasVerticales from '@/components/graficos/BarrasVerticales.vue';
 import Cifra from '@/components/graficos/Cifra.vue';
 import Dona from '@/components/graficos/Dona.vue';
 import Linea from '@/components/graficos/Linea.vue';
+import TablaCorreos from '@/components/noPresencial/TablaCorreos.vue';
 import Tarjeta from '@/components/Tarjeta.vue';
 import AdminLayout from '@/layouts/AdminLayout.vue';
 import { duracion, duracionEnPalabras, totalEnPalabras } from '@/lib/tiempo';
@@ -259,7 +260,17 @@ const noPresencial = computed(() =>
             titulo="Canal no presencial"
             :detalle="`${metricas.no_presencial.sesiones} actividades · ${metricas.no_presencial.correos} por correo · ${totalEnPalabras(metricas.no_presencial.total_segundos)} fuera de la ventanilla`"
         >
+            <dl v-if="metricas.no_presencial.correos > 0" class="mb-2 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <Cifra rotulo="Esperó en la bandeja" :valor="duracionEnPalabras(metricas.no_presencial.correo.espera_promedio)" detalle="promedio, de la llegada a que lo tomaron" />
+                <Cifra rotulo="Atención" :valor="duracionEnPalabras(metricas.no_presencial.correo.atencion_promedio)" detalle="promedio, desde que lo tomaron" />
+                <Cifra rotulo="Llegada a atendido" :valor="duracionEnPalabras(metricas.no_presencial.correo.resolucion_promedio)" detalle="promedio del tiempo total" destacada />
+                <Cifra rotulo="El más largo" :valor="duracionEnPalabras(metricas.no_presencial.correo.resolucion_maxima)" detalle="de la llegada a atendido" />
+            </dl>
             <BarrasHorizontales :datos="noPresencial" vacio="Nadie registró actividades no presenciales en este periodo." />
+        </Tarjeta>
+
+        <Tarjeta v-if="metricas.no_presencial.correos > 0" titulo="Correo por correo" detalle="Quién atendió cada correo, cuándo llegó, cuándo quedó atendido y cuánto tardó.">
+            <TablaCorreos :correos="metricas.no_presencial.correos_detalle" :total="metricas.no_presencial.correos" />
         </Tarjeta>
     </div>
 </template>

@@ -70,8 +70,11 @@ class PantallaTvAdminTest extends TestCase
         $this->get("/tv/multimedia/{$segundo->id}")->assertOk()->assertHeader('Content-Type', 'image/png');
 
         $this->delete("/admin/tv/multimedia/{$primero->id}");
-        Storage::disk('local')->assertMissing($primero->archivo);
+        // A la Papelera: deja la TV pero el archivo se conserva para poder restaurarlo.
+        Storage::disk('local')->assertExists($primero->archivo);
+        $this->assertSoftDeleted($primero);
         $this->assertSame(1, Multimedia::query()->count());
+        $this->getJson('/tv/estado')->assertJsonCount(1, 'data.pantalla.multimedia');
     }
 
     #[Test]

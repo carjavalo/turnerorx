@@ -86,3 +86,16 @@ Registro conciso de las decisiones clave derivadas de la auditoría de UBA y Fis
 - **Decisión:** `composer check` (validación, Pint en modo verificación, Larastan nivel 6 y PHPUnit, incluido `ArchitectureTest`) debe pasar para cerrar cualquier tarea. Sin `baseline` ni `@phpstan-ignore`. El nivel de Larastan se reevalúa al terminar F1.
 - **Alternativas descartadas:** Solo Pint y PHPUnit; revisión manual de dependencias.
 - **Consecuencias:** Los errores de tipo y de acoplamiento se detectan antes de revisar el código.
+
+## ADR-13: Borrado lógico y Papelera
+- **Contexto:** Eliminar un usuario, un servicio, una caja, una foto de la TV o un turno (el reinicio de emergencia) lo borraba de la base. Ante un error o un incidente no había forma de recuperarlo ni de saber quién lo hizo.
+- **Decisión:**
+  - **Qué:** `users`, `servicios`, `cajas`, `multimedia` y `turnos` usan `SoftDeletes` (trait `App\Shared\Database\BorradoLogico`). `deleted_at` es el «está eliminado» (nulo = vigente) y además dice cuándo; `eliminado_por` dice quién. Nada se borra con `forceDelete`.
+  - **Consultas:** las normales no ven lo eliminado. Las relaciones hacia el pasado (`Turno::servicio`, `TurnoHistorial::caja`, `SesionNoPresencial::asesor`, etc.) y los nombres de los reportes sí lo incluyen, para que el historial siga diciendo quién y qué.
+  - **Validación:** `exists` excluye lo eliminado (no se puede elegir un servicio en la papelera). `UnicoConPapelera` mantiene ocupados los valores únicos de lo eliminado y pide restaurarlo en lugar de crear un duplicado.
+  - **Turnos:** el índice de numeración diaria incluye `vigente` (1 o nulo), así un turno eliminado deja libre su número y el reinicio vuelve a empezar en 1. Restaurar solo vale para turnos de hoy cuyo número siga libre; uno llamado vuelve como pendiente.
+  - **Lo que hacía la base:** al eliminar un usuario se cierran sus sesiones, se sueltan sus cajas y se cierra su actividad no presencial (evento `UsuarioEliminado`). Las asignaciones a servicios y los archivos de la TV se conservan para poder restaurar.
+  - **Papelera** (`/admin/papelera`, solo administrador): lista por tipo con quién y cuándo, y botón Restaurar. Un subservicio necesita a su padre vigente; una foto, su archivo.
+  - Se mantienen las reglas de negocio de antes (no eliminar con turnos, con subservicios, al último administrador ni a sí mismo).
+- **Alternativas descartadas:** Una columna booleana `is_deleted` (no dice cuándo ni quién y Laravel no la filtra sola); tablas de respaldo aparte (duplican el esquema).
+- **Consecuencias:** Toda consulta nueva sobre estas tablas debe decidir si incluye lo eliminado. Vaciar la papelera, si algún día hace falta, será una tarea aparte con su propia confirmación.

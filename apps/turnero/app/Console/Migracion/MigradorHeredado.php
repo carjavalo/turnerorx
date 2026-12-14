@@ -2,6 +2,7 @@
 
 namespace App\Console\Migracion;
 
+use App\Modules\NonPresencial\Models\SesionNoPresencial;
 use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Support\Carbon;
@@ -475,6 +476,7 @@ final class MigradorHeredado
                 default => max(0, (int) $inicio->diffInSeconds($fin)),
             };
 
+            $recibido = $gmail && ($n->fecha_recepcion_correo ?? null) !== null ? Carbon::parse($n->fecha_recepcion_correo) : null;
             $nuevoId = (int) $this->nuevo->table('sesiones_no_presenciales')->insertGetId([
                 'user_id' => $usuario,
                 'actividad' => (string) $n->actividad,
@@ -485,7 +487,9 @@ final class MigradorHeredado
                 'gmail_message_id' => $mensaje,
                 'remitente' => $gmail ? $this->recortar($n->remitente ?? null, 250) : null,
                 'asunto' => $gmail ? $this->recortar($n->asunto ?? null, 250) : null,
-                'fecha_recepcion_correo' => $gmail ? ($n->fecha_recepcion_correo ?? null) : null,
+                'fecha_recepcion_correo' => $recibido,
+                'espera_segundos' => SesionNoPresencial::desdeLaLlegada($recibido, $inicio),
+                'resolucion_segundos' => SesionNoPresencial::desdeLaLlegada($recibido, $fin ?? $inicio),
                 'created_at' => $n->created_at ?? $inicio,
                 'updated_at' => $n->updated_at ?? $inicio,
             ]);

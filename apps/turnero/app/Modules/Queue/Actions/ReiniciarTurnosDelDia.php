@@ -12,11 +12,11 @@ use Illuminate\Support\Facades\DB;
 /**
  * Reinicio de emergencia de los turnos de hoy (F4-A02).
  *
- * Como el heredado, borra los turnos y conserva turno_historial; además cada borrado deja
- * en el historial quién reinició y con qué alcance. Se borran uno por uno (no con un
- * DELETE masivo) para que el observador registre cada uno.
+ * Como el heredado, saca los turnos de la cola y conserva turno_historial; además cada
+ * uno deja en el historial quién reinició y con qué alcance. Pasan a la Papelera (ADR-13),
+ * uno por uno (no con un UPDATE masivo) para que el observador registre cada uno.
  *
- * La numeración sigue el máximo de los turnos que quedan: si se borran todos los de un
+ * La numeración sigue el máximo de los turnos vigentes: si se eliminan todos los de un
  * servicio, vuelve a empezar en 1, como en el heredado.
  */
 final class ReiniciarTurnosDelDia

@@ -101,9 +101,9 @@ class PantallasTest extends TestCase
             ->where('auth.usuario.nombre_completo', 'Laura Gómez')
             ->where('auth.usuario.rol', 'Administrador')
             ->missing('auth.usuario.password')
-            ->has('navegacion', 11)
+            ->has('navegacion', 12)
             ->where('navegacion.5.titulo', 'Pantalla TV')
-            ->where('navegacion.7.titulo', 'No presencial')
+            ->where('navegacion.8.titulo', 'No presencial')
             ->where('navegacion.0.titulo', 'Panel')
             ->where('navegacion.0.activo', true)
             ->where('navegacion.1.titulo', 'Turnos de hoy')
@@ -129,7 +129,7 @@ class PantallasTest extends TestCase
     public function el_menu_incluye_una_seccion_en_cuanto_su_ruta_existe(): void
     {
         $todas = (new NavegacionPorRol)->para(Rol::Administrador, Request::create('/admin'));
-        $this->assertSame(['Panel', 'Turnos de hoy', 'Servicios', 'Cajas', 'Usuarios', 'Pantalla TV', 'Voz', 'No presencial', 'Reportes', 'Sesiones', 'Soporte'], array_column($todas, 'titulo'));
+        $this->assertSame(['Panel', 'Turnos de hoy', 'Servicios', 'Cajas', 'Usuarios', 'Pantalla TV', 'Voz', 'Papelera', 'No presencial', 'Reportes', 'Sesiones', 'Soporte'], array_column($todas, 'titulo'));
 
         // Con solo la ruta del panel registrada, el menú solo trae el panel.
         $rutas = new RouteCollection;

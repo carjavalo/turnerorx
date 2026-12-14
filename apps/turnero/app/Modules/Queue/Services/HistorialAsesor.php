@@ -33,7 +33,7 @@ final class HistorialAsesor
             ->where('datos_adicionales->transferencia->asesor_id', $asesorId)
             ->get();
 
-        $nombres = Servicio::query()->with('padre')->get()->mapWithKeys(fn (Servicio $s) => [
+        $nombres = Servicio::withTrashed()->with('padre')->get()->mapWithKeys(fn (Servicio $s) => [
             $s->id => $s->padre === null ? $s->nombre : "{$s->padre->nombre} · {$s->nombre}",
         ]);
 

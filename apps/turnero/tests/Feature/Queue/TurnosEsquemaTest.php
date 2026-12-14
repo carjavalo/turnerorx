@@ -98,7 +98,7 @@ class TurnosEsquemaTest extends TestCase
         $this->assertSame('pendiente', $historial[1]->datos_adicionales['valores_anteriores']['estado'] ?? null);
         $this->assertArrayNotHasKey('updated_at', $historial[1]->datos_adicionales['cambios'] ?? []);
         $this->assertSame(3, $historial[2]->numero);
-        $this->assertModelMissing($turno);
+        $this->assertSoftDeleted($turno);
     }
 
     #[Test]

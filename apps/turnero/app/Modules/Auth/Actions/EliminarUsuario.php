@@ -3,15 +3,19 @@
 namespace App\Modules\Auth\Actions;
 
 use App\Modules\Auth\Enums\Rol;
+use App\Modules\Auth\Events\UsuarioEliminado;
 use App\Modules\Auth\Models\User;
 use App\Shared\Contracts\UsoEnTurnos;
 use App\Shared\Exceptions\BusinessRuleException;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Elimina un usuario (F4-C02). No se puede eliminar a sí mismo ni al último administrador.
- * Si atendió turnos (F4-Q01) no se elimina: el historial debe decir quién atendió.
- * Si tenía una sesión abierta, su siguiente petición ya no lo encuentra y vuelve al login.
+ * Elimina un usuario (F4-C02): pasa a la Papelera (ADR-13) y se puede restaurar. No se
+ * puede eliminar a sí mismo ni al último administrador. Si atendió turnos (F4-Q01) no se
+ * elimina: el historial debe decir quién atendió.
+ *
+ * Se cierran sus sesiones (no vuelve a entrar), se sueltan sus cajas y se cierra su
+ * actividad no presencial (UsuarioEliminado), lo que antes hacía la base al borrarlo.
  */
 final class EliminarUsuario
 {
@@ -46,6 +50,9 @@ final class EliminarUsuario
             }
 
             $usuario->delete();
+            DB::table('sessions')->where('user_id', $usuario->id)->delete();
+            $usuario->forceFill(['session_id' => null])->saveQuietly();
+            UsuarioEliminado::dispatch($usuario);
         });
     }
 }

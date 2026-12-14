@@ -25,7 +25,7 @@ export interface IntervalosPolling {
     asesor: number;
 }
 
-export type IconoMenu = 'panel' | 'servicios' | 'cajas' | 'usuarios' | 'tv' | 'reportes' | 'estacion' | 'bandeja' | 'ticket' | 'llave' | 'soporte' | 'voz';
+export type IconoMenu = 'panel' | 'servicios' | 'cajas' | 'usuarios' | 'tv' | 'reportes' | 'estacion' | 'bandeja' | 'ticket' | 'llave' | 'soporte' | 'voz' | 'papelera';
 
 export interface ItemMenu {
     titulo: string;

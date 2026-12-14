@@ -36,7 +36,7 @@ final class TurnosDelDiaController extends Controller
         $hoy = Carbon::today()->toDateString();
         $servicios = Servicio::query()->with('padre')->orderBy('nombre')->get();
         $nombres = $servicios->mapWithKeys(fn (Servicio $s) => [$s->id => $s->padre === null ? $s->nombre : "{$s->padre->nombre} · {$s->nombre}"]);
-        $asesores = User::query()->pluck('nombre_completo', 'id');
+        $asesores = User::withTrashed()->pluck('nombre_completo', 'id');
 
         $turnos = Turno::query()
             ->with('caja')
@@ -90,7 +90,7 @@ final class TurnosDelDiaController extends Controller
     {
         $datos = $request->validate([
             'alcance' => ['required', Rule::enum(AlcanceReinicio::class)],
-            'servicio_id' => ['nullable', 'required_if:alcance,servicio', 'integer', 'exists:servicios,id'],
+            'servicio_id' => ['nullable', 'required_if:alcance,servicio', 'integer', Rule::exists('servicios', 'id')->withoutTrashed()],
             'confirmacion' => ['required', 'in:REINICIAR'],
         ], [
             'confirmacion.in' => 'Escriba REINICIAR para confirmar.',
@@ -102,7 +102,7 @@ final class TurnosDelDiaController extends Controller
         $yo = $request->user();
 
         $borrados = $reiniciar($alcance, $alcance === AlcanceReinicio::Servicio ? (int) $datos['servicio_id'] : null, $yo->id);
-        Inertia::flash('exito', $borrados === 1 ? 'Se borró 1 turno. El historial lo conserva.' : "Se borraron {$borrados} turnos. El historial los conserva.");
+        Inertia::flash('exito', $borrados === 1 ? 'Se borró 1 turno. Queda en la Papelera y en el historial.' : "Se borraron {$borrados} turnos. Quedan en la Papelera y en el historial.");
 
         return redirect()->route('admin.turnos.index');
     }

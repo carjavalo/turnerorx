@@ -83,7 +83,7 @@ class TurnoHistorial extends Model
      */
     public function servicio(): BelongsTo
     {
-        return $this->belongsTo(Servicio::class, 'servicio_id');
+        return $this->belongsTo(Servicio::class, 'servicio_id')->withTrashed();
     }
 
     /**
@@ -91,7 +91,7 @@ class TurnoHistorial extends Model
      */
     public function caja(): BelongsTo
     {
-        return $this->belongsTo(Caja::class, 'caja_id');
+        return $this->belongsTo(Caja::class, 'caja_id')->withTrashed();
     }
 
     /**
@@ -101,7 +101,7 @@ class TurnoHistorial extends Model
      */
     public function turno(): BelongsTo
     {
-        return $this->belongsTo(Turno::class, 'turno_original_id');
+        return $this->belongsTo(Turno::class, 'turno_original_id')->withTrashed();
     }
 
     /**

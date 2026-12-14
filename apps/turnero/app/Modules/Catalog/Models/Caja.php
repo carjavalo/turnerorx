@@ -4,6 +4,7 @@ namespace App\Modules\Catalog\Models;
 
 use App\Modules\Auth\Models\User;
 use App\Modules\Catalog\Enums\EstadoCaja;
+use App\Shared\Database\BorradoLogico;
 use Database\Factories\CajaFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -31,6 +32,8 @@ use Illuminate\Support\Carbon;
 #[Hidden(['session_id', 'ip_asesor'])]
 class Caja extends Model
 {
+    use BorradoLogico;
+
     /** @use HasFactory<CajaFactory> */
     use HasFactory;
 
@@ -49,7 +52,7 @@ class Caja extends Model
      */
     public function asesorActivo(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'asesor_activo_id');
+        return $this->belongsTo(User::class, 'asesor_activo_id')->withTrashed();
     }
 
     /**

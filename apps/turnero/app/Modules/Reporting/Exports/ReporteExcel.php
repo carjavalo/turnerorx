@@ -58,10 +58,15 @@ final class ReporteExcel
             fn (array $a) => [$a['nombre'], $a['atendidos'], $a['aplazados'], $a['transferidos'], $this->tiempo($a['atencion_promedio']), $this->tiempo($a['atencion_total'])],
             $m['por_asesor'],
         ), duraciones: [4, 5]);
-        $this->tabla($libro->createSheet(), 'No presencial', ['Asesor', 'Actividades', 'Tiempo fuera de la ventanilla'], array_map(
-            fn (array $a) => [$a['nombre'], $a['sesiones'], $this->tiempo($a['total_segundos'])],
+        $this->tabla($libro->createSheet(), 'No presencial', ['Asesor', 'Actividades', 'Tiempo fuera de la ventanilla', 'Correos', 'Llegada a atendido (promedio)'], array_map(
+            fn (array $a) => [$a['nombre'], $a['sesiones'], $this->tiempo($a['total_segundos']), $a['correos'], $this->tiempo($a['resolucion_promedio'])],
             $m['no_presencial']['por_asesor'],
-        ), duraciones: [2]);
+        ), duraciones: [2, 4]);
+        // Correo por correo: cuándo llegó, cuándo lo tomaron, cuándo quedó atendido y los tres tiempos.
+        $this->tabla($libro->createSheet(), 'Correos', ['Asesor', 'Asunto', 'Llegó a la bandeja', 'Lo tomó', 'Atendido', 'Esperó en la bandeja', 'Atención', 'Llegada a atendido'], array_map(
+            fn (array $c) => [$c['asesor'], $c['asunto'], $c['recibido'], $c['tomado'], $c['atendido'], $this->tiempo($c['espera']), $this->tiempo($c['atencion']), $this->tiempo($c['resolucion'])],
+            $m['no_presencial']['correos_detalle'],
+        ), duraciones: [5, 6, 7], fechas: [2 => self::FECHA, 3 => self::FECHA, 4 => self::FECHA]);
         $this->tabla(
             $libro->createSheet(),
             'Turnos',
@@ -109,6 +114,10 @@ final class ReporteExcel
             ['Actividades no presenciales', $np['sesiones']],
             ['De ellas, por correo', $np['correos']],
             ['Tiempo fuera de la ventanilla', $this->tiempo($np['total_segundos'])],
+            ['Correos: espera promedio en la bandeja', $this->tiempo($np['correo']['espera_promedio'])],
+            ['Correos: atención promedio', $this->tiempo($np['correo']['atencion_promedio'])],
+            ['Correos: llegada a atendido (promedio)', $this->tiempo($np['correo']['resolucion_promedio'])],
+            ['Correos: llegada a atendido (el más largo)', $this->tiempo($np['correo']['resolucion_maxima'])],
         ];
         $fila = 3;
         foreach ($filas as $par) {
@@ -119,7 +128,7 @@ final class ReporteExcel
                 $hoja->getStyle("A{$fila}")->getFont()->setBold(true);
                 $formato = match (true) {
                     $rotulo === '% atendidos' => '0.0%',
-                    str_contains($rotulo, 'promedio') || str_starts_with($rotulo, 'Tiempo') => self::DURACION,
+                    str_contains($rotulo, 'promedio') || str_starts_with($rotulo, 'Tiempo') || str_starts_with($rotulo, 'Correos:') => self::DURACION,
                     default => null,
                 };
                 if ($formato !== null) {

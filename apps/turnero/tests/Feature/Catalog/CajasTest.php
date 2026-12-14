@@ -54,7 +54,7 @@ class CajasTest extends TestCase
         $this->assertSame('Piso 2', $caja->ubicacion);
 
         $this->admin()->delete("/admin/cajas/{$caja->id}")->assertSessionHasNoErrors();
-        $this->assertModelMissing($caja);
+        $this->assertSoftDeleted($caja);
     }
 
     #[Test]

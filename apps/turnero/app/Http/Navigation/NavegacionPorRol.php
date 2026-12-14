@@ -28,6 +28,7 @@ final class NavegacionPorRol
             'admin.usuarios.index' => ['Usuarios', 'usuarios', 'Configuración', 'Asesores y administradores'],
             'admin.tv.edit' => ['Pantalla TV', 'tv', 'Configuración', 'Lo que ve la sala de espera'],
             'admin.voz.index' => ['Voz', 'voz', 'Configuración', 'Audios del llamado'],
+            'admin.papelera.index' => ['Papelera', 'papelera', 'Configuración', 'Lo eliminado, para restaurarlo'],
             'admin.no-presencial.index' => ['No presencial', 'bandeja', 'Canales', 'Correo y atención fuera de la ventanilla'],
             'admin.reportes.index' => ['Reportes', 'reportes', 'Análisis', 'Métricas por periodo y descargas'],
             'admin.sesiones.index' => ['Sesiones', 'llave', 'Análisis', 'Quién está conectado'],

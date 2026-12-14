@@ -134,6 +134,53 @@ class BandejaGmailTest extends TestCase
     }
 
     #[Test]
+    public function el_correo_mide_la_espera_en_la_bandeja_la_atencion_y_el_total(): void
+    {
+        $this->conectar();
+        $this->simularGmail();
+        $this->asesorEnCaja(1);
+        // internalDate del correo simulado (8:00 en Bogotá): la hora en que Gmail lo recibió. Se
+        // guarda en la hora de la sede; en UTC la base la leería 5 horas corrida.
+        $llego = Carbon::parse('2026-12-11 08:00:00', 'America/Bogota');
+        $this->assertSame(1796994000000, (int) $llego->getTimestampMs());
+
+        $this->travelTo($llego->copy()->addMinutes(25));
+        $this->postJson('/asesor/no-presencial/iniciar', ['correo' => 'm1'])
+            ->assertOk()
+            ->assertJsonPath('data.actual.correo.recibido', $llego->toIso8601String())
+            ->assertJsonPath('data.actual.correo.espera', 25 * 60)
+            ->assertJsonPath('data.actual.correo.resolucion', null);
+
+        $this->travel(10)->minutes();
+        $this->postJson('/asesor/no-presencial/finalizar')
+            ->assertOk()
+            ->assertJsonPath('data.hoy.0.duracion', 10 * 60)
+            ->assertJsonPath('data.hoy.0.correo.espera', 25 * 60)
+            ->assertJsonPath('data.hoy.0.correo.resolucion', 35 * 60);
+
+        $this->conSesionUnica(User::factory()->administrador()->create());
+        $this->get('/admin/no-presencial')->assertInertia(fn (Assert $page) => $page
+            ->where('cifras.correos', 1)
+            ->where('cifras.correo_espera', 25 * 60)
+            ->where('cifras.correo_atencion', 10 * 60)
+            ->where('cifras.correo_resolucion', 35 * 60)
+            ->where('terminadas.0.correo.resolucion', 35 * 60));
+        $this->assertSame('2026-12-11 08:00:00', SesionNoPresencial::query()->sole()->getRawOriginal('fecha_recepcion_correo'));
+    }
+
+    #[Test]
+    public function una_actividad_escrita_a_mano_no_tiene_tiempos_de_correo(): void
+    {
+        $this->asesorEnCaja(1);
+        $this->postJson('/asesor/no-presencial/iniciar', ['actividad' => 'Llamada'])->assertOk()->assertJsonPath('data.actual.correo', null);
+        $this->postJson('/asesor/no-presencial/finalizar')->assertOk();
+
+        $sesion = SesionNoPresencial::query()->sole();
+        $this->assertNull($sesion->espera_segundos);
+        $this->assertNull($sesion->resolucion_segundos);
+    }
+
+    #[Test]
     public function el_correo_se_lee_completo_y_el_adjunto_se_baja_por_su_parte(): void
     {
         $this->conectar();

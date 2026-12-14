@@ -5,6 +5,7 @@ namespace App\Modules\Catalog\Models;
 use App\Modules\Auth\Models\User;
 use App\Modules\Catalog\Enums\EstadoServicio;
 use App\Modules\Catalog\Enums\NivelServicio;
+use App\Shared\Database\BorradoLogico;
 use Database\Factories\ServicioFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -35,6 +36,8 @@ use Illuminate\Support\Carbon;
 #[Fillable(['nombre', 'descripcion', 'nivel', 'servicio_padre_id', 'estado', 'codigo', 'orden', 'ocultar_turno', 'requiere_priorizacion'])]
 class Servicio extends Model
 {
+    use BorradoLogico;
+
     /** @use HasFactory<ServicioFactory> */
     use HasFactory;
 
@@ -50,7 +53,7 @@ class Servicio extends Model
      */
     public function padre(): BelongsTo
     {
-        return $this->belongsTo(self::class, 'servicio_padre_id');
+        return $this->belongsTo(self::class, 'servicio_padre_id')->withTrashed();
     }
 
     /**

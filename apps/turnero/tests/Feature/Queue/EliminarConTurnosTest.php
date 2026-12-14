@@ -76,8 +76,8 @@ class EliminarConTurnosTest extends TestCase
         $this->admin()->delete("/admin/cajas/{$caja->id}")->assertSessionHasNoErrors();
         $this->admin()->delete("/admin/usuarios/{$asesor->id}")->assertSessionHasNoErrors();
 
-        $this->assertModelMissing($servicio);
-        $this->assertModelMissing($caja);
-        $this->assertModelMissing($asesor);
+        $this->assertSoftDeleted($servicio);
+        $this->assertSoftDeleted($caja);
+        $this->assertSoftDeleted($asesor);
     }
 }

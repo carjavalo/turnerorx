@@ -45,13 +45,19 @@ final class EstadoNoPresencial
             ->get();
         $fila = fn (SesionNoPresencial $s): array => [...$s->resumen(), 'asesor' => $s->asesor->nombre_completo];
         $terminadas = $sesiones->whereNotNull('fin');
+        $correos = $terminadas->whereNotNull('gmail_message_id');
+        $promedio = fn (string $campo): ?int => ($v = $correos->pluck($campo)->filter(fn ($x) => $x !== null))->isEmpty() ? null : (int) round($v->avg());
 
         return [
             'activas' => $sesiones->whereNull('fin')->map($fila)->values()->all(),
             'terminadas' => $terminadas->map($fila)->values()->all(),
             'cifras' => [
                 'sesiones' => $terminadas->count(),
-                'correos' => $terminadas->whereNotNull('gmail_message_id')->count(),
+                'correos' => $correos->count(),
+                // Promedios de los correos atendidos hoy: en la bandeja, en atención y en total.
+                'correo_espera' => $promedio('espera_segundos'),
+                'correo_atencion' => $promedio('duracion_segundos'),
+                'correo_resolucion' => $promedio('resolucion_segundos'),
                 'total_segundos' => (int) $terminadas->sum('duracion_segundos'),
                 'asesores' => $terminadas->pluck('user_id')->unique()->count(),
             ],

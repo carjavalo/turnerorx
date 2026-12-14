@@ -90,5 +90,8 @@ Criterios de aceptación cumplidos; pruebas nuevas y anteriores en verde; `compo
 | 64 | F6-03 | Regresión y estabilidad 24/7 | P0 | F5-02, F5-03, F6-01 | pendiente |
 | 65 | F6-04 | Despliegue y reversión por sede | P0 | F6-02, F6-03 | pendiente |
 | 66 | F6-05 | Piloto en una sede | P0 | F6-04 | pendiente |
+| 67 | F4-N04 | Tiempos del correo: espera en la bandeja, atención y llegada a atendido | P1 | F4-N03, F4-R01 | en revisión |
+| 68 | F4-R05 | Gráficos del reporte en el PDF | P2 | F4-R03 | en revisión |
+| 69 | F4-A04 | Borrado lógico y Papelera: quién y cuándo eliminó, y restaurar | P1 | F4-C01, F4-C02, F4-A02 | en revisión |
 
 Estado, prioridad y dependencias de cada tarea se mantienen solo en la tabla del backlog.

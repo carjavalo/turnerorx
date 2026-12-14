@@ -314,7 +314,7 @@ function guardarServicios(): void {
     <ConfirmarEliminacion
         v-model="eliminacion.abierto.value"
         :nombre="eliminacion.objetivo.value?.nombre ?? ''"
-        detalle="La persona ya no podrá entrar. Si tiene la sesión abierta, se cerrará."
+        detalle="La persona ya no podrá entrar y, si tiene la sesión abierta, se cerrará. Queda en la Papelera, desde donde se puede restaurar."
         :enviando="eliminacion.enviando.value"
         @confirmar="eliminacion.confirmar"
     />

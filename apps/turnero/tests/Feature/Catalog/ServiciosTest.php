@@ -162,7 +162,7 @@ class ServiciosTest extends TestCase
 
         $this->admin()->delete("/admin/servicios/{$sub->id}")->assertSessionHasNoErrors();
         $this->admin()->delete("/admin/servicios/{$padre->id}")->assertSessionHasNoErrors();
-        $this->assertModelMissing($padre);
+        $this->assertSoftDeleted($padre);
     }
 
     #[Test]

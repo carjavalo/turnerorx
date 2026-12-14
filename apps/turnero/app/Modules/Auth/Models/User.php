@@ -3,6 +3,7 @@
 namespace App\Modules\Auth\Models;
 
 use App\Modules\Auth\Enums\Rol;
+use App\Shared\Database\BorradoLogico;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -26,6 +27,8 @@ use Illuminate\Support\Carbon;
 #[Hidden(['password', 'remember_token', 'session_id'])]
 class User extends Authenticatable
 {
+    use BorradoLogico;
+
     /** @use HasFactory<UserFactory> */
     use HasFactory;
 
