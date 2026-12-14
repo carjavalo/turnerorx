@@ -45,7 +45,7 @@ function ingresar(): void {
         <section class="flex items-center justify-center px-6 py-12">
             <form class="flex w-full max-w-sm animate-aparece flex-col gap-6" novalidate @submit.prevent="ingresar">
                 <header class="flex flex-col gap-2">
-                    <span class="font-display text-xl font-bold text-huv lg:hidden">TURNERORX · <span class="uppercase">{{ page.props.sede.codigo }}</span></span>
+                    <span class="font-display text-xl font-bold text-huv lg:hidden">TURNERO · <span class="uppercase">{{ page.props.sede.codigo }}</span></span>
                     <h2 class="font-display text-4xl font-bold">Iniciar sesión</h2>
                     <p class="text-[15px] text-tenue">Use el usuario y la contraseña que le asignó el administrador.</p>
                 </header>

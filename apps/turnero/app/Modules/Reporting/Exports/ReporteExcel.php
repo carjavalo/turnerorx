@@ -42,7 +42,7 @@ final class ReporteExcel
     {
         $m = $this->metricas->calcular($filtro);
         $libro = new Spreadsheet;
-        $libro->getProperties()->setCreator('TURNERORX')->setTitle('Reporte de turnos');
+        $libro->getProperties()->setCreator('TURNERO')->setTitle('Reporte de turnos');
         $libro->getDefaultStyle()->getFont()->setName('Calibri')->setSize(11);
 
         $this->resumen($libro->getActiveSheet(), $filtro, $filtrosLegibles, $m['resumen'], $m['no_presencial']);

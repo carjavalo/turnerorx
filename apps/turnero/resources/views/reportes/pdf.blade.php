@@ -24,7 +24,7 @@
 </style>
 </head>
 <body>
-<footer>TURNERORX · {{ $sede }} · Generado el {{ $generado->format('d/m/Y H:i') }}</footer>
+<footer>TURNERO · {{ $sede }} · Generado el {{ $generado->format('d/m/Y H:i') }}</footer>
 
 <h1>Reporte de turnos · {{ $sede }}</h1>
 <p class="meta">Del {{ $desde->format('d/m/Y') }} al {{ $hasta->format('d/m/Y') }}</p>

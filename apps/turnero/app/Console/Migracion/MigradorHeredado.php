@@ -97,7 +97,7 @@ final class MigradorHeredado
             if (isset($existentes[$usuario])) {
                 $this->registrar($origen, 'users', $id, (int) $existentes[$usuario]);
                 $this->contar('users', 'existentes');
-                $this->avisar("Usuario «{$usuario}» ya existía en TURNERORX: se usa ese y no se cambia.");
+                $this->avisar("Usuario «{$usuario}» ya existía en TURNERO: se usa ese y no se cambia.");
 
                 continue;
             }
@@ -167,7 +167,7 @@ final class MigradorHeredado
                 continue;
             }
             if ($codigo !== null && (strlen($codigo) > 10 || preg_match(self::CODIGO_VALIDO, $codigo) !== 1)) {
-                $this->avisar("Servicio «{$s->nombre}»: el código «{$codigo}» no es válido en TURNERORX (letras, números y guion, hasta 10); quedó sin código.");
+                $this->avisar("Servicio «{$s->nombre}»: el código «{$codigo}» no es válido en TURNERO (letras, números y guion, hasta 10); quedó sin código.");
                 $codigo = null;
             }
 
@@ -433,7 +433,7 @@ final class MigradorHeredado
                     'turno_original_id' => $h->turno_original_id === null ? null : ($this->mapa['turnos'][(int) $h->turno_original_id] ?? null),
                     'fecha_backup' => $h->fecha_backup ?? $fila['fecha_creacion'],
                     'tipo_backup' => in_array($h->tipo_backup ?? null, ['creacion', 'actualizacion', 'eliminacion'], true) ? $h->tipo_backup : 'actualizacion',
-                    // Lo que traía el heredado va aparte, para no confundirlo con los datos de TURNERORX.
+                    // Lo que traía el heredado va aparte, para no confundirlo con los datos de TURNERO.
                     'datos_adicionales' => json_encode([...(is_array($datos) ? ['anterior' => $datos] : []), 'heredado' => ['origen' => $origen, 'id' => $id]]),
                 ]);
                 $this->registrar($origen, 'turno_historial', $id, $nuevoId);
