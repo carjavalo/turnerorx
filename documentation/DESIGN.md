@@ -79,6 +79,7 @@ Skills instaladas en `.claude/skills/` (repositorio `emilkowalski/skills`, licen
 |---|---|
 | Kiosko (1080×1920) | Encabezado, barra de 3 pasos, una sola columna de botones, "Volver" a lo ancho |
 | TV (1920×1080) | Turnos en el 40 % izquierdo (llamado en el panel hundido, últimos llamados debajo), fotos y videos en el 60 % derecho, barra de avisos |
+| Papelera (admin) | Una pestaña por tipo (usuarios, servicios, cajas, Pantalla TV, turnos) con su cuenta; tabla con qué, cuándo y quién lo eliminó, y «Restaurar» por fila. Los turnos de otros días dicen «Solo consulta» |
 | Asesor | Como en Fisiatría: a la izquierda **sus servicios** en una tabla sencilla (servicio, en espera, «Llamar siguiente» por fila; prioritarios y aplazados como etiquetas; llamar por código arriba). Cada servicio se **despliega** para ver los turnos exactos que esperan (prioritarios arriba, minutos de espera, «Llamar» uno en particular) y los aplazados; a la derecha un **panel azul fijo** con el turno en grande, cronómetro, Atendido / Aplazar / Anunciar otra vez / Transferir y, abajo, la caja (atendidos hoy, en espera, Cambiar y Liberar caja). Sin turno, el panel dice qué hacer y, si hay una sola forma de llamar (un servicio o la cola general), trae el «Llamar siguiente». En escritorio la estación ocupa todo el alto de la pantalla y la lista se desplaza por dentro. En celular el panel va primero |
 
 ## 8. Layouts y navegación (F2-02, F2-03)
@@ -112,7 +113,7 @@ Están en `resources/js/components/` y se ven funcionando en `/_estilo`.
 | `CampoSelect` | `<select>` nativo con el mismo aspecto que `CampoTexto`. En `CampoTexto` y `CampoSelect`, `class` va al contenedor (para el ancho y la grilla) y los demás atributos van al control. |
 | `Interruptor` | Interruptor sí/no (`role="switch"`) con etiqueta y detalle. |
 | `Casilla` | Casilla de verificación grande (toda la fila es clicable) con etiqueta y detalle; `parcial` la muestra a medias (un grupo con solo algunos subservicios elegidos). |
-| `ConfirmarEliminacion` + `useEliminar()` | Diálogo que confirma una eliminación y envía el DELETE; si una regla lo impide, muestra el motivo como notificación. |
+| `ConfirmarEliminacion` + `useEliminar()` | Diálogo que confirma una eliminación y envía el DELETE; si una regla lo impide, muestra el motivo como notificación. Dice que lo eliminado queda en la Papelera (ADR-13). |
 
 **Cambios sin guardar (regla para todo formulario).** Si el usuario escribió algo y trata de salir sin guardar, se le pregunta si quiere guardar, descartar o seguir editando:
 
@@ -120,7 +121,9 @@ Están en `resources/js/components/` y se ven funcionando en `/_estilo`.
 - **En una pantalla:** `useCambiosSinGuardar(sucio)` más `<ConfirmarSalida>`. Detiene la navegación GET de Inertia mientras haya cambios.
 - **En los dos casos,** recargar o cerrar la pestaña lo avisa el navegador.
 
-**Gráficos** (`components/graficos/`): `Linea` (en el tiempo; una serie con área y pico marcado, o varias con leyenda), `Dona` (parte de un todo, con cifra y porcentaje escritos), `BarrasVerticales`, `BarrasHorizontales` y `Cifra`. La paleta categórica está en `graficos/paleta.ts` y fue validada con la skill dataviz.
+**Gráficos** (`components/graficos/`): `Linea` (en el tiempo; una serie con área y pico marcado, o varias con leyenda), `Dona` (parte de un todo, con cifra y porcentaje escritos), `BarrasVerticales`, `BarrasHorizontales` y `Cifra`. La paleta categórica está en `graficos/paleta.ts` y fue validada con la skill dataviz. El reporte en PDF trae los mismos gráficos (`Reporting/Exports/GraficosPdf.php`, misma paleta y orden): SVG sin texto puesto como imagen, con rótulos, cifras y leyendas en HTML, porque Dompdf no dibuja bien el texto dentro del SVG.
+
+**Tiempos del correo (canal no presencial):** de cada correo se mide cuánto **esperó en la bandeja** (de la hora en que Gmail lo recibió a que un asesor lo tomó), la **atención** (de que lo tomó a que lo dio por atendido) y el total **de la llegada a atendido**. El asesor los ve en la actividad en curso y en su historial; el administrador, en los promedios del día y en la tabla; los reportes, en cifras y en la tabla **correo por correo** (`noPresencial/TablaCorreos.vue`: correo, quién lo atendió, recibido, atendido, atención y tiempo total, con buscador; los últimos 100 en la página, 200 en el PDF y todos en la hoja «Correos» del Excel).
 
 El ticket con QR queda para F4-Q04, que define su contenido.
 

@@ -40,6 +40,15 @@
      * Sombra interior de dos capas; los tonos pasan del gris/violeta original al azul HUV.
      */
     --shadow-hundido: rgb(6 75 158 / 0.28) 0px 30px 50px -12px inset, rgb(4 30 64 / 0.35) 0px 18px 26px -18px inset;
+    /*
+     * La misma sombra a escala de un ícono (insignia de EstadoVacio). Toma el color del
+     * texto (currentColor), así sirve en cualquier tono; el filo claro de abajo es el borde
+     * del hueco que recibe la luz.
+     */
+    --shadow-hundido-chico:
+        color-mix(in srgb, currentColor 42%, transparent) 0px 14px 20px -8px inset,
+        color-mix(in srgb, currentColor 55%, transparent) 0px 7px 10px -6px inset,
+        rgb(255 255 255 / 0.95) 0px -2px 3px 0px inset, rgb(255 255 255 / 0.95) 0px 1px 0px 0px;
 
     /*
      * Superficies (skill emil-design-eng): sombra semitransparente en vez de borde sólido.

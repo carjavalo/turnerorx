@@ -155,7 +155,7 @@ class UsuariosTest extends TestCase
             ->assertSessionHasNoErrors()
             ->assertInertiaFlash('exito');
 
-        $this->assertModelMissing($usuario);
+        $this->assertSoftDeleted($usuario);
     }
 
     #[Test]

@@ -289,7 +289,7 @@ const vistaAviso = computed(() => ({ activo: avisos.activo, mensaje: avisos.mens
     <ConfirmarEliminacion
         v-model="eliminacion.abierto.value"
         :nombre="eliminacion.objetivo.value?.nombre ?? ''"
-        detalle="Se borra el archivo y deja de verse en la TV. No se puede deshacer."
+        detalle="Deja de verse en la TV. Queda en la Papelera, desde donde se puede restaurar."
         :enviando="eliminacion.enviando.value"
         @confirmar="eliminacion.confirmar"
     />

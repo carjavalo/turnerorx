@@ -50,9 +50,12 @@ final class AsignarServicios
             $ids = array_values(array_unique(array_map('intval', $ids)));
             sort($ids);
 
+            // Las asignaciones a servicios en la Papelera se conservan: si se restaura el
+            // servicio, el asesor lo vuelve a tener.
+            $enPapelera = Servicio::onlyTrashed()->asignadosA($asesor)->pluck('id')->map(fn ($id): int => (int) $id)->all();
             $asesor->belongsToMany(Servicio::class, 'user_servicio', 'user_id', 'servicio_id')
                 ->withTimestamps()
-                ->sync($ids);
+                ->sync([...$ids, ...$enPapelera]);
 
             return $ids;
         });

@@ -26,15 +26,18 @@ use Illuminate\Support\Collection;
 final class MetricasTurnos
 {
     /**
+     * @param  int|null  $maxCorreos  cuántos correos van en el correo por correo (los más
+     *                                recientes); nulo, todos (el Excel)
      * @return array<string, mixed>
      */
-    public function calcular(FiltroReporte $filtro): array
+    public function calcular(FiltroReporte $filtro, ?int $maxCorreos = null): array
     {
         $turnos = $this->turnos($filtro);
         $atendidos = $turnos->where('estado', EstadoTurno::Atendido->value);
         $transferencias = $this->transferencias($filtro);
         $servicios = $this->nombresServicios();
-        $asesores = User::query()->pluck('nombre_completo', 'id');
+        // Con los de la Papelera: lo que hicieron en el periodo sigue a su nombre.
+        $asesores = User::withTrashed()->pluck('nombre_completo', 'id');
 
         return [
             'resumen' => [
@@ -62,7 +65,7 @@ final class MetricasTurnos
                 'atencion_promedio' => $this->promedio($g->where('estado', EstadoTurno::Atendido->value)->pluck('duracion_atencion')),
             ])->sortByDesc('total')->values()->all(),
             'por_asesor' => $this->porAsesor($turnos, $transferencias, $this->aplazamientos($filtro), $asesores),
-            'no_presencial' => $this->noPresencial($filtro, $asesores),
+            'no_presencial' => $this->noPresencial($filtro, $asesores, $maxCorreos),
         ];
     }
 
@@ -210,29 +213,57 @@ final class MetricasTurnos
     }
 
     /**
-     * Canal no presencial del rango: sesiones finalizadas por asesor.
+     * Canal no presencial del rango: sesiones finalizadas por asesor y, de los correos, cuánto
+     * esperaron en la bandeja, cuánto tardó la atención y cuánto pasó desde que llegaron
+     * hasta que quedaron atendidos.
      *
      * @param  Collection<int, string>  $asesores
      * @return array<string, mixed>
      */
-    private function noPresencial(FiltroReporte $filtro, Collection $asesores): array
+    private function noPresencial(FiltroReporte $filtro, Collection $asesores, ?int $maxCorreos): array
     {
         $sesiones = SesionNoPresencial::query()
             ->whereNotNull('fin')
             ->whereBetween('inicio', [$filtro->desde->copy()->startOfDay(), $filtro->hasta->copy()->endOfDay()])
             ->when($filtro->asesores !== [], fn ($q) => $q->whereIn('user_id', $filtro->asesores))
-            ->get(['user_id', 'duracion_segundos', 'gmail_message_id']);
+            ->orderBy('inicio')
+            ->get(['user_id', 'inicio', 'fin', 'duracion_segundos', 'espera_segundos', 'resolucion_segundos', 'gmail_message_id', 'remitente', 'asunto', 'fecha_recepcion_correo']);
+        $correos = $sesiones->whereNotNull('gmail_message_id');
+        $tiempos = fn (Collection $c): array => [
+            'espera_promedio' => $this->promedio($c->pluck('espera_segundos')),
+            'atencion_promedio' => $this->promedio($c->pluck('duracion_segundos')),
+            'resolucion_promedio' => $this->promedio($c->pluck('resolucion_segundos')),
+            'resolucion_maxima' => $c->max('resolucion_segundos'),
+        ];
 
         return [
             'sesiones' => $sesiones->count(),
-            'correos' => $sesiones->whereNotNull('gmail_message_id')->count(),
+            'correos' => $correos->count(),
             'total_segundos' => (int) $sesiones->sum('duracion_segundos'),
+            'correo' => $tiempos($correos),
             'por_asesor' => $sesiones->groupBy('user_id')->map(fn (Collection $g, int $id) => [
                 'id' => $id,
                 'nombre' => $asesores[$id] ?? 'Usuario eliminado',
                 'sesiones' => $g->count(),
                 'total_segundos' => (int) $g->sum('duracion_segundos'),
+                'correos' => $g->whereNotNull('gmail_message_id')->count(),
+                'resolucion_promedio' => $this->promedio($g->whereNotNull('gmail_message_id')->pluck('resolucion_segundos')),
             ])->sortByDesc('total_segundos')->values()->all(),
+            // Correo por correo, los más recientes primero: quién lo atendió, cuándo llegó, cuándo
+            // quedó atendido, cuánto duró la atención y el tiempo total desde la llegada.
+            'correos_detalle' => $correos->sortByDesc(fn (SesionNoPresencial $s) => $s->inicio->getTimestamp())
+                ->when($maxCorreos !== null, fn (Collection $c) => $c->take((int) $maxCorreos))
+                ->map(fn (SesionNoPresencial $s) => [
+                    'asesor' => $asesores[$s->user_id] ?? 'Usuario eliminado',
+                    'remitente' => (string) $s->remitente,
+                    'asunto' => (string) $s->asunto,
+                    'recibido' => $s->fecha_recepcion_correo,
+                    'tomado' => $s->inicio,
+                    'atendido' => $s->fin,
+                    'espera' => $s->espera_segundos,
+                    'atencion' => $s->duracion_segundos,
+                    'resolucion' => $s->resolucion_segundos,
+                ])->values()->all(),
         ];
     }
 
@@ -241,7 +272,7 @@ final class MetricasTurnos
      */
     private function nombresServicios(): Collection
     {
-        return Servicio::query()->with('padre')->get()->mapWithKeys(fn (Servicio $s) => [
+        return Servicio::withTrashed()->with('padre')->get()->mapWithKeys(fn (Servicio $s) => [
             $s->id => $s->padre === null ? $s->nombre : "{$s->padre->nombre} · {$s->nombre}",
         ]);
     }

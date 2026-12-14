@@ -82,7 +82,7 @@ class TurnosDelDiaTest extends TestCase
     {
         $this->post('/admin/turnos/reiniciar', ['alcance' => 'pendientes', 'confirmacion' => 'REINICIAR'])
             ->assertRedirect('/admin/turnos')
-            ->assertInertiaFlash('exito', 'Se borraron 3 turnos. El historial los conserva.');
+            ->assertInertiaFlash('exito', 'Se borraron 3 turnos. Quedan en la Papelera y en el historial.');
 
         $this->assertSame(['atendido', 'llamado'], Turno::query()->delDia('2026-12-11')->orderBy('numero')->pluck('estado')->map->value->all());
         $this->assertSame(1, Turno::query()->delDia('2026-12-10')->count());
@@ -103,7 +103,7 @@ class TurnosDelDiaTest extends TestCase
         $this->assertSame(6, Turno::query()->count());
 
         $this->post('/admin/turnos/reiniciar', ['alcance' => 'servicio', 'servicio_id' => $this->pagos->id, 'confirmacion' => 'REINICIAR'])
-            ->assertInertiaFlash('exito', 'Se borró 1 turno. El historial lo conserva.');
+            ->assertInertiaFlash('exito', 'Se borró 1 turno. Queda en la Papelera y en el historial.');
         $this->assertSame(0, Turno::query()->where('servicio_id', $this->pagos->id)->count());
 
         $this->post('/admin/turnos/reiniciar', ['alcance' => 'todos', 'confirmacion' => 'REINICIAR']);

@@ -6,7 +6,12 @@ export type SesionNoPresencial = {
     inicio: string;
     fin: string | null;
     duracion: number | null;
-    correo: { remitente: string | null; asunto: string | null } | null;
+    /**
+     * Si es un correo: cuándo llegó a la bandeja (hora de Gmail) y sus tiempos en segundos.
+     * `espera`: de la llegada a que el asesor lo tomó; `resolucion`: de la llegada a atendido
+     * (nulo mientras está en curso). La atención es `duracion`.
+     */
+    correo: { remitente: string | null; asunto: string | null; recibido: string | null; espera: number | null; resolucion: number | null } | null;
 };
 
 export type EstadoNoPresencial = {

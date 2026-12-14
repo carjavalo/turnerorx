@@ -14,6 +14,7 @@ use App\Modules\Catalog\Models\Servicio;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -84,7 +85,7 @@ final class UsuarioController extends Controller
     {
         $eliminar($usuario, $this->actor($request));
 
-        Inertia::flash('exito', "Usuario «{$usuario->nombre_usuario}» eliminado.");
+        Inertia::flash('exito', "Usuario «{$usuario->nombre_usuario}» eliminado. Si fue un error, restáurelo desde la Papelera.");
 
         return back();
     }
@@ -104,7 +105,7 @@ final class UsuarioController extends Controller
     {
         $datos = $request->validate([
             'servicios' => ['present', 'array'],
-            'servicios.*' => ['integer', 'exists:servicios,id'],
+            'servicios.*' => ['integer', Rule::exists('servicios', 'id')->withoutTrashed()],
         ], [], ['servicios' => 'servicios', 'servicios.*' => 'servicio']);
 
         /** @var list<int> $ids */

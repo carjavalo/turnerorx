@@ -83,7 +83,7 @@ final class EstacionController extends Controller
     public function ocupar(Request $request, OcuparCaja $ocupar): RedirectResponse
     {
         $datos = $request->validate([
-            'caja_id' => ['required', 'integer', Rule::exists('cajas', 'id')],
+            'caja_id' => ['required', 'integer', Rule::exists('cajas', 'id')->withoutTrashed()],
         ], [], ['caja_id' => 'caja']);
 
         // Cambiar de caja con un turno llamado lo dejaría anunciado en la caja vieja.

@@ -64,7 +64,7 @@ final class CajaController extends Controller
     {
         $eliminar($caja);
 
-        Inertia::flash('exito', "Caja {$caja->numero_caja} eliminada.");
+        Inertia::flash('exito', "Caja {$caja->numero_caja} eliminada. Si fue un error, restáurela desde la Papelera.");
 
         return back();
     }

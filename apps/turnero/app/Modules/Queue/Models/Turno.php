@@ -7,6 +7,7 @@ use App\Modules\Catalog\Models\Servicio;
 use App\Modules\Queue\Enums\EstadoTurno;
 use App\Modules\Queue\Enums\Prioridad;
 use App\Modules\Queue\Observers\RegistrarHistorialTurno;
+use App\Shared\Database\BorradoLogico;
 use Database\Factories\TurnoFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
@@ -60,6 +61,8 @@ use Illuminate\Support\Carbon;
 #[ObservedBy(RegistrarHistorialTurno::class)]
 class Turno extends Model
 {
+    use BorradoLogico;
+
     /** @use HasFactory<TurnoFactory> */
     use HasFactory;
 
@@ -107,7 +110,7 @@ class Turno extends Model
      */
     public function servicio(): BelongsTo
     {
-        return $this->belongsTo(Servicio::class, 'servicio_id');
+        return $this->belongsTo(Servicio::class, 'servicio_id')->withTrashed();
     }
 
     /**
@@ -117,7 +120,7 @@ class Turno extends Model
      */
     public function servicioOrigen(): BelongsTo
     {
-        return $this->belongsTo(Servicio::class, 'servicio_origen_id');
+        return $this->belongsTo(Servicio::class, 'servicio_origen_id')->withTrashed();
     }
 
     /**
@@ -125,7 +128,7 @@ class Turno extends Model
      */
     public function caja(): BelongsTo
     {
-        return $this->belongsTo(Caja::class, 'caja_id');
+        return $this->belongsTo(Caja::class, 'caja_id')->withTrashed();
     }
 
     /**
@@ -134,6 +137,24 @@ class Turno extends Model
     public function historial(): HasMany
     {
         return $this->hasMany(TurnoHistorial::class, 'turno_original_id')->orderBy('id');
+    }
+
+    /**
+     * Eliminado, deja libre su número del día (ver la migración del borrado lógico).
+     *
+     * @return array<string, mixed>
+     */
+    protected function columnasAlEliminar(): array
+    {
+        return ['vigente' => null];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function columnasAlRestaurar(): array
+    {
+        return ['vigente' => true];
     }
 
     /**

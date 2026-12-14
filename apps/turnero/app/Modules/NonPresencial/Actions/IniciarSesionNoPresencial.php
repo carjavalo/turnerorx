@@ -31,14 +31,21 @@ final class IniciarSesionNoPresencial
                     $this->exigirCorreoLibre($correo['id']);
                 }
 
+                $inicio = Carbon::now();
+                // En la zona de la sede: la base guarda la hora sin zona y la lee como local.
+                $recibido = isset($correo) ? Carbon::parse($correo['fecha'])->setTimezone((string) config('app.timezone')) : null;
+
                 return SesionNoPresencial::query()->create([
                     'user_id' => $asesor->id,
                     'actividad' => $actividad,
-                    'inicio' => Carbon::now(),
+                    'inicio' => $inicio,
                     'gmail_message_id' => $correo['id'] ?? null,
                     'remitente' => isset($correo) ? mb_substr($correo['remitente'], 0, 255) : null,
                     'asunto' => isset($correo) ? mb_substr($correo['asunto'], 0, 255) : null,
-                    'fecha_recepcion_correo' => isset($correo) ? Carbon::parse($correo['fecha']) : null,
+                    // La hora en que el correo llegó a la bandeja (la de Gmail, no la del remitente)
+                    // y cuánto esperó ahí hasta que este asesor lo tomó.
+                    'fecha_recepcion_correo' => $recibido,
+                    'espera_segundos' => SesionNoPresencial::desdeLaLlegada($recibido, $inicio),
                 ]);
             });
         } catch (UniqueConstraintViolationException) {

@@ -77,7 +77,10 @@ class SoporteTest extends TestCase
         $autor = User::factory()->administrador()->create();
         $s = SolicitudSoporte::query()->create(['user_id' => $autor->id, 'tipo' => 'otro', 'prioridad' => 'media', 'asunto' => 'A', 'descripcion' => 'B']);
         $autor->delete();
-        $this->assertNull($s->refresh()->user_id);
+        // Borrado lógico: la solicitud sigue diciendo quién la hizo.
+        $this->assertSoftDeleted($autor);
+        $this->assertSame($autor->id, $s->refresh()->user_id);
+        $this->assertSame($autor->nombre_completo, $s->autor?->nombre_completo);
 
         $this->conSesionUnica(User::factory()->asesor()->create());
         $this->get('/admin/soporte')->assertForbidden();

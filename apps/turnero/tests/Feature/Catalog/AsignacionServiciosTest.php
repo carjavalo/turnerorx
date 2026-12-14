@@ -99,13 +99,21 @@ class AsignacionServiciosTest extends TestCase
     }
 
     #[Test]
-    public function al_eliminar_el_asesor_o_el_servicio_se_borran_sus_asignaciones(): void
+    public function un_servicio_en_la_papelera_conserva_sus_asignaciones_pero_no_se_atiende(): void
     {
         $asesor = User::factory()->asesor()->create();
         $servicio = Servicio::factory()->create();
-        $asesor->belongsToMany(Servicio::class, 'user_servicio')->attach($servicio->id);
+        $otro = Servicio::factory()->create();
+        $asesor->belongsToMany(Servicio::class, 'user_servicio')->attach([$servicio->id, $otro->id]);
 
         $servicio->delete();
-        $this->assertSame([], $this->asignados($asesor));
+        $this->assertSame([$servicio->id, $otro->id], $this->asignados($asesor));
+        $this->assertSame([$otro->id], Servicio::query()->asignadosA($asesor)->pluck('id')->all());
+
+        // Reasignar desde la pantalla no la pierde: al restaurar el servicio, vuelve.
+        $this->conSesionUnica(User::factory()->administrador()->create())
+            ->put("/admin/usuarios/{$asesor->id}/servicios", ['servicios' => [$otro->id]])->assertSessionHasNoErrors();
+        $this->assertSame([$servicio->id, $otro->id], $this->asignados($asesor));
+        $this->put("/admin/usuarios/{$asesor->id}/servicios", ['servicios' => [$servicio->id]])->assertSessionHasErrors('servicios.0');
     }
 }

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\CajaController;
 use App\Http\Controllers\Admin\NoPresencialController as AdminNoPresencialController;
 use App\Http\Controllers\Admin\PantallaTvController;
+use App\Http\Controllers\Admin\PapeleraController;
 use App\Http\Controllers\Admin\ReportesController;
 use App\Http\Controllers\Admin\ServicioController;
 use App\Http\Controllers\Admin\SesionesController;
@@ -86,6 +87,11 @@ Route::middleware(['auth', 'sesion.unica'])->group(function () {
         Route::post('sesiones/cerrar', [SesionesController::class, 'cerrarVarias'])->name('sesiones.cerrar');
         Route::get('turnos', [TurnosDelDiaController::class, 'index'])->name('turnos.index');
         Route::post('turnos/reiniciar', [TurnosDelDiaController::class, 'reiniciar'])->middleware('throttle:5,1')->name('turnos.reiniciar');
+
+        // Papelera (ADR-13): lo eliminado, con quién y cuándo, y restaurarlo.
+        Route::get('papelera', [PapeleraController::class, 'index'])->name('papelera.index');
+        Route::post('papelera/{tipo}/{id}/restaurar', [PapeleraController::class, 'restaurar'])
+            ->whereIn('tipo', ['usuarios', 'servicios', 'cajas', 'multimedia', 'turnos'])->whereNumber('id')->name('papelera.restaurar');
 
         // Panel de voz (F4-V03).
         Route::get('voz', [VozController::class, 'index'])->name('voz.index');

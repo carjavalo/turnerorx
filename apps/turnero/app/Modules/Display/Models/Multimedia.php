@@ -3,6 +3,7 @@
 namespace App\Modules\Display\Models;
 
 use App\Modules\Display\Enums\TipoMultimedia;
+use App\Shared\Database\BorradoLogico;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Model;
@@ -24,6 +25,8 @@ use Illuminate\Database\Eloquent\Model;
 #[Hidden(['archivo'])]
 class Multimedia extends Model
 {
+    use BorradoLogico;
+
     public const DISCO = 'local';
 
     public const CARPETA = 'multimedia';

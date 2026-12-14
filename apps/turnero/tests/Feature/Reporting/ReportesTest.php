@@ -79,6 +79,15 @@ class ReportesTest extends TestCase
         $this->travelTo(Carbon::parse('2026-12-11 10:00'));
         $this->turno($this->caja, 2, EstadoTurno::Pendiente, extra: ['prioridad' => 5]);
         SesionNoPresencial::query()->create(['user_id' => $this->asesor->id, 'actividad' => 'Llamada', 'inicio' => now(), 'fin' => now()->addMinutes(5), 'duracion_segundos' => 300]);
+        // Dos correos: llegaron, esperaron en la bandeja, se atendieron.
+        foreach ([['m1', 600, 120], ['m2', 1800, 360]] as [$id, $espera, $atencion]) {
+            SesionNoPresencial::query()->create([
+                'user_id' => $this->asesor->id, 'actividad' => "Correo {$id}", 'gmail_message_id' => $id, 'asunto' => "Asunto {$id}",
+                'fecha_recepcion_correo' => now()->subSeconds($espera), 'inicio' => now(), 'fin' => now()->addSeconds($atencion),
+                'duracion_segundos' => $atencion, 'espera_segundos' => $espera, 'resolucion_segundos' => $espera + $atencion,
+            ]);
+            $this->travel(1)->minutes();
+        }
     }
 
     #[Test]
@@ -105,8 +114,19 @@ class ReportesTest extends TestCase
             ->where('metricas.por_asesor.0.nombre', 'Ana Asesora')
             ->where('metricas.por_asesor.0.atendidos', 2)
             ->where('metricas.por_asesor.0.transferidos', 1)
-            ->where('metricas.no_presencial.sesiones', 1)
-            ->where('metricas.no_presencial.por_asesor.0.total_segundos', 300)
+            ->where('metricas.no_presencial.sesiones', 3)
+            ->where('metricas.no_presencial.correos', 2)
+            ->where('metricas.no_presencial.por_asesor.0.total_segundos', 780)
+            ->where('metricas.no_presencial.por_asesor.0.correos', 2)
+            ->where('metricas.no_presencial.por_asesor.0.resolucion_promedio', 1440)
+            ->where('metricas.no_presencial.correo', ['espera_promedio' => 1200, 'atencion_promedio' => 240, 'resolucion_promedio' => 1440, 'resolucion_maxima' => 2160])
+            // Correo por correo, el más reciente primero.
+            ->has('metricas.no_presencial.correos_detalle', 2)
+            ->where('metricas.no_presencial.correos_detalle.0.asunto', 'Asunto m2')
+            ->where('metricas.no_presencial.correos_detalle.0.asesor', 'Ana Asesora')
+            ->where('metricas.no_presencial.correos_detalle.0.atencion', 360)
+            ->where('metricas.no_presencial.correos_detalle.0.resolucion', 2160)
+            ->where('metricas.no_presencial.correos_detalle.1.asunto', 'Asunto m1')
             ->has('opciones.asesores', 1));
 
         $this->get("/admin/reportes?desde=2026-12-10&hasta=2026-12-11&servicios[]={$this->citas->id}")->assertInertia(fn (Assert $page) => $page

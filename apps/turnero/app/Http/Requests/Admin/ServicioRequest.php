@@ -5,6 +5,7 @@ namespace App\Http\Requests\Admin;
 use App\Modules\Catalog\Enums\EstadoServicio;
 use App\Modules\Catalog\Enums\NivelServicio;
 use App\Modules\Catalog\Models\Servicio;
+use App\Shared\Validation\UnicoConPapelera;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -26,10 +27,10 @@ class ServicioRequest extends FormRequest
             'nombre' => ['required', 'string', 'max:255'],
             'descripcion' => ['nullable', 'string', 'max:500'],
             'nivel' => ['required', Rule::enum(NivelServicio::class)],
-            'servicio_padre_id' => ['nullable', 'required_if:nivel,subservicio', 'integer', 'exists:servicios,id'],
+            'servicio_padre_id' => ['nullable', 'required_if:nivel,subservicio', 'integer', Rule::exists('servicios', 'id')->withoutTrashed()],
             'estado' => ['required', Rule::enum(EstadoServicio::class)],
             // Letras, números y guion (el código admite guion: se separa por el último).
-            'codigo' => ['nullable', 'string', 'max:10', 'regex:/^[A-Za-z0-9]+(-[A-Za-z0-9]+)*$/', Rule::unique('servicios', 'codigo')->ignore($id)],
+            'codigo' => ['nullable', 'string', 'max:10', 'regex:/^[A-Za-z0-9]+(-[A-Za-z0-9]+)*$/', new UnicoConPapelera('servicios', 'codigo', $id)],
             'orden' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'ocultar_turno' => ['boolean'],
             'requiere_priorizacion' => ['boolean'],

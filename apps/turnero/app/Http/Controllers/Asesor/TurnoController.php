@@ -16,6 +16,7 @@ use App\Shared\Exceptions\BusinessRuleException;
 use App\Shared\Http\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 /**
  * Acciones de la estación del asesor (F4-Q06, F4-Q07), por JSON (P-05). Todas responden
@@ -69,7 +70,7 @@ final class TurnoController extends Controller
     public function transferir(Request $request, Turno $turno, TransferirTurno $transferir): JsonResponse
     {
         $datos = $request->validate([
-            'servicio_id' => ['required', 'integer', 'exists:servicios,id'],
+            'servicio_id' => ['required', 'integer', Rule::exists('servicios', 'id')->withoutTrashed()],
             'posicion' => ['required', 'in:'.TransferirTurno::PRIMERO.','.TransferirTurno::ULTIMO],
         ]);
         $destino = Servicio::query()->findOrFail($datos['servicio_id']);

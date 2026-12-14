@@ -24,6 +24,9 @@ use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
  */
 final class ReportesController extends Controller
 {
+    /** Correos del canal no presencial que se listan en la página (los más recientes). */
+    public const MAX_CORREOS = 100;
+
     public function panel(PanelEnVivo $panel): Response
     {
         return Inertia::render('Admin/Inicio', ['panel' => $panel->estado()]);
@@ -51,7 +54,8 @@ final class ReportesController extends Controller
                 'asesores' => User::query()->where('rol', Rol::Asesor->value)->orderBy('nombre_completo')->get(['id', 'nombre_completo'])
                     ->map(fn (User $u) => ['id' => $u->id, 'nombre' => $u->nombre_completo])->values(),
             ],
-            'metricas' => $metricas->calcular($filtro),
+            // La página muestra los últimos correos; el Excel los trae todos.
+            'metricas' => $metricas->calcular($filtro, maxCorreos: self::MAX_CORREOS),
         ]);
     }
 

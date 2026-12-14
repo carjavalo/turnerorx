@@ -12,7 +12,7 @@ import { useCambiosSinGuardar } from '@/composables/useCambiosSinGuardar';
 import { useNotificaciones } from '@/composables/useNotificaciones';
 import AsesorLayout from '@/layouts/AsesorLayout.vue';
 import { api } from '@/lib/api';
-import { duracion, hora, totalEnPalabras } from '@/lib/tiempo';
+import { duracion, duracionEnPalabras, hora, totalEnPalabras } from '@/lib/tiempo';
 import type { EstadoNoPresencial } from '@/types/noPresencial';
 import type { ResultadoApi } from '@/types/api';
 
@@ -114,8 +114,14 @@ async function finalizar(): Promise<void> {
             <ul v-else class="flex flex-col divide-y divide-[#e6ebf1]">
                 <li v-for="s in estado.hoy" :key="s.id" class="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
                     <span class="w-28 text-sm text-tenue tabular-nums">{{ hora(s.inicio) }} – {{ hora(s.fin) }}</span>
-                    <span class="min-w-0 flex-1 text-[15px] break-words">{{ s.actividad }}</span>
-                    <span class="text-[15px] tabular-nums">{{ duracion(s.duracion) }}</span>
+                    <span class="flex min-w-0 flex-1 flex-col">
+                        <span class="text-[15px] break-words">{{ s.actividad }}</span>
+                        <span v-if="s.correo?.recibido" class="text-sm text-tenue">
+                            Llegó a las {{ hora(s.correo.recibido) }} · esperó {{ duracionEnPalabras(s.correo.espera) }} · de la llegada a atendido
+                            {{ duracionEnPalabras(s.correo.resolucion) }}
+                        </span>
+                    </span>
+                    <span class="text-[15px] tabular-nums" title="Atención">{{ duracion(s.duracion) }}</span>
                 </li>
             </ul>
         </Tarjeta>

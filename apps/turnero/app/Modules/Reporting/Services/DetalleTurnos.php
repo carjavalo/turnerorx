@@ -23,11 +23,11 @@ final class DetalleTurnos
      */
     public function filas(FiltroReporte $filtro, ?int $limite = null): LazyCollection
     {
-        $servicios = Servicio::query()->with('padre')->get()->mapWithKeys(fn (Servicio $s) => [
+        $servicios = Servicio::withTrashed()->with('padre')->get()->mapWithKeys(fn (Servicio $s) => [
             $s->id => $s->padre === null ? $s->nombre : "{$s->padre->nombre} · {$s->nombre}",
         ]);
         /** @var array<int, string> $asesores */
-        $asesores = User::query()->pluck('nombre_completo', 'id')->all();
+        $asesores = User::withTrashed()->pluck('nombre_completo', 'id')->all();
 
         return Turno::query()
             ->with('caja')

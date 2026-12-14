@@ -7,7 +7,8 @@ import Modal from '@/components/Modal.vue';
 import Cronometro from '@/components/noPresencial/Cronometro.vue';
 import Tarjeta from '@/components/Tarjeta.vue';
 import AdminLayout from '@/layouts/AdminLayout.vue';
-import { duracion, hora, totalEnPalabras } from '@/lib/tiempo';
+import Cifra from '@/components/graficos/Cifra.vue';
+import { duracion, duracionEnPalabras, hora, totalEnPalabras } from '@/lib/tiempo';
 import type { SesionDelDia } from '@/types/noPresencial';
 
 // Canal no presencial para el administrador (F4-N01, F4-N02): quién está fuera de la
@@ -17,7 +18,15 @@ defineOptions({ layout: AdminLayout });
 defineProps<{
     activas: SesionDelDia[];
     terminadas: SesionDelDia[];
-    cifras: { sesiones: number; correos: number; total_segundos: number; asesores: number };
+    cifras: {
+        sesiones: number;
+        correos: number;
+        total_segundos: number;
+        asesores: number;
+        correo_espera: number | null;
+        correo_atencion: number | null;
+        correo_resolucion: number | null;
+    };
     gmail: { configurado: boolean; email: string | null; actualizado: string | null } | null;
 }>();
 
@@ -92,12 +101,27 @@ function desconectar(): void {
             </div>
         </dl>
 
+        <!-- Tiempos de los correos de hoy: en la bandeja, en atención y de la llegada a atendido -->
+        <section v-if="cifras.correos > 0" class="flex flex-col gap-3" aria-labelledby="tiempos-correo">
+            <h2 id="tiempos-correo" class="text-lg font-semibold">Correos atendidos hoy: tiempos promedio</h2>
+            <dl class="grid gap-4 sm:grid-cols-3">
+                <Cifra rotulo="Esperó en la bandeja" :valor="duracionEnPalabras(cifras.correo_espera)" detalle="de que llegó a que un asesor lo tomó" />
+                <Cifra rotulo="Atención" :valor="duracionEnPalabras(cifras.correo_atencion)" detalle="de que lo tomó a que lo dio por atendido" />
+                <Cifra rotulo="Llegada a atendido" :valor="duracionEnPalabras(cifras.correo_resolucion)" detalle="el tiempo total del correo" destacada />
+            </dl>
+        </section>
+
         <Tarjeta titulo="Fuera de la ventanilla ahora">
             <EstadoVacio v-if="activas.length === 0" compacto icono="estacion" titulo="Todos en la ventanilla" detalle="Nadie está en una actividad no presencial." />
             <ul v-else class="flex flex-col divide-y divide-[#e6ebf1]">
                 <li v-for="s in activas" :key="s.id" class="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
                     <strong class="w-48 truncate text-[15px]">{{ s.asesor }}</strong>
-                    <span class="min-w-0 flex-1 text-[15px] break-words">{{ s.actividad }}</span>
+                    <span class="flex min-w-0 flex-1 flex-col">
+                        <span class="text-[15px] break-words">{{ s.actividad }}</span>
+                        <span v-if="s.correo?.recibido" class="text-sm text-tenue">
+                            Llegó a las {{ hora(s.correo.recibido) }} · esperó {{ duracionEnPalabras(s.correo.espera) }} · desde que llegó <Cronometro :desde="s.correo.recibido" />
+                        </span>
+                    </span>
                     <span class="font-display text-2xl font-bold text-pausa"><Cronometro :desde="s.inicio" /></span>
                 </li>
             </ul>
@@ -112,7 +136,9 @@ function desconectar(): void {
                             <th class="py-2 pr-4 font-semibold">Asesor</th>
                             <th class="py-2 pr-4 font-semibold">Actividad</th>
                             <th class="py-2 pr-4 font-semibold">Horario</th>
-                            <th class="py-2 text-right font-semibold">Duración</th>
+                            <th class="py-2 pr-4 text-right font-semibold whitespace-nowrap">Esperó</th>
+                            <th class="py-2 pr-4 text-right font-semibold whitespace-nowrap">Atención</th>
+                            <th class="py-2 text-right font-semibold whitespace-nowrap">Llegada a atendido</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-[#e6ebf1]">
@@ -120,7 +146,11 @@ function desconectar(): void {
                             <td class="py-3 pr-4 whitespace-nowrap">{{ s.asesor }}</td>
                             <td class="py-3 pr-4">{{ s.actividad }}</td>
                             <td class="py-3 pr-4 whitespace-nowrap tabular-nums">{{ hora(s.inicio) }} – {{ hora(s.fin) }}</td>
-                            <td class="py-3 text-right tabular-nums">{{ duracion(s.duracion) }}</td>
+                            <td class="py-3 pr-4 text-right tabular-nums" :title="s.correo?.recibido ? `Llegó a las ${hora(s.correo.recibido)}` : undefined">
+                                {{ s.correo ? duracion(s.correo.espera) : '—' }}
+                            </td>
+                            <td class="py-3 pr-4 text-right tabular-nums">{{ duracion(s.duracion) }}</td>
+                            <td class="py-3 text-right font-semibold tabular-nums">{{ s.correo ? duracion(s.correo.resolucion) : '—' }}</td>
                         </tr>
                     </tbody>
                 </table>

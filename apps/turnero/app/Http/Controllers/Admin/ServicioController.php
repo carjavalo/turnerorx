@@ -59,7 +59,7 @@ final class ServicioController extends Controller
     {
         $eliminar($servicio);
 
-        Inertia::flash('exito', "Servicio «{$servicio->nombre}» eliminado.");
+        Inertia::flash('exito', "Servicio «{$servicio->nombre}» eliminado. Si fue un error, restáurelo desde la Papelera.");
 
         return back();
     }

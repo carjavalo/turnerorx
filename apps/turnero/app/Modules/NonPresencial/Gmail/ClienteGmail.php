@@ -320,7 +320,9 @@ final class ClienteGmail
     {
         $ms = $mensaje['internalDate'] ?? null;
 
-        return is_numeric($ms) ? Carbon::createFromTimestampMs((int) $ms) : Carbon::now();
+        // `internalDate` es la hora en que Gmail recibió el correo, en milisegundos UTC. Se pasa a la
+        // zona de la sede: guardada en UTC, la base la leería como hora local (5 horas corrida).
+        return is_numeric($ms) ? Carbon::createFromTimestampMs((int) $ms)->setTimezone((string) config('app.timezone')) : Carbon::now();
     }
 
     /**
