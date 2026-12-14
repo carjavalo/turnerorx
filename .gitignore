@@ -1,0 +1,25 @@
+# Configuración local de asistentes y editores: no son parte del proyecto.
+.agents/
+.claude/
+.cursor/
+.codex/
+.gemini/
+.windsurf/
+.continue/
+.aider*
+CLAUDE.local.md
+skills-lock.json
+.vscode/
+.idea/
+
+# Nunca subir secretos ni datos reales (ADR-11).
+.env
+.env.*
+!.env.example
+*.sql
+*.sql.gz
+cookies.txt
+
+# Sistema operativo
+.DS_Store
+Thumbs.db

@@ -1,0 +1,108 @@
+@import 'tailwindcss';
+
+@source '../**/*.blade.php';
+@source '../js/**/*.{vue,ts}';
+
+/*
+ * Sistema visual de TURNERORX (documentation/DESIGN.md).
+ * Paleta HUV heredada de UBA y Fisiatría; el naranja significa "ahora" (llamado y prioridad).
+ */
+@theme {
+    --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Atkinson Hyperlegible', 'Inter Variable', ui-sans-serif, sans-serif;
+
+    --color-huv: #064b9e;
+    --color-huv-oscuro: #053a7a;
+    --color-huv-suave: #e6eef8;
+    --color-noche: #04305f;
+    --color-naranja: #ff750f;
+    --color-naranja-texto: #b54708;
+    --color-naranja-suave: #fff1e6;
+    --color-naranja-tinta: #8a3505;
+    --color-tinta: #0f1b2d;
+    --color-tenue: #4a5568;
+    --color-fondo: #f5f7fa;
+    --color-borde: #d5dce6;
+    --color-exito: #17603a;
+    --color-exito-suave: #e7f4ec;
+    --color-pausa: #3d4757;
+    --color-pausa-suave: #eceff3;
+
+    /* Movimiento (skill emil-design-eng): solo transform y opacity, salida rápida. */
+    --ease-salida: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-cajon: cubic-bezier(0.32, 0.72, 0, 1);
+
+    /* Panel hundido del turno llamado en la TV. */
+    /*
+     * From Uiverse.io by adamgiebl - https://uiverse.io/adamgiebl/serious-penguin-95
+     * MIT License, Copyright (c) adamgiebl (Adam Giebl)
+     *
+     * Sombra interior de dos capas; los tonos pasan del gris/violeta original al azul HUV.
+     */
+    --shadow-hundido: rgb(6 75 158 / 0.28) 0px 30px 50px -12px inset, rgb(4 30 64 / 0.35) 0px 18px 26px -18px inset;
+
+    /*
+     * Superficies (skill emil-design-eng): sombra semitransparente en vez de borde sólido.
+     * Un anillo de 1 px al 6 % marca el contorno sin «dibujar una caja» y dos sombras
+     * suaves dan algo de altura. Sobre `fondo` se lee como papel, no como formulario.
+     */
+    --shadow-superficie: 0 0 0 1px rgb(15 27 45 / 0.06), 0 1px 2px -1px rgb(15 27 45 / 0.08), 0 4px 12px -4px rgb(15 27 45 / 0.06);
+    --shadow-superficie-alta: 0 0 0 1px rgb(15 27 45 / 0.07), 0 2px 4px -2px rgb(15 27 45 / 0.08), 0 12px 24px -8px rgb(15 27 45 / 0.12);
+
+    --animate-entra: entra 220ms var(--ease-salida) both;
+    --animate-aparece: aparece 260ms var(--ease-salida) both;
+
+    @keyframes entra {
+        from {
+            opacity: 0;
+            transform: translateY(-6px);
+        }
+    }
+
+    @keyframes aparece {
+        from {
+            opacity: 0;
+            transform: scale(0.96);
+        }
+    }
+}
+
+@layer base {
+    body {
+        @apply bg-fondo font-sans text-tinta antialiased;
+    }
+
+    /* Títulos grandes con el tracking un poco más cerrado (ui-cheatsheet). */
+    h1,
+    h2 {
+        letter-spacing: -0.02em;
+    }
+}
+
+/* Tarjeta blanca sobre el fondo: contorno por sombra, sin borde sólido. */
+@utility superficie {
+    background-color: #ffffff;
+    box-shadow: var(--shadow-superficie);
+}
+
+/* Respuesta al pulsar: se hunde a 97 % en 160 ms. */
+@utility pulsable {
+    transition: transform 160ms var(--ease-salida);
+
+    &:active {
+        transform: scale(0.97);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+        animation-duration: 1ms !important;
+        animation-iteration-count: 1 !important;
+    }
+
+    .pulsable:active {
+        transform: none;
+    }
+}
